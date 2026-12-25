@@ -153,10 +153,10 @@ input::placeholder { color: var(--sub); opacity: 1; }
 .card { position: relative; width: 395px; height: 156px; padding: 14px; border-radius: 26px; background: var(--paper); box-shadow: 0 4px 0 #f0dfb3; display: flex; gap: 14px; text-align: left; }
 .card-text { flex: 1; min-width: 0; height: 128px; display: flex; flex-direction: column; }
 .card-name { padding: 2px 68px 0 0; font-weight: 700; font-size: 23.5px; line-height: 1.14; }
-.card-genre { margin-top: 7px; font-size: 18px; line-height: 1.25; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-genre { margin-top: 8px; font-size: 18px; line-height: 1.25; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-facts { margin-top: auto; display: flex; gap: 6px; }
 .pill, .level { height: 36px; padding: 0 12px 0 7px; border-radius: 18px; background: var(--pill); color: #fff; display: flex; align-items: center; gap: 5px; font-size: 20px; font-weight: 700; white-space: nowrap; }
-.level { position: absolute; right: 14px; top: 14px; border-radius: 11px; padding: 0 10px 0 6px; }
+.level { position: absolute; right: 12px; top: 11px; height: 34px; border-radius: 11px; padding: 0 10px 0 6px; }
 .unknown { margin-top: 26px; color: var(--sub); font-size: 21px; }
 
 .empty { display: grid; justify-items: center; gap: 8px; text-align: center; padding-top: 6px; }
