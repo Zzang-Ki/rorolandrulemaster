@@ -109,26 +109,22 @@ export function SetupView({ game, module, onBack }: { game: Game; module: GameMo
 
 function Step({ step, varies, checked, onClick }: { step: SetupStep; varies: boolean; checked: boolean; onClick: () => void }) {
   const t = ko.setup;
+  const values = step.seats?.map((one, index) => [t.seat(index + 1), one]) ?? step.counts?.map((one) => [one.label, one.count]) ?? [];
   return (
     <button className={`step${checked ? " done" : ""}`} role="checkbox" aria-checked={checked} onClick={onClick}>
       <span className="step-check" aria-hidden="true">{checked && <Icon name="check" size={30} />}</span>
       <span className="step-body">
-        <span className="step-text">{step.text}</span>
-        {!!step.counts?.length && (
+        <span className="step-line">
+          <span className="step-text">{step.text}</span>
+          <span className="step-page">{ko.faq.page(step.page)}</span>
+        </span>
+        {(values.length > 0 || varies) && (
           <span className="step-counts">
-            {step.counts.map((one) => <span key={one.label}><small>{one.label}</small><b>{one.count}</b></span>)}
-          </span>
-        )}
-        {step.seats && (
-          <span className="step-counts">
-            {step.seats.map((one, index) => <span key={index}><small>{t.seat(index + 1)}</small><b>{one}</b></span>)}
+            {values.map(([label, value]) => <span key={label}><small>{label}</small><b>{value}</b></span>)}
+            {varies && <em>{t.varies}</em>}
           </span>
         )}
         {step.note && <span className="step-note">{step.note}</span>}
-        <span className="step-foot">
-          {varies && <em>{t.varies}</em>}
-          <span>{ko.faq.page(step.page)}</span>
-        </span>
       </span>
     </button>
   );
