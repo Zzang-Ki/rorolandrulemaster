@@ -77,7 +77,7 @@ export function SettingsPage() {
           <h2>{t.addGame}</h2>
           <p>{t.addGameBody}</p>
           <form className="row" onSubmit={(event) => { event.preventDefault(); if (clean && !duplicate) void add(); }}>
-            <input className="search" value={name} maxLength={30} placeholder={t.gameName} aria-label={t.gameName} onChange={(event) => setName(event.target.value)} />
+            <input className="field" value={name} maxLength={30} placeholder={t.gameName} aria-label={t.gameName} onChange={(event) => setName(event.target.value)} />
             <button className="button" disabled={!clean || duplicate}>{t.add}</button>
           </form>
           {clean && duplicate && <p className="hint">{t.duplicate}</p>}
@@ -91,6 +91,10 @@ export function SettingsPage() {
             <li>{t.version(__APP_VERSION__)}</li>
           </ul>
           {waiting && <div className="row"><b>{t.update}</b><button className="button primary" onClick={applyNewVersion}>{t.updateNow}</button></div>}
+        </section>
+        <section className="panel">
+          <h2>{t.credits}</h2>
+          <p>{t.creditsBody}</p>
         </section>
       </div>
     </Page>

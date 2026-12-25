@@ -2,7 +2,7 @@ import type { GameModule } from "../types";
 import { faq } from "./faq";
 import { OPTIONS, RULEBOOK } from "./rules";
 import { Screen } from "./Screen";
-import { start, summarize, type State } from "./score";
+import { start, status, summarize, type State } from "./score";
 import { setup } from "./setup";
 
 export default {
@@ -13,5 +13,6 @@ export default {
   faq,
   start,
   summarize,
+  status,
   Screen,
 } satisfies GameModule<State>;

@@ -6,3 +6,8 @@
 - 만드는 방법과 규칙은 [CLAUDE.md](CLAUDE.md), 기획은 [specs/기획.md](specs/기획.md)에 있어요.
 
 룰 설명은 공식 룰북을 읽고 새로 쓴 것이고, 룰북 파일이나 게임 그림은 들어 있지 않아요. 게임 이름과 룰의 권리는 각 회사에 있어요. 회사와 관계없는 개인 모임용 앱이에요.
+
+## 만든 재료
+- 게임 그림(`src/games/*/thumb.webp`)은 [game-icons.net](https://game-icons.net)의 아이콘(Lorc, Delapouite 외, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))에 색과 입체감을 입혀 만들었어요.
+- 글꼴은 [Pretendard](https://github.com/orioncactus/pretendard)와 [Bagel Fat One](https://fonts.google.com/specimen/Bagel+Fat+One)(둘 다 SIL OFL 1.1)이에요.
+- 로고, 앱 아이콘, 배경 그림은 이 앱을 위해 만든 것이에요.

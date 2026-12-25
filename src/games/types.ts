@@ -99,8 +99,8 @@ export interface GameInfo {
 export interface Player {
   id: string;
   name: string;
-  /** src/core/players.ts의 색 id */
-  color: string;
+  /** 0.2 버전까지 쓰던 색. 새로 적지 않고 화면에도 쓰지 않는다. */
+  color?: string;
 }
 
 /** 확장판·하우스룰처럼 켜고 끄는 것 */
@@ -180,5 +180,7 @@ export interface GameModule<S = unknown> {
   start: (context: PlayContext) => S;
   migrate?: (old: unknown, fromVersion: number) => S;
   summarize: (state: S, context: PlayContext) => Summary;
+  /** 게임 이름 아래에 적는 지금 상황. 예: "3라운드, 카드 3장씩" */
+  status?: (state: S) => string;
   Screen: ComponentType<GameScreenProps<S>>;
 }

@@ -11,6 +11,8 @@ interface Data {
   edits: GameEdit[];
   customGames: CustomGame[];
   players: SavedPlayer[];
+  /** 게임 id → 직접 넣은 사진 */
+  photos: Map<string, string>;
 }
 
 interface Toast {
@@ -27,17 +29,18 @@ interface Store extends Data {
 }
 
 async function readAll(database: Db): Promise<Data> {
-  const [records, sessions, edits, customGames, players] = await Promise.all([
+  const [records, sessions, edits, customGames, players, photos] = await Promise.all([
     database.getAll("records"),
     database.getAll("sessions"),
     database.getAll("edits"),
     database.getAll("customGames"),
     database.getAll("players"),
+    database.getAll("photos"),
   ]);
   records.sort((a, b) => b.playedAt.localeCompare(a.playedAt));
   sessions.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   players.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  return { records, sessions, edits, customGames, players };
+  return { records, sessions, edits, customGames, players, photos: new Map(photos.map((photo) => [photo.gameId, photo.data])) };
 }
 
 const StoreContext = createContext<Store | null>(null);
@@ -51,6 +54,7 @@ export function useStore(): Store {
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Data | null>(null);
   const [failed, setFailed] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const reads = useRef(0);
@@ -63,7 +67,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     refresh().catch(() => setFailed(true));
-    return () => clearTimeout(timer.current);
+    const wait = setTimeout(() => setSlow(true), 4000);
+    return () => {
+      clearTimeout(wait);
+      clearTimeout(timer.current);
+    };
   }, [refresh]);
 
   const showToast = useCallback((next: Toast) => {
@@ -108,7 +116,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       </main>
     );
   }
-  if (!store) return <main className="message" aria-busy="true"><p>{ko.common.loading}</p></main>;
+  if (!store) return <main className="message" aria-busy="true"><p>{slow ? ko.error.slow : ko.common.loading}</p></main>;
 
   return (
     <StoreContext value={store}>

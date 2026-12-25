@@ -68,7 +68,7 @@ export function buildLibrary(
   return [
     ...builtIn.map((info) => ({ ...applyEdit(info, byId.get(info.id)), ready: isReady(info.id), custom: false })),
     ...added.map((info) => ({ ...applyEdit(info, byId.get(info.id)), ready: false, custom: true })),
-  ].sort((a, b) => Number(b.ready) - Number(a.ready) || a.name.localeCompare(b.name, "ko")); // 바로 쓸 수 있는 게임이 먼저
+  ].sort((a, b) => a.name.localeCompare(b.name, "ko"));
 }
 
 export function canPlay(game: GameInfo, count: number): boolean {
@@ -95,16 +95,15 @@ export function timeText(time: PlayTime | null): string {
   return time.perPlayer ? `한 명당 ${minutes}` : minutes;
 }
 
-/** [3,4,6] → "3~4명, 6명" */
-export function bestText(best: number[]): string {
-  const sorted = [...new Set(best)].sort((a, b) => a - b);
-  const runs: [number, number][] = [];
-  for (const count of sorted) {
-    const last = runs.at(-1);
-    if (last && last[1] === count - 1) last[1] = count;
-    else runs.push([count, count]);
-  }
-  return runs.map(([from, to]) => (from === to ? `${from}명` : `${from}~${to}명`)).join(", ");
+/** 목록 카드에 쓰는 짧은 표시: "4~8", "2+", "30'" */
+export function shortPlayers(range: PlayerRange | null): string | null {
+  if (!range) return null;
+  if (range.max === null) return `${range.min}+`;
+  return range.min === range.max ? `${range.min}` : `${range.min}~${range.max}`;
+}
+export function shortTime(time: PlayTime | null): string | null {
+  if (!time) return null;
+  return `${time.min === time.max ? time.max : `${time.min}~${time.max}`}'${time.perPlayer ? "/명" : ""}`;
 }
 
 export function needsCheck(game: GameInfo): boolean {

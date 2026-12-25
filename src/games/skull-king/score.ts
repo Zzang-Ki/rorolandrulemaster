@@ -2,11 +2,11 @@ import type { PlayContext, Summary } from "../types";
 import { cardsInRound, ROUNDS } from "./rules";
 
 export const BONUSES = [
-  { id: "std14", name: "색깔 14", icon: "🃏", points: 10, most: 3, hint: "노랑, 보라, 초록 14를 가졌어요" },
-  { id: "black14", name: "검정 14", icon: "🏴", points: 20, most: 1, hint: "검정 14를 가졌어요" },
-  { id: "mermaid", name: "인어 잡기", icon: "🧜", points: 20, most: 2, hint: "해적으로 인어를 잡았어요" },
-  { id: "pirate", name: "해적 잡기", icon: "🗡️", points: 30, most: 6, hint: "스컬킹으로 해적을 잡았어요" },
-  { id: "king", name: "스컬킹 잡기", icon: "👑", points: 40, most: 1, hint: "인어로 스컬킹을 잡았어요" },
+  { id: "std14", name: "색깔 14", points: 10, most: 3, hint: "노랑, 보라, 초록 14를 가졌어요" },
+  { id: "black14", name: "검정 14", points: 20, most: 1, hint: "검정 14를 가졌어요" },
+  { id: "mermaid", name: "인어 잡기", points: 20, most: 2, hint: "해적으로 인어를 잡았어요" },
+  { id: "pirate", name: "해적 잡기", points: 30, most: 6, hint: "스컬킹으로 해적을 잡았어요" },
+  { id: "king", name: "스컬킹 잡기", points: 40, most: 1, hint: "인어로 스컬킹을 잡았어요" },
 ] as const;
 export type BonusId = (typeof BONUSES)[number]["id"];
 
@@ -99,6 +99,12 @@ export function wonRange(round: Round, context: PlayContext): { min: number; max
   if (context.players.length === 2) return { min: 0, max: round.cards };
   const lost = ["kraken", "whale"].filter((id) => context.options.includes(id)).length;
   return { min: Math.max(0, round.cards - lost), max: round.cards };
+}
+
+/** 게임 이름 아래에 적는 말 */
+export function status(state: State): string {
+  const round = state.rounds.at(-1)!;
+  return `${state.rounds.length}라운드, 카드 ${round.cards}장씩`;
 }
 
 export const finished = (state: State) => state.rounds.filter((round) => round.step === "done");

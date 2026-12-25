@@ -1,34 +1,36 @@
 import { editFromFiveLevels, type CustomGame, type GameEdit } from "./library";
-import type { Db, SavedPlayer } from "./db";
+import type { Db, Photo, SavedPlayer } from "./db";
 import type { PlayRecord, Session } from "./session";
 
 export interface Backup {
   app: "rulma";
-  format: 2;
+  format: 3;
   exportedAt: string;
   records: PlayRecord[];
   sessions: Session[];
   edits: GameEdit[];
   customGames: CustomGame[];
   players: SavedPlayer[];
+  photos: Photo[];
 }
 
-const STORES = ["records", "sessions", "edits", "customGames", "players"] as const;
+const STORES = ["records", "sessions", "edits", "customGames", "players", "photos"] as const;
 type StoreName = (typeof STORES)[number];
-const KEY: Record<StoreName, string> = { records: "id", sessions: "id", edits: "gameId", customGames: "id", players: "id" };
+const KEY: Record<StoreName, string> = { records: "id", sessions: "id", edits: "gameId", customGames: "id", players: "id", photos: "gameId" };
 
 export class BackupError extends Error {}
 
 export async function exportBackup(db: Db, now: string): Promise<Backup> {
   const tx = db.transaction(STORES, "readonly");
-  const [records, sessions, edits, customGames, players] = await Promise.all([
+  const [records, sessions, edits, customGames, players, photos] = await Promise.all([
     tx.objectStore("records").getAll(),
     tx.objectStore("sessions").getAll(),
     tx.objectStore("edits").getAll(),
     tx.objectStore("customGames").getAll(),
     tx.objectStore("players").getAll(),
+    tx.objectStore("photos").getAll(),
   ]);
-  return { app: "rulma", format: 2, exportedAt: now, records, sessions, edits, customGames, players };
+  return { app: "rulma", format: 3, exportedAt: now, records, sessions, edits, customGames, players, photos };
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -39,19 +41,22 @@ function validRow(store: StoreName, row: unknown): boolean {
   if (!isObject(row) || typeof row[KEY[store]] !== "string" || !row[KEY[store]] || !isDate(row.updatedAt)) return false;
   const hasPlayers = () =>
     Array.isArray(row.players) &&
-    row.players.every((p) => isObject(p) && typeof p.id === "string" && typeof p.name === "string" && typeof p.color === "string");
+    row.players.every((p) => isObject(p) && typeof p.id === "string" && typeof p.name === "string");
   const text = (...keys: string[]) => keys.every((key) => typeof row[key] === "string");
   switch (store) {
     case "records":
       return text("gameId", "gameName", "kind") && isDate(row.playedAt) && hasPlayers() && Array.isArray(row.options) &&
-        (row.summary === undefined || (isObject(row.summary) && Array.isArray(row.summary.standings) && Array.isArray(row.summary.breakdown)));
+        (row.summary === undefined || (isObject(row.summary) && Array.isArray(row.summary.standings) && Array.isArray(row.summary.breakdown))) &&
+        (row.log === undefined || (isObject(row.log) && typeof row.log.type === "string"));
     case "sessions":
       return text("gameId", "gameName") && isDate(row.startedAt) && hasPlayers() && Array.isArray(row.past) &&
         Array.isArray(row.options) && typeof row.moduleVersion === "number";
     case "customGames":
       return text("name");
     case "players":
-      return text("name", "color");
+      return text("name");
+    case "photos":
+      return text("data") && (row.data as string).startsWith("data:image/");
     case "edits":
       return true;
   }
@@ -66,9 +71,10 @@ export function parseBackup(text: string): Backup {
     throw new BackupError("룰마 기록 파일이 아니에요.");
   }
   if (!isObject(data) || data.app !== "rulma") throw new BackupError("룰마 기록 파일이 아니에요.");
-  if (typeof data.format !== "number" || data.format > 2) {
+  if (typeof data.format !== "number" || data.format > 3) {
     throw new BackupError("더 새로운 룰마에서 만든 파일이에요. 앱을 새 버전으로 바꾼 뒤 다시 불러와 주세요.");
   }
+  if (data.format < 3) data.photos = []; // 사진은 format 3부터 있다
   for (const store of STORES) {
     const rows = data[store];
     if (!Array.isArray(rows) || !rows.every((row) => validRow(store, row))) {
@@ -77,8 +83,8 @@ export function parseBackup(text: string): Backup {
   }
   const backup = data as unknown as Backup;
   // format 1은 난이도가 다섯 단계였다
-  if (data.format === 1) return { ...backup, format: 2, edits: backup.edits.map(editFromFiveLevels) };
-  return backup;
+  if (data.format === 1) backup.edits = backup.edits.map(editFromFiveLevels);
+  return { ...backup, format: 3 };
 }
 
 export interface ImportResult {
