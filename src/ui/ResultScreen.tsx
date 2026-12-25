@@ -17,7 +17,7 @@ export function ResultScreen({ record, onAgain }: { record: PlayRecord; onAgain?
   const t = ko.play;
   return (
     <main className="result" style={{ backgroundImage: `url(${ART.home})` }}>
-      {won && <img src={ART.win} alt="" style={{ height: few ? 398 : 300 }} />}
+      {won && <img src={ART.win} alt="" style={{ height: few ? 340 : 250 }} />}
       <h1>{text}</h1>
       <p>{record.gameName}, {dayText(record.playedAt)}</p>
       <PlaceList record={record} />

@@ -4,14 +4,16 @@ import { applyNewVersion, useOffline } from "../app/offline";
 import { useStore } from "../app/store";
 import { BackupError, exportBackup, importBackup, parseBackup } from "../core/backup";
 import { db, keepStorage, newId } from "../core/db";
+import type { CustomGame } from "../core/library";
 import { gameHash } from "../core/route";
 import { ko } from "../ko";
 import { Page } from "../ui/bits";
+import { Icon } from "../ui/Icon";
 
 declare const __APP_VERSION__: string;
 
 export function SettingsPage() {
-  const { games, write, toast } = useStore();
+  const { games, customGames, edits, photos, write, toast } = useStore();
   const { ready, waiting } = useOffline();
   const t = ko.settings;
   const file = useRef<HTMLInputElement>(null);
@@ -57,6 +59,18 @@ export function SettingsPage() {
       go(gameHash(id));
     }
   };
+  const remove = async (custom: CustomGame) => {
+    if (await write((database) => database.delete("customGames", custom.id))) {
+      toast({ text: t.removed, action: { label: ko.common.undo, run: () => void write((database) => database.put("customGames", custom)) } });
+    }
+  };
+  // 게임 정보는 이제 앱에서 고치지 않는다. 전에 고쳐 둔 값은 그대로 두고, 원하면 한 번에 되돌린다.
+  const changed = new Set([...edits.map((edit) => edit.gameId), ...photos.keys()]).size;
+  const reset = async () => {
+    const [oldEdits, oldPhotos] = await db().then((database) => Promise.all([database.getAll("edits"), database.getAll("photos")]));
+    const undo = () => write((database) => Promise.all([...oldEdits.map((edit) => database.put("edits", edit)), ...oldPhotos.map((photo) => database.put("photos", photo))]));
+    if (await write((database) => Promise.all([database.clear("edits"), database.clear("photos")]))) toast({ text: t.changedDone, action: { label: ko.common.undo, run: () => void undo() } });
+  };
 
   return (
     <Page title={t.title} onBack={() => back("#/")}>
@@ -81,7 +95,19 @@ export function SettingsPage() {
             <button className="button" disabled={!clean || duplicate}>{t.add}</button>
           </form>
           {clean && duplicate && <p className="hint">{t.duplicate}</p>}
+          {customGames.length > 0 && (
+            <div className="names">
+              {customGames.map((custom) => <button key={custom.id} className="chip with-icon" aria-label={t.remove(custom.name)} onClick={() => void remove(custom)}>{custom.name}<Icon name="x" size={22} /></button>)}
+            </div>
+          )}
         </section>
+        {changed > 0 && (
+          <section className="panel">
+            <h2>{t.changed}</h2>
+            <p>{t.changedBody(changed)}</p>
+            <div className="row"><button className="button" onClick={() => void reset()}>{t.changedReset}</button></div>
+          </section>
+        )}
         <section className="panel">
           <h2>{t.storage}</h2>
           <ul className="status">

@@ -1,31 +1,31 @@
-.sk { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 24px; }
+.sk { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 20px; }
 .sk-rounds { flex: none; display: flex; align-items: center; gap: 10px; }
 .sk-rounds p { margin-left: auto; color: var(--sub); }
-.sk-round { width: 74px; height: 60px; border-radius: 20px; background: var(--paper); font-family: var(--fat); font-size: 28px; padding-bottom: 3px; }
+.sk-round { width: 74px; height: 60px; border-radius: 20px; background: var(--paper); font-weight: 700; font-size: 28px; }
 .sk-round.done { background: var(--soft); }
 .sk-round.now { background: var(--teal-face); box-shadow: var(--teal-edge); color: #fff; }
 .sk-round:disabled { color: var(--faint); }
 
-.sk-rows { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-auto-rows: minmax(76px, 140px); align-content: start; gap: 18px; padding-bottom: 6px; }
-.sk-rows:has(li:nth-child(6)) { gap: 12px; }
+.sk-rows { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-auto-rows: minmax(72px, 140px); align-content: start; gap: 18px; padding-bottom: 6px; }
+.sk-rows:has(li:nth-child(6)) { gap: 10px; }
 .sk-row { display: flex; align-items: center; padding: 0 32px 0 28px; border-radius: 30px; background: var(--paper); box-shadow: 0 4px 0 #f0dfb3; }
 .sk-rank { flex: none; width: 74px; font-size: 27px; font-weight: 700; color: var(--sub); }
 .sk-rank.first { color: var(--amber); }
 .sk-name { flex: none; width: 200px; padding-right: 16px; font-size: 36px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sk-total { flex: none; width: 200px; text-align: right; font-family: var(--fat); font-weight: 400; font-size: 58px; line-height: 1; white-space: nowrap; }
-.sk-total small { margin-left: 6px; font-family: "Pretendard", sans-serif; font-size: 28px; font-weight: 700; }
+.sk-total { flex: none; width: 200px; text-align: right; font-weight: 700; font-size: 56px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sk-total small { margin-left: 6px; font-size: 28px; font-weight: 700; }
 .sk-bids { flex: 1; display: flex; align-items: center; gap: 10px; }
 .sk-bids .sk-label { width: 62px; }
-.sk-bids .chip { min-width: 64px; height: 64px; padding: 0 0 3px; font-family: var(--fat); font-weight: 400; font-size: 32px; }
+.sk-bids .chip { min-width: 64px; height: 64px; padding: 0; font-weight: 700; font-size: 32px; }
 .sk-bids .chip:last-child:not(:only-child)[aria-label$="대포알"] { padding: 0 20px; font-family: inherit; font-size: 23px; font-weight: 600; }
 .sk-result { flex: 1; display: flex; align-items: center; }
 .sk-bid { flex: none; width: 210px; display: flex; align-items: center; gap: 14px; font-size: 25px; color: var(--sub); }
-.sk-bid b { font-family: var(--fat); font-weight: 400; font-size: 44px; line-height: 1; color: var(--ink); padding-bottom: 4px; }
+.sk-bid b { font-weight: 700; font-size: 44px; line-height: 1; color: var(--ink); }
 .sk-bid small { font-size: 21px; }
 .sk-label { flex: none; width: 84px; font-size: 25px; color: var(--sub); }
 .sk-won { flex: none; width: 336px; display: flex; align-items: center; gap: 18px; }
 .sk-won .round { width: 68px; height: 68px; }
-.sk-won output { width: 92px; height: 72px; border-radius: 24px; display: grid; place-items: center; font-family: var(--fat); font-size: 46px; line-height: 1; padding-bottom: 4px; }
+.sk-won output { width: 92px; height: 72px; border-radius: 24px; display: grid; place-items: center; font-weight: 700; font-size: 46px; line-height: 1; }
 .sk-won .hit { background: var(--teal-soft); color: var(--teal); }
 .sk-won .miss { background: var(--red-soft); color: var(--red); }
 .sk-bonus { height: 66px; padding: 0 26px; border-radius: 22px; background: var(--chip); font-size: 25px; color: var(--sub); }

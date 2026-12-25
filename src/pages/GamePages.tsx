@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { back, go } from "../app/nav";
+import { go, leaveTo } from "../app/nav";
 import { useStore } from "../app/store";
 import type { Game } from "../core/library";
 import { gameHash, type Route } from "../core/route";
@@ -29,14 +29,14 @@ export function GamePages({ route }: { route: GameRoute }) {
   }, [route.gameId]);
   if (error) throw error;
 
-  if (!game) return <div className="layer"><Page title={ko.game.missing} onBack={() => back("#/")}>{null}</Page></div>;
+  if (!game) return <div className="layer"><Page title={ko.game.missing} onBack={() => leaveTo("#/")}>{null}</Page></div>;
   if (game.ready && !module) return <main className="layer message" aria-busy="true"><p>{ko.common.loading}</p></main>;
   return <GameLayers game={game} module={module} route={route} />;
 }
 
 /** 전용 화면(module)을 밖에서 넣을 수 있게 나눠 두었다. 테스트와 새 게임 확인에 쓴다. */
 export function GameLayers({ game, module, route }: { game: Game; module: GameModule | null; route: GameRoute }) {
-  const toMenu = () => back(gameHash(game.id));
+  const toMenu = () => leaveTo(gameHash(game.id));
   const { section } = route;
   const faq = module ? <FaqView gameId={game.id} items={module.faq} rulebook={module.rulebook} title={game.name} onBack={toMenu} /> : <Soon game={game} section="faq" onBack={toMenu} />;
   const layers: ReactNode[] = [];

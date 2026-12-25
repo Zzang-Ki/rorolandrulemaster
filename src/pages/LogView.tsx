@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { keepDraft, readDraft } from "../app/draft";
 import { useStore } from "../app/store";
 import { newId } from "../core/db";
 import type { Game } from "../core/library";
@@ -7,7 +8,7 @@ import type { PlayRecord } from "../core/session";
 import type { Player } from "../games/types";
 import { ko } from "../ko";
 import { ART } from "../ui/art";
-import { Chip, Page } from "../ui/bits";
+import { Chip, Page, Tile } from "../ui/bits";
 import { Icon } from "../ui/Icon";
 import { People } from "../ui/People";
 import { dayText } from "../ui/Plays";
@@ -18,11 +19,38 @@ const LONGEST = 6;
 const toDay = (date: Date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
 const toNumber = (typed: string | undefined) => (typed && typed !== "-" ? Number(typed) : null);
 
+/** 적는 중인 내용. 다른 화면에 다녀와도 이어서 적게 기기에 남긴다. */
+interface Draft {
+  seats: Player[];
+  type: LogType;
+  typed: Record<string, string>;
+  tieWinner?: string;
+  picked: string[];
+  nobody: boolean;
+  won: boolean | null;
+  day: string;
+}
+
+function blank(game: Game, seats: Player[], old?: PlayRecord): Draft {
+  const before = old?.log;
+  return {
+    seats: seats.map(({ id, name }) => ({ id, name })),
+    type: before?.type ?? logTypeOf(game),
+    typed: Object.fromEntries(Object.entries(before?.scores ?? {}).map(([id, value]) => [id, String(value)])),
+    tieWinner: before?.tieWinner,
+    picked: before?.type === "rank" ? (before.order ?? []) : (before?.picked ?? []),
+    nobody: before?.type === "winner" && !before.picked?.length,
+    won: before?.won ?? null,
+    day: toDay(old ? new Date(old.playedAt) : new Date()),
+  };
+}
+
 /** 전용 점수판이 없는 게임에서, 끝난 한 판의 결과를 적는다. 무엇을 묻는지는 게임마다 다르다(info.ts의 result). */
 export function LogView({ game, recordId, onBack }: { game: Game; recordId?: string; onBack: () => void }) {
   const { records } = useStore();
   const [done, setDone] = useState<PlayRecord | null>(null);
   const [round, setRound] = useState(0);
+  const [fresh, setFresh] = useState(0);
   const [old] = useState(() => records.find((record) => record.id === recordId && record.log));
   // 방금 다른 게임을 했으면 같은 사람들로 채워 둔다
   const recent = records.find((record) => record.players.length > 0 && Date.now() - Date.parse(record.playedAt) < SAME_DAY);
@@ -31,7 +59,7 @@ export function LogView({ game, recordId, onBack }: { game: Game; recordId?: str
   if (done && round === 0) return <ResultScreen record={done} onAgain={() => setRound(1)} />;
   return (
     <LogForm
-      game={game} old={old} seats={seats} onBack={onBack}
+      key={fresh} onRestart={() => setFresh(fresh + 1)} game={game} old={old} seats={seats} onBack={onBack}
       onSaved={(record) => {
         if (old) return onBack();
         setDone(record);
@@ -41,18 +69,19 @@ export function LogView({ game, recordId, onBack }: { game: Game; recordId?: str
   );
 }
 
-function LogForm({ game, old, seats: first, onBack, onSaved }: { game: Game; old?: PlayRecord; seats: Player[]; onBack: () => void; onSaved: (record: PlayRecord) => void }) {
+function LogForm({ game, old, seats: first, onBack, onSaved, onRestart }: { game: Game; old?: PlayRecord; seats: Player[]; onBack: () => void; onSaved: (record: PlayRecord) => void; onRestart: () => void }) {
   const { write, toast } = useStore();
   const t = ko.log;
-  const before = old?.log;
-  const [seats, setSeats] = useState<Player[]>(first.map(({ id, name }) => ({ id, name })));
-  const [type, setType] = useState<LogType>(before?.type ?? logTypeOf(game));
-  const [typed, setTyped] = useState<Record<string, string>>(Object.fromEntries(Object.entries(before?.scores ?? {}).map(([id, value]) => [id, String(value)])));
-  const [tieWinner, setTieWinner] = useState(before?.tieWinner);
-  const [picked, setPicked] = useState<string[]>(before?.type === "rank" ? (before.order ?? []) : (before?.picked ?? []));
-  const [nobody, setNobody] = useState(before?.type === "winner" && !before.picked?.length);
-  const [won, setWon] = useState<boolean | null>(before?.won ?? null);
-  const [day, setDay] = useState(toDay(old ? new Date(old.playedAt) : new Date()));
+  const draftId = old?.id ?? game.id;
+  const [clean] = useState(() => blank(game, first, old));
+  const [kept] = useState(() => readDraft<Draft>(draftId));
+  const [now, setNow] = useState<Draft>(kept ?? clean);
+  const { seats, type, typed, tieWinner, picked, nobody, won, day } = now;
+  const set = (change: Partial<Draft>) => {
+    const next = { ...now, ...change };
+    setNow(next);
+    keepDraft(draftId, next);
+  };
   const today = toDay(new Date());
 
   const ids = seats.map((seat) => seat.id);
@@ -82,41 +111,44 @@ function LogForm({ game, old, seats: first, onBack, onSaved }: { game: Game; old
 
   const save = async () => {
     if (!log) return;
-    const now = new Date();
+    const at = new Date();
     const keepTime = old && toDay(new Date(old.playedAt)) === day;
-    const playedAt = keepTime ? old.playedAt : (day === today ? now : new Date(`${day}T12:00:00`)).toISOString();
+    const playedAt = keepTime ? old.playedAt : (day === today ? at : new Date(`${day}T12:00:00`)).toISOString();
     const record: PlayRecord = {
-      id: old?.id ?? newId(), gameId: game.id, gameName: game.name, kind: "log", playedAt, updatedAt: now.toISOString(), players: seats, options: [], log,
+      id: old?.id ?? newId(), gameId: game.id, gameName: game.name, kind: "log", playedAt, updatedAt: at.toISOString(), players: seats, options: [], log,
     };
     const saved = await write(async (db) => {
       const tx = db.transaction(["records", "players"], "readwrite");
-      await Promise.all([tx.objectStore("records").put(record), ...seats.map((seat) => tx.objectStore("players").put({ ...seat, updatedAt: now.toISOString() })), tx.done]);
+      await Promise.all([tx.objectStore("records").put(record), ...seats.map((seat) => tx.objectStore("players").put({ ...seat, updatedAt: at.toISOString() })), tx.done]);
     });
     if (!saved) return;
+    keepDraft(draftId, null);
     if (old) toast({ text: t.edited });
     onSaved(record);
   };
   const pick = (id: string) => {
-    setNobody(false);
-    if (chosen.includes(id)) setPicked(chosen.filter((one) => one !== id));
-    else setPicked(many || type === "rank" ? [...chosen, id] : [id]);
+    const next = chosen.includes(id) ? chosen.filter((one) => one !== id) : many || type === "rank" ? [...chosen, id] : [id];
+    set({ nobody: false, picked: next });
   };
 
   return (
     <Page
       gameId={game.id} title={game.name} sub={old ? t.editTitle : t.title} onBack={onBack} className="log"
       actions={
-        <label className="plain date">
-          {day === today && `${t.today} `}{dayText(`${day}T12:00:00`)}<Icon name="down" size={22} />
-          <input type="date" aria-label={t.date} value={day} max={today} onChange={(event) => event.target.value && setDay(event.target.value)} onClick={(event) => event.currentTarget.showPicker?.()} />
-        </label>
+        <>
+          {kept && <Tile icon="undo" onClick={() => { keepDraft(draftId, null); onRestart(); }}>{t.restart}</Tile>}
+          <label className="plain date">
+            {day === today && `${t.today} `}{dayText(`${day}T12:00:00`)}<Icon name="down" size={22} />
+            <input type="date" aria-label={t.date} value={day} max={today} onChange={(event) => event.target.value && set({ day: event.target.value })} onClick={(event) => event.currentTarget.showPicker?.()} />
+          </label>
+        </>
       }
     >
-      <People title={t.who} seats={seats} onChange={setSeats} />
+      <People title={t.who} seats={seats} onChange={(next) => set({ seats: next })} />
       {game.custom && (
         <div className="options in-row">
-          <Chip on={type === "high"} onClick={() => setType("high")}>{t.byScore}</Chip>
-          <Chip on={type === "winner"} onClick={() => setType("winner")}>{t.byWinner}</Chip>
+          <Chip on={type === "high"} onClick={() => set({ type: "high" })}>{t.byScore}</Chip>
+          <Chip on={type === "winner"} onClick={() => set({ type: "winner" })}>{t.byWinner}</Chip>
         </div>
       )}
       {!seats.length ? (
@@ -124,14 +156,14 @@ function LogForm({ game, old, seats: first, onBack, onSaved }: { game: Game; old
       ) : type === "high" || type === "low" ? (
         <Scores
           seats={seats} typed={typed} log={scored} note={game.resultNote} tieBreak={game.tieBreak}
-          onType={(id, value) => setTyped({ ...typed, [id]: value })} onTie={setTieWinner} canSave={!!log} onSave={() => void save()}
+          onType={(id, value) => set({ typed: { ...typed, [id]: value } })} onTie={(id) => set({ tieWinner: id })} canSave={!!log} onSave={() => void save()}
         />
       ) : (
         <>
           {type === "coop" ? (
             <Question title={t.coop}>
-              <Pick on={won === true} mark="crown" onClick={() => setWon(true)}>{t.coopWon}</Pick>
-              <Pick on={won === false} onClick={() => setWon(false)}>{t.coopLost}</Pick>
+              <Pick on={won === true} mark="crown" onClick={() => set({ won: true })}>{t.coopWon}</Pick>
+              <Pick on={won === false} onClick={() => set({ won: false })}>{t.coopLost}</Pick>
             </Question>
           ) : (
             <Question
@@ -146,7 +178,7 @@ function LogForm({ game, old, seats: first, onBack, onSaved }: { game: Game; old
             </Question>
           )}
           <footer className="log-foot">
-            {many && <Chip on={nobody} onClick={() => { setNobody(!nobody); setPicked([]); }}>{t.nobody}</Chip>}
+            {many && <Chip on={nobody} onClick={() => set({ nobody: !nobody, picked: [] })}>{t.nobody}</Chip>}
             <SaveButton disabled={!log} onClick={() => void save()} />
           </footer>
         </>

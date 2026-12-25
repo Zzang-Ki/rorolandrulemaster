@@ -1,10 +1,11 @@
-import { Component, type ReactNode } from "react";
+import { Component, useRef, useState, type ReactNode } from "react";
 import { parseRoute } from "../core/route";
 import { ko } from "../ko";
 import { GamePages } from "../pages/GamePages";
 import { Lobby } from "../pages/Lobby";
 import { SettingsPage } from "../pages/SettingsPage";
-import { useHash } from "./nav";
+import { TopBar } from "../ui/TopBar";
+import { go, useHash } from "./nav";
 import { useStage } from "./stage";
 import { StoreProvider } from "./store";
 
@@ -35,15 +36,26 @@ class Guard extends Component<{ children: ReactNode }, { broken: boolean }> {
 
 function Screens() {
   const route = parseRoute(useHash());
+  const [words, setWords] = useState("");
+  const lobby = useRef<HTMLElement>(null);
   const home = route.page === "home";
+  const goHome = () => {
+    setWords("");
+    go("#/");
+    // 로비가 다시 보인 다음이라야 맨 위로 올라간다
+    setTimeout(() => lobby.current?.scrollTo?.(0, 0));
+  };
   return (
     <>
-      {/* 게임을 보고 돌아와도 고르던 조건과 보던 자리가 그대로 있게 로비는 늘 살려 둔다 */}
-      <div className="layer" hidden={!home} inert={!home}>
-        <Lobby />
+      <TopBar route={route} words={words} onWords={setWords} onHome={goHome} />
+      <div className="under">
+        {/* 게임을 보고 돌아와도 고르던 조건과 보던 자리가 그대로 있게 로비는 늘 살려 둔다 */}
+        <div className="layer" hidden={!home} inert={!home}>
+          <Lobby ref={lobby} words={words} onWords={setWords} />
+        </div>
+        {route.page === "game" && <GamePages key={route.gameId} route={route} />}
+        {route.page === "settings" && <SettingsPage />}
       </div>
-      {route.page === "game" && <GamePages key={route.gameId} route={route} />}
-      {route.page === "settings" && <SettingsPage />}
     </>
   );
 }
@@ -51,7 +63,7 @@ function Screens() {
 export function App() {
   useStage();
   return (
-    <div className="stage">
+    <div className="stage screen">
       <Guard>
         <StoreProvider>
           <Screens />

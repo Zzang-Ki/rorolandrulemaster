@@ -7,7 +7,7 @@ import { gameHash } from "../core/route";
 import { change, finish, startSession, undo, upgrade, type PlayRecord, type Session } from "../core/session";
 import type { GameModule, PlayContext, Player } from "../games/types";
 import { ko } from "../ko";
-import { Chip, Page, Popover, Tile } from "../ui/bits";
+import { Chip, Page, Tile } from "../ui/bits";
 import { Icon } from "../ui/Icon";
 import { People } from "../ui/People";
 import { ResultScreen } from "../ui/ResultScreen";
@@ -72,9 +72,7 @@ export function PlayView({ game, module, onBack }: { game: Game; module: GameMod
           <Tile icon="undo" disabled={!session.past.length} onClick={() => keep(undo(latest.current!, now()))}>{ko.common.undo}</Tile>
           <Tile icon="box" onClick={() => go(gameHash(game.id, "setup"))}>{ko.game.setup}</Tile>
           <Tile icon="ask" onClick={openFaq}>{ko.game.faq}</Tile>
-          <Popover className="tile" align="right" button={() => <><Icon name="dots" />{ko.game.more}</>}>
-            {() => <div className="options"><button className="chip" onClick={() => void quit()}>{t.quit}</button></div>}
-          </Popover>
+          <Tile icon="stop" onClick={() => void quit()}>{t.quit}</Tile>
         </>
       }
     >

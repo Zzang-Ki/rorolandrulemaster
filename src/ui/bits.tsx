@@ -1,21 +1,14 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useStore } from "../app/store";
 import { ko } from "../ko";
-import { ART, thumbOf } from "./art";
+import { ART, DICE, PICTO, thumbOf } from "./art";
 import { Icon, type IconName } from "./Icon";
 
-const PIPS: Record<number, number[]> = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
-
 /** 난이도를 주사위 눈으로 보여 준다 */
-export function Die({ value, size = 32 }: { value: number; size?: number }) {
-  return (
-    <svg className="die" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <rect className="die-edge" x="1" y="2" width="38" height="38" rx="11" />
-      <rect className="die-face" x="1" y="0" width="38" height="37" rx="11" />
-      {PIPS[value].map((spot) => <circle key={spot} cx={10 + ((spot - 1) % 3) * 10} cy={9 + Math.floor((spot - 1) / 3) * 9.6} r="3.9" />)}
-    </svg>
-  );
-}
+export const Die = ({ value, size = 36 }: { value: number; size?: number }) => <img className="picto" src={DICE[value - 1]} alt="" style={{ width: size, height: size }} />;
+
+/** 인원과 시간 앞에 붙는 입체 아이콘 */
+export const Picto = ({ name, size }: { name: keyof typeof PICTO; size: number }) => <img className="picto" src={PICTO[name]} alt="" style={{ width: size, height: size }} />;
 
 export const difficultyText = (value: number) => `${ko.filter.difficulty} ${value}, ${ko.filter.difficultyNames[value - 1]}`;
 
@@ -90,7 +83,7 @@ export function Page(props: { gameId?: string; title: string; sub?: string; onBa
   return (
     <main className={`page ${props.className ?? ""}`}>
       <header className="page-head">
-        {props.gameId !== undefined && <Thumb gameId={props.gameId} size={76} />}
+        {props.gameId !== undefined && <Thumb gameId={props.gameId} size={68} />}
         <div className="page-title">
           <h1>{props.title}</h1>
           {props.sub && <p>{props.sub}</p>}

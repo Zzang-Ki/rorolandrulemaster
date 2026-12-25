@@ -1,80 +1,51 @@
-import { useState } from "react";
+import { useLayoutEffect, useState, type RefObject } from "react";
 import { go } from "../app/nav";
-import { useOffline } from "../app/offline";
 import { useStore } from "../app/store";
 import {
   activeConditions, applyFilter, EMPTY_FILTER, MANY, relaxHints, relaxPair, sortGames, SORTS, TIME_BANDS, unknownGames, type Filter, type Sort,
 } from "../core/filter";
-import { playersText, shortPlayers, shortTime, timeText, type Game } from "../core/library";
+import { findByName, playersText, shortPlayers, shortTime, timeText, type Game } from "../core/library";
 import { gameHash } from "../core/route";
 import { DIFFICULTIES, GENRES } from "../games/types";
 import { ko } from "../ko";
-import { Chip, Die, difficultyText, Empty, Logo, Popover, Thumb, Tile } from "../ui/bits";
+import { Chip, Die, difficultyText, Empty, Picto, Popover, Thumb } from "../ui/bits";
 import { Icon } from "../ui/Icon";
 
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((other) => other !== item) : [...list, item]);
-const squeeze = (text: string) => text.replaceAll(" ", "").toLowerCase();
-
-export function Lobby() {
-  const { games, sessions, lastPlayed } = useStore();
-  const { waiting } = useOffline();
+export function Lobby({ words, onWords, ref }: { words: string; onWords: (words: string) => void; ref: RefObject<HTMLElement | null> }) {
+  const { games, lastPlayed } = useStore();
   const [filter, setFilter] = useState<Filter>(EMPTY_FILTER);
-  const [words, setWords] = useState("");
-  const [open, setOpen] = useState(true);
   const [sort, setSort] = useState<Sort>("name");
   const t = ko.home;
-  const named = words.trim() ? games.filter((game) => squeeze(game.name).includes(squeeze(words))) : games;
+  const named = findByName(games, words);
   const shown = sortGames(applyFilter(named, filter), sort, lastPlayed, filter.players);
-  const active = activeConditions(filter).length;
-  const resume = sessions[0];
+
+  // 조건이 바뀌면 바뀐 목록을 처음부터 보게 맨 위로 올린다
+  useLayoutEffect(() => {
+    if (ref.current) ref.current.scrollTop = 0;
+  }, [ref, filter, sort, words]);
 
   return (
-    <main className="lobby">
-      <header className="lobby-head">
-        <h1><Logo height={80} /></h1>
-        <div className="lobby-tools">
-          {resume && (
-            <button className="tile resume" onClick={() => go(gameHash(resume.gameId, "play"))}>
-              <Icon name="play" /><span>{t.resume(resume.gameName)}</span>
-            </button>
-          )}
-          <label className="search">
-            <Icon name="search" size={26} />
-            <input type="search" value={words} placeholder={t.search} aria-label={t.search} onChange={(event) => setWords(event.target.value)} />
-          </label>
-          <Tile icon="cog" dot={!!waiting} label={waiting ? t.settingsNew : undefined} onClick={() => go("#/settings")}>{t.settings}</Tile>
-        </div>
-      </header>
-
+    <main className="lobby" ref={ref}>
+      <Filters games={named} filter={filter} onFilter={setFilter} />
       <div className="lobby-bar">
-        <h2 aria-live="polite">{active || words.trim() ? t.found : t.all} <span>{t.count(shown.length)}</span></h2>
-        <div>
-          <Popover
-            className="plain" align="right"
-            button={(on) => <>{t.sorts[sort]}<Icon name={on ? "up" : "down"} size={22} /></>}
-          >
-            {(close) => (
-              <div className="options">
-                {SORTS.map((one) => <Chip key={one} on={sort === one} onClick={() => { setSort(one); close(); }}>{t.sorts[one]}</Chip>)}
-              </div>
-            )}
-          </Popover>
-          <span className="divider" />
-          <button className="plain strong" aria-expanded={open} onClick={() => setOpen(!open)}>
-            <Icon name="tune" size={26} />{open ? t.fold : t.unfold}
-            {!open && active > 0 && <b className="count">{active}</b>}
-            <Icon name={open ? "up" : "down"} size={24} />
-          </button>
-        </div>
+        <h2 aria-live="polite">{t.list} <span>{t.count(shown.length)}</span></h2>
+        <Popover
+          className="plain" align="right"
+          button={(on) => <>{t.sorts[sort]}<Icon name={on ? "up" : "down"} size={22} /></>}
+        >
+          {(close) => (
+            <div className="options">
+              {SORTS.map((one) => <Chip key={one} on={sort === one} onClick={() => { setSort(one); close(); }}>{t.sorts[one]}</Chip>)}
+            </div>
+          )}
+        </Popover>
       </div>
-
-      {open && <Filters games={named} filter={filter} onFilter={setFilter} />}
-
       <section className="shelf">
         {shown.length > 0 ? (
           <ul className="cards">{shown.map((game) => <li key={game.id}><GameCard game={game} /></li>)}</ul>
         ) : (
-          <Nothing games={named} filter={filter} onFilter={setFilter} onClear={() => { setFilter(EMPTY_FILTER); setWords(""); }} />
+          <Nothing games={named} filter={filter} onFilter={setFilter} onClear={() => { setFilter(EMPTY_FILTER); onWords(""); }} />
         )}
         <Unknown games={unknownGames(named, filter)} />
       </section>
@@ -84,12 +55,22 @@ export function Lobby() {
 
 function Filters({ games, filter, onFilter }: { games: Game[]; filter: Filter; onFilter: (filter: Filter) => void }) {
   const t = ko.filter;
+  const [open, setOpen] = useState(true);
+  const active = activeConditions(filter).length;
   const count = (next: Partial<Filter>) => applyFilter(games, { ...filter, ...next }).length;
   const time = TIME_BANDS.find((band) => band.id === filter.time);
   const levels = [...filter.difficulty].sort();
   const genres = GENRES.filter((genre) => filter.genres.includes(genre));
   const face = (on: boolean) => `drop${on ? " on" : ""}`;
-  const chevron = (open: boolean) => <Icon name={open ? "up" : "down"} size={22} />;
+  const chevron = (on: boolean) => <Icon name={on ? "up" : "down"} size={22} />;
+  const fold = (
+    <button className="plain strong fold" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <Icon name="tune" size={26} />{open ? t.fold : t.unfold}
+      {!open && active > 0 && <b className="count">{active}</b>}
+      <Icon name={open ? "up" : "down"} size={24} />
+    </button>
+  );
+  if (!open) return <section className="filters folded">{fold}</section>;
   return (
     <section className="filters">
       <div className="filter-row">
@@ -101,10 +82,11 @@ function Filters({ games, filter, onFilter }: { games: Game[]; filter: Filter; o
             </Chip>
           ))}
         </div>
+        {fold}
       </div>
       <div className="filter-row">
         <h3>{t.which}</h3>
-        <Popover className={face(!!time)} button={(open) => <>{time?.label ?? t.time}{chevron(open)}</>}>
+        <Popover className={face(!!time)} button={(on) => <>{time?.label ?? t.time}{chevron(on)}</>}>
           {(close) => (
             <div className="options two">
               {TIME_BANDS.map((band) => (
@@ -117,19 +99,19 @@ function Filters({ games, filter, onFilter }: { games: Game[]; filter: Filter; o
         </Popover>
         <Popover
           className={face(levels.length > 0)} label={levels.length ? `${t.difficulty} ${levels.join(", ")}` : undefined}
-          button={(open) => <>{t.difficulty}{levels.map((level) => <Die key={level} value={level} size={30} />)}{chevron(open)}</>}
+          button={(on) => <>{t.difficulty}{levels.map((level) => <Die key={level} value={level} size={34} />)}{chevron(on)}</>}
         >
           {() => (
             <div className="options two">
               {DIFFICULTIES.map((level) => (
                 <Option key={level} label={difficultyText(level)} on={filter.difficulty.includes(level)} count={count({ difficulty: [level] })} onClick={() => onFilter({ ...filter, difficulty: toggle(filter.difficulty, level) })}>
-                  <Die value={level} size={34} />{t.difficultyNames[level - 1]}
+                  <Die value={level} size={40} />{t.difficultyNames[level - 1]}
                 </Option>
               ))}
             </div>
           )}
         </Popover>
-        <Popover className={face(genres.length > 0)} button={(open) => <>{genres.length ? t.more(genres[0], genres.length - 1) : t.genres}{chevron(open)}</>}>
+        <Popover className={face(genres.length > 0)} button={(on) => <>{genres.length ? t.more(genres[0], genres.length - 1) : t.genres}{chevron(on)}</>}>
           {() => (
             <div className="options two">
               {GENRES.map((genre) => (
@@ -138,7 +120,7 @@ function Filters({ games, filter, onFilter }: { games: Game[]; filter: Filter; o
             </div>
           )}
         </Popover>
-        {activeConditions(filter).length > 0 && <button className="plain reset" onClick={() => onFilter(EMPTY_FILTER)}>{ko.home.reset}</button>}
+        <button className="plain reset" disabled={!active} onClick={() => onFilter(EMPTY_FILTER)}>{ko.home.reset}</button>
       </div>
     </section>
   );
@@ -163,11 +145,11 @@ function GameCard({ game }: { game: Game }) {
         <span className="card-name">{game.name}</span>
         <span className="card-genre">{game.genres.join(", ")}</span>
         <span className="card-facts">
-          {players && <span className="pill" aria-label={playersText(game.players)}><Icon name="person" size={20} />{players}</span>}
-          {time && <span className="pill" aria-label={timeText(game.time)}><Icon name="sand" size={20} />{time}</span>}
+          {players && <span className="pill" aria-label={playersText(game.players)}><Picto name="people" size={26} />{players}</span>}
+          {time && <span className="pill" aria-label={timeText(game.time)}><Picto name="sand" size={26} />{time}</span>}
         </span>
       </span>
-      {game.difficulty && <span className="level" aria-label={difficultyText(game.difficulty)}><Die value={game.difficulty} size={22} />{game.difficulty}</span>}
+      {game.difficulty && <span className="level" aria-label={difficultyText(game.difficulty)}><Die value={game.difficulty} size={27} />{game.difficulty}</span>}
     </button>
   );
 }

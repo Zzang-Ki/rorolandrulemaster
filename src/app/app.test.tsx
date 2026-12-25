@@ -30,6 +30,7 @@ const addPlayer = async (name: string) => {
 };
 
 beforeEach(async () => {
+  localStorage.clear();
   window.history.replaceState(null, "", "#/");
   const database = await db();
   await Promise.all([...database.objectStoreNames].map((name) => database.clear(name)));
@@ -40,7 +41,7 @@ afterEach(cleanup);
 
 it("로비에 56개가 나오고, 인원을 누르는 즉시 줄어든다", async () => {
   render(<App />);
-  expect(await screen.findByRole("heading", { name: "모든 게임 56개" })).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "게임 목록 56개" })).toBeTruthy();
   await press("9명 이상");
   const names = cards().map((card) => card.textContent);
   expect(names.some((name) => name?.includes("사보타지"))).toBe(true);
@@ -228,20 +229,77 @@ it("예전 버전의 기록도 최근 전적에 나오고, 5판까지만 보인�
   expect(await screen.findByText("날짜만 적은 기록")).toBeTruthy();
 });
 
-it("게임 정보를 고치면 저장되고, 처음 값으로 되돌릴 수 있다", async () => {
+it("예전에 앱에서 고친 정보는 그대로 보이고, 설정에서 처음 값으로 돌리거나 되살릴 수 있다", async () => {
+  await (await db()).put("edits", { gameId: "avalon", players: { min: 6, max: 10 }, updatedAt: "2026-12-25" });
   window.history.replaceState(null, "", "#/game/avalon");
   render(<App />);
-  await waitFor(() => expect(text()).toContain("5~10명"));
-  await press("더보기");
-  await press("정보 고치기");
-  await press("최소 인원 늘리기");
-  await press("저장");
   await waitFor(() => expect(text()).toContain("6~10명"));
-  expect((await (await db()).get("edits", "avalon"))?.players).toEqual({ min: 6, max: 10 });
-  await press("더보기");
-  await press("정보 고치기");
+  expect(screen.queryByRole("button", { name: "더보기" })).toBeNull();
+  await press("설정");
   await press("처음 값으로");
-  await waitFor(() => expect(text()).toContain("5~10명"));
+  await waitFor(async () => expect(await (await db()).count("edits")).toBe(0));
+  await press("되돌리기");
+  await waitFor(async () => expect(await (await db()).count("edits")).toBe(1));
+});
+
+// ───────── 맨 위 줄 ─────────
+
+it("게임 안에서도 다른 게임을 찾아가고, 로비 버튼과 로고는 늘 로비로 간다", async () => {
+  window.history.replaceState(null, "", "#/game/red-room");
+  render(<App />);
+  await screen.findByRole("heading", { name: "레드 룸" });
+  await user.type(screen.getByRole("searchbox", { name: "게임 찾기" }), "아발");
+  await user.click(within(document.querySelector(".finder-panel") as HTMLElement).getByRole("button", { name: "아발론" }));
+  expect(await screen.findByRole("heading", { name: "아발론" })).toBeTruthy();
+  await press("로비");
+  await waitFor(() => expect(window.location.hash).toBe("#/"));
+  expect(cards()).toHaveLength(56);
+  // 여러 개가 나오면 로비에서 모두 본다
+  await press(/^레드 룸/);
+  await user.type(screen.getByRole("searchbox", { name: "게임 찾기" }), "킹도{Enter}");
+  await waitFor(() => expect(window.location.hash).toBe("#/"));
+  expect(cards()).toHaveLength(2);
+  await press("설정");
+  await press("로로랜드 룰마, 홈으로");
+  expect(window.location.hash).toBe("#/");
+  expect(cards()).toHaveLength(56);
+});
+
+it("한 판을 적다가 다른 화면에 다녀와도 이어서 적고, 처음부터 다시 적을 수도 있다", async () => {
+  window.history.replaceState(null, "", "#/game/splendor/log");
+  render(<App />);
+  for (const name of ["가영", "나영"]) await addPlayer(name);
+  for (const key of ["1", "5"]) await press(key);
+  await press("설정");
+  expect(await screen.findByRole("heading", { name: "설정" })).toBeTruthy();
+  await press("로로랜드 룰마, 홈으로");
+  await press(/^스플렌더/);
+  await press("한 판 적기");
+  expect((await screen.findByRole("button", { name: "가영 점수" })).textContent).toContain("15");
+  await press("나영 점수");
+  await press("9");
+  await press("저장");
+  expect(await screen.findByRole("heading", { name: "가영이 이겼어요!" })).toBeTruthy();
+  await press("한 판 더");
+  expect(screen.getByRole("button", { name: "가영 점수" }).textContent).toBe("가영");
+  await press("7");
+  await user.click(screen.getByRole("button", { name: "닫기" }));
+  await press("한 판 적기");
+  await press("처음부터 적기");
+  expect(screen.getByRole("button", { name: "가영 점수" }).textContent).toBe("가영");
+});
+
+it("필터는 맨 위에 있고, 바꿀 때마다 목록이 처음으로 올라간다", async () => {
+  render(<App />);
+  await screen.findByRole("heading", { name: "게임 목록 56개" });
+  const lobby = document.querySelector(".lobby")!;
+  lobby.scrollTop = 500;
+  await press("4명");
+  expect(lobby.scrollTop).toBe(0);
+  lobby.scrollTop = 500;
+  await press(/가나다순/);
+  await press("짧은 순");
+  expect(lobby.scrollTop).toBe(0);
 });
 
 it("목록에 없는 게임을 추가하면 바로 한 판을 적을 수 있고, 다시 뺄 수 있다", async () => {
@@ -257,8 +315,8 @@ it("목록에 없는 게임을 추가하면 바로 한 판을 적을 수 있고,
   await press("한 판 적기");
   await press("이긴 사람만 적기");
   await user.click(screen.getByRole("button", { name: "닫기" }));
-  await press("더보기");
-  await press("목록에서 빼기");
+  await press("설정");
+  await press("우리집 게임 빼기");
   await waitFor(async () => expect(await (await db()).count("customGames")).toBe(0));
 });
 
@@ -329,7 +387,6 @@ it("그만둔 판을 되돌리면 그대로 살아난다", async () => {
   await addPlayer("나");
   await press("시작하기");
   await press("가 0");
-  await press("더보기");
   await press("이 판 그만두기");
   await waitFor(async () => expect(await (await db()).count("sessions")).toBe(0));
   await press("되돌리기");

@@ -71,6 +71,10 @@ export function buildLibrary(
   ].sort((a, b) => a.name.localeCompare(b.name, "ko"));
 }
 
+const squeeze = (text: string) => text.replaceAll(" ", "").toLowerCase();
+/** 띄어쓰기와 대소문자를 가리지 않고 이름에서 찾는다. 빈 말이면 전부 */
+export const findByName = <T extends { name: string }>(games: T[], words: string) => games.filter((game) => squeeze(game.name).includes(squeeze(words)));
+
 export function canPlay(game: GameInfo, count: number): boolean {
   if (!game.players) return false;
   return count >= game.players.min && (game.players.max === null || count <= game.players.max);
