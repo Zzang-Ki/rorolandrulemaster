@@ -16,7 +16,7 @@ export const GENRE_LOOK: Record<Genre, { icon: string; color: string }> = {
   "테마·모험": { icon: "🗺️", color: "#E9DCC0" },
 };
 
-const PIPS: Record<number, number[]> = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9] };
+const PIPS: Record<number, number[]> = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
 
 /** 난이도를 주사위 눈으로 보여 준다 */
 export function Die({ value, size = 32 }: { value: number | null; size?: number }) {

@@ -43,7 +43,7 @@ it("홈에 보유 게임 56개가 나오고, 조건을 누르는 즉시 줄어�
 it("맞는 게임이 없으면 풀 조건을 알려 주고, 누르면 바로 나온다", async () => {
   render(<App />);
   await press("12명");
-  await press("난이도 5, 아주 어려움");
+  await press("난이도 6, 아주 어려움");
   expect(await screen.findByText("조건에 맞는 게임이 없어요")).toBeTruthy();
   await press(/난이도 풀기/);
   expect(cards().length).toBeGreaterThan(0);

@@ -1,10 +1,10 @@
-import type { CustomGame, GameEdit } from "./library";
+import { editFromFiveLevels, type CustomGame, type GameEdit } from "./library";
 import type { Db, SavedPlayer } from "./db";
 import type { PlayRecord, Session } from "./session";
 
 export interface Backup {
   app: "rulma";
-  format: 1;
+  format: 2;
   exportedAt: string;
   records: PlayRecord[];
   sessions: Session[];
@@ -28,7 +28,7 @@ export async function exportBackup(db: Db, now: string): Promise<Backup> {
     tx.objectStore("customGames").getAll(),
     tx.objectStore("players").getAll(),
   ]);
-  return { app: "rulma", format: 1, exportedAt: now, records, sessions, edits, customGames, players };
+  return { app: "rulma", format: 2, exportedAt: now, records, sessions, edits, customGames, players };
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -66,7 +66,7 @@ export function parseBackup(text: string): Backup {
     throw new BackupError("룰마 기록 파일이 아니에요.");
   }
   if (!isObject(data) || data.app !== "rulma") throw new BackupError("룰마 기록 파일이 아니에요.");
-  if (typeof data.format !== "number" || data.format > 1) {
+  if (typeof data.format !== "number" || data.format > 2) {
     throw new BackupError("더 새로운 룰마에서 만든 파일이에요. 앱을 새 버전으로 바꾼 뒤 다시 불러와 주세요.");
   }
   for (const store of STORES) {
@@ -75,7 +75,10 @@ export function parseBackup(text: string): Backup {
       throw new BackupError("파일이 망가져 있어서 불러오지 않았어요. 지금 기록은 그대로예요.");
     }
   }
-  return data as unknown as Backup;
+  const backup = data as unknown as Backup;
+  // format 1은 난이도가 다섯 단계였다
+  if (data.format === 1) return { ...backup, format: 2, edits: backup.edits.map(editFromFiveLevels) };
+  return backup;
 }
 
 export interface ImportResult {

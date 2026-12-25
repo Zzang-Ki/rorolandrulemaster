@@ -15,7 +15,9 @@ export const GENRES = [
   "테마·모험",
 ] as const;
 export type Genre = (typeof GENRES)[number];
-export type Difficulty = 1 | 2 | 3 | 4 | 5;
+/** 난이도는 주사위 눈 1(아주 쉬움)~6(아주 어려움) */
+export const DIFFICULTIES = [1, 2, 3, 4, 5, 6] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
 
 /** max가 null이면 "3명 이상"처럼 위로 제한이 없다는 뜻 */
 export interface PlayerRange {

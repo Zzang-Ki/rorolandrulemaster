@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useStore } from "../app/store";
 import type { Game, GameEdit } from "../core/library";
-import { GENRES, type Difficulty, type Genre } from "../games/types";
+import { DIFFICULTIES, GENRES, type Genre } from "../games/types";
 import { ko } from "../ko";
 import { Chip, Die, GENRE_LOOK, Sheet, Stepper } from "./bits";
 
@@ -66,7 +66,7 @@ export function InfoEditor({ game, onClose }: { game: Game; onClose: () => void 
           </div>
           <h3>{ko.filter.difficulty}</h3>
           <div className="chips five">
-            {([1, 2, 3, 4, 5] as Difficulty[]).map((level) => (
+            {DIFFICULTIES.map((level) => (
               <Chip key={level} label={`${ko.filter.difficulty} ${level}, ${ko.filter.difficultyNames[level - 1]}`} on={difficulty === level} onClick={() => setDifficulty(level)}><Die value={level} size={36} /></Chip>
             ))}
           </div>

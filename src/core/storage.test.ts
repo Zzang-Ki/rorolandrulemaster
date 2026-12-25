@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { GameModule } from "../games/types";
 import { fakeGame } from "../test/fakeGame";
 import { BackupError, exportBackup, importBackup, parseBackup } from "./backup";
+import { openDB } from "idb";
 import { openDb, type Db } from "./db";
 import { change, finish, lastPlayedMap, startSession, undo, UNDO_LIMIT, upgrade } from "./session";
 
@@ -55,6 +56,32 @@ describe("진행 중인 게임", () => {
   });
 });
 
+describe("앱이 바뀔 때", () => {
+  it("다섯 단계 난이도로 고쳐 둔 값을 여섯 단계로 옮기고, 기록은 그대로 둔다", async () => {
+    const name = `old-${n++}`;
+    const old = await openDB(name, 1, {
+      upgrade(db) {
+        const records = db.createObjectStore("records", { keyPath: "id" });
+        records.createIndex("gameId", "gameId");
+        records.createIndex("playedAt", "playedAt");
+        for (const store of ["sessions", "customGames", "players"]) db.createObjectStore(store, { keyPath: "id" });
+        db.createObjectStore("edits", { keyPath: "gameId" });
+      },
+    });
+    const record = finish(begin("r1"), module, at(1));
+    await old.put("records", record);
+    await old.put("edits", { gameId: "ark-nova", difficulty: 5, updatedAt: at(1) });
+    await old.put("edits", { gameId: "catan", players: { min: 3, max: 6 }, updatedAt: at(1) });
+    old.close();
+    const now = await openDb(name);
+    expect(await now.get("edits", "ark-nova")).toEqual({ gameId: "ark-nova", difficulty: 6, updatedAt: at(1) });
+    expect(await now.get("edits", "catan")).toEqual({ gameId: "catan", players: { min: 3, max: 6 }, updatedAt: at(1) });
+    expect(await now.get("records", "r1")).toEqual(record);
+    now.close();
+    expect((await (await openDb(name)).get("edits", "ark-nova"))?.difficulty).toBe(6);
+  });
+});
+
 describe("내보내기와 불러오기", () => {
   const record = (id: string, updated: number) => ({ ...finish(begin(id), module, at(updated)) });
 
@@ -79,6 +106,11 @@ describe("내보내기와 불러오기", () => {
     const newer = { ...backup, records: [record("both", 8)] };
     expect(await importBackup(db, newer)).toEqual({ added: 0, updated: 1, kept: 0 });
   });
+  it("난이도가 다섯 단계일 때 만든 파일은 여섯 단계로 옮겨 읽는다", () => {
+    const old = { app: "rulma", format: 1, exportedAt: at(1), records: [], sessions: [], customGames: [], players: [],
+      edits: [1, 2, 3, 4, 5, undefined].map((difficulty, i) => ({ gameId: `g${i}`, difficulty, updatedAt: at(1) })) };
+    expect(parseBackup(JSON.stringify(old)).edits.map((e) => e.difficulty)).toEqual([1, 2, 3, 5, 6, undefined]);
+  });
   it("두 번 불러와도 늘어나지 않는다", async () => {
     await db.put("records", record("r1", 1));
     const backup = await exportBackup(db, at(3));
@@ -101,6 +133,6 @@ describe("내보내기와 불러오기", () => {
     ["다른 앱 파일", JSON.stringify({ app: "futsal" })],
     ["망가진 기록", JSON.stringify({ app: "rulma", format: 1, records: [{ id: "x" }], sessions: [], edits: [], customGames: [], players: [] })],
     ["빠진 칸", JSON.stringify({ app: "rulma", format: 1, records: [] })],
-    ["더 새로운 형식", JSON.stringify({ app: "rulma", format: 2 })],
+    ["더 새로운 형식", JSON.stringify({ app: "rulma", format: 3 })],
   ])("%s은 받지 않는다", (_, text) => expect(() => parseBackup(text)).toThrow(BackupError));
 });

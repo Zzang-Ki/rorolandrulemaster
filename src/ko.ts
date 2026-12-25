@@ -38,7 +38,7 @@ export const ko = {
     difficulty: "난이도",
     time: "시간",
     genres: "장르",
-    difficultyNames: ["아주 쉬움", "쉬움", "보통", "어려움", "아주 어려움"],
+    difficultyNames: ["아주 쉬움", "쉬움", "조금 쉬움", "조금 어려움", "어려움", "아주 어려움"],
     relax: {
       "best-to-can": "추천 인원 말고 가능 인원으로 보기",
       players: "인원 풀기",

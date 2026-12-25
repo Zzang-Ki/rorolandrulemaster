@@ -7,7 +7,7 @@ import {
 import { bestText, playersText, timeText, type Game } from "../core/library";
 import { recommend, type Pick } from "../core/recommend";
 import { gameHash } from "../core/route";
-import { GENRES, type Difficulty } from "../games/types";
+import { DIFFICULTIES, GENRES } from "../games/types";
 import { ko } from "../ko";
 import { Chip, Die, GENRE_LOOK, Sheet } from "../ui/bits";
 
@@ -86,7 +86,7 @@ function FilterPanel({ filter, onFilter, onRecommend }: { filter: Filter; onFilt
         <fieldset>
           <legend>{t.difficulty}</legend>
           <div className="chips five">
-            {([1, 2, 3, 4, 5] as Difficulty[]).map((level) => (
+            {DIFFICULTIES.map((level) => (
               <Chip
                 key={level}
                 label={`${t.difficulty} ${level}, ${t.difficultyNames[level - 1]}`}
@@ -97,7 +97,7 @@ function FilterPanel({ filter, onFilter, onRecommend }: { filter: Filter; onFilt
               </Chip>
             ))}
           </div>
-          <div className="scale" aria-hidden="true"><span>{t.difficultyNames[0]}</span><span>{t.difficultyNames[4]}</span></div>
+          <div className="scale" aria-hidden="true"><span>{t.difficultyNames[0]}</span><span>{t.difficultyNames[5]}</span></div>
         </fieldset>
         <fieldset>
           <legend>{t.genres}</legend>

@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import type { CustomGame, GameEdit } from "./library";
+import { editFromFiveLevels, type CustomGame, type GameEdit } from "./library";
 import type { PlayRecord, Session } from "./session";
 
 export interface SavedPlayer {
@@ -19,11 +19,11 @@ interface Schema extends DBSchema {
 export type Db = IDBPDatabase<Schema>;
 
 // 저장 칸을 바꿀 때는 숫자를 올리고 아래에 if (oldVersion < N)을 덧붙인다. 이미 있는 줄은 고치지 않는다.
-const VERSION = 1;
+const VERSION = 2;
 
 export function openDb(name = "rulma"): Promise<Db> {
   return openDB<Schema>(name, VERSION, {
-    upgrade(db, oldVersion) {
+    async upgrade(db, oldVersion, _newVersion, tx) {
       if (oldVersion < 1) {
         const records = db.createObjectStore("records", { keyPath: "id" });
         records.createIndex("gameId", "gameId");
@@ -32,6 +32,11 @@ export function openDb(name = "rulma"): Promise<Db> {
         db.createObjectStore("edits", { keyPath: "gameId" });
         db.createObjectStore("customGames", { keyPath: "id" });
         db.createObjectStore("players", { keyPath: "id" });
+      }
+      // 2: 난이도가 다섯 단계에서 여섯 단계로 바뀌었다
+      if (oldVersion === 1) {
+        const edits = tx.objectStore("edits");
+        for (const edit of await edits.getAll()) await edits.put(editFromFiveLevels(edit));
       }
     },
   });

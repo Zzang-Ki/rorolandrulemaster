@@ -25,6 +25,13 @@ export interface Game extends GameInfo {
   custom: boolean;
 }
 
+/** 난이도가 다섯 단계였을 때 직접 고쳐 둔 값을 여섯 단계로 옮긴다. 붙어 있던 말(쉬움, 어려움…)이 그대로 이어지는 쪽으로. */
+const FROM_FIVE: Record<number, Difficulty> = { 1: 1, 2: 2, 3: 3, 4: 5, 5: 6 };
+export function editFromFiveLevels(edit: GameEdit): GameEdit {
+  const difficulty = edit.difficulty && FROM_FIVE[edit.difficulty];
+  return difficulty ? { ...edit, difficulty } : edit;
+}
+
 export function applyEdit(info: GameInfo, edit?: GameEdit): GameInfo {
   if (!edit) return info;
   return {
