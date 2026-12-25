@@ -21,10 +21,10 @@ describe("보유 게임 목록", () => {
     for (const genre of game.genres) expect(GENRES).toContain(genre);
     if (game.expansionOf) expect(find(game.expansionOf)).toBeDefined();
     expect(game.description).toBeTruthy();
-    expect(["high", "low", "winner", "rank", "team", "coop"]).toContain(game.result);
+    expect(["high", "low", "winner", "loser", "rank", "team", "coop"]).toContain(game.result);
     expect(DIFFICULTIES).toContain(game.difficulty);
     if (game.weight) expect(game.difficulty).toBe(Math.min(6, Math.max(1, Math.floor((game.weight - 1) * 2) + 1)));
-    else expect(game.difficultyEstimated || game.id === "red-room").toBe(true); // 레드 룸은 직접 알려 준 값
+    else expect(game.difficultyEstimated || game.playersSource.from === "box").toBe(true); // box: 직접 알려 준 값
     expect(game.winners !== undefined).toBe(game.result === "winner");
     if (game.rulebook) expect(game.rulebook.url).toMatch(/^https?:\/\//);
   });

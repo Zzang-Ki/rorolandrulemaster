@@ -49,10 +49,11 @@ export type Source =
  * 한 판 결과를 적는 방식.
  * - high / low: 사람별 점수, 높은 쪽 / 낮은 쪽이 승리
  * - winner: 점수도 순위도 없이 이긴 사람만 고른다. 몇 명까지 고르는지는 winners
+ * - loser: 한 명이 지면 끝나는 게임. 진 사람만 고른다
  * - rank: 점수 없이 1등부터 순서대로
  * - team: 편 대 편. 편 인원이 다르거나 모두 질 수 있다 / coop: 다 같이 이기거나 진다
  */
-export type ResultKind = "high" | "low" | "winner" | "rank" | "team" | "coop";
+export type ResultKind = "high" | "low" | "winner" | "loser" | "rank" | "team" | "coop";
 
 /** 공식 룰북이 있는 곳. 파일은 앱에 넣지 않고 주소만 연다. */
 export interface Rulebook {
