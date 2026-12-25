@@ -33,6 +33,13 @@ export function TopBar({ route, words, onWords, onHome }: { route: Route; words:
     return () => document.removeEventListener("pointerdown", outside);
   }, [open]);
 
+  // 뒤로 가기로 화면이 바뀌어도 찾던 창은 닫는다
+  const place = JSON.stringify(route);
+  useEffect(() => {
+    setQuick("");
+    setOpen(false);
+  }, [place]);
+
   const leave = () => {
     setQuick("");
     setOpen(false);
