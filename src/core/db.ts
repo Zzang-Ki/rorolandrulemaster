@@ -1,0 +1,58 @@
+import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import type { CustomGame, GameEdit } from "./library";
+import type { PlayRecord, Session } from "./session";
+
+export interface SavedPlayer {
+  id: string;
+  name: string;
+  color: string;
+  updatedAt: string;
+}
+
+interface Schema extends DBSchema {
+  records: { key: string; value: PlayRecord; indexes: { gameId: string; playedAt: string } };
+  sessions: { key: string; value: Session };
+  edits: { key: string; value: GameEdit };
+  customGames: { key: string; value: CustomGame };
+  players: { key: string; value: SavedPlayer };
+}
+export type Db = IDBPDatabase<Schema>;
+
+// 저장 칸을 바꿀 때는 숫자를 올리고 아래에 if (oldVersion < N)을 덧붙인다. 이미 있는 줄은 고치지 않는다.
+const VERSION = 1;
+
+export function openDb(name = "rulma"): Promise<Db> {
+  return openDB<Schema>(name, VERSION, {
+    upgrade(db, oldVersion) {
+      if (oldVersion < 1) {
+        const records = db.createObjectStore("records", { keyPath: "id" });
+        records.createIndex("gameId", "gameId");
+        records.createIndex("playedAt", "playedAt");
+        db.createObjectStore("sessions", { keyPath: "id" });
+        db.createObjectStore("edits", { keyPath: "gameId" });
+        db.createObjectStore("customGames", { keyPath: "id" });
+        db.createObjectStore("players", { keyPath: "id" });
+      }
+    },
+  });
+}
+
+let shared: Promise<Db> | undefined;
+export function db(): Promise<Db> {
+  shared ??= openDb().catch((error) => {
+    shared = undefined;
+    throw error;
+  });
+  return shared;
+}
+
+/** 기기 용량이 모자랄 때 크롬이 룰마 기록을 먼저 지우지 않도록 부탁한다. */
+export async function keepStorage(): Promise<boolean> {
+  try {
+    return (await navigator.storage?.persisted?.()) || (await navigator.storage?.persist?.()) || false;
+  } catch {
+    return false;
+  }
+}
+
+export const newId = () => crypto.randomUUID();

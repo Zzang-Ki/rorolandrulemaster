@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+.wrangler/
+# 룰북 원본은 저장소에 올리지 않는다
+*.pdf
+rulebooks/

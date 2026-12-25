@@ -1,0 +1,149 @@
+import type { ComponentType } from "react";
+
+// ───────────── 기본 정보 (게임 목록에 쓰는 것) ─────────────
+
+export const GENRES = [
+  "전략",
+  "카드",
+  "타일 놓기",
+  "경매·경제",
+  "협력",
+  "추리·심리",
+  "단어·연상",
+  "파티",
+  "주사위",
+  "테마·모험",
+] as const;
+export type Genre = (typeof GENRES)[number];
+export type Difficulty = 1 | 2 | 3 | 4 | 5;
+
+/** max가 null이면 "3명 이상"처럼 위로 제한이 없다는 뜻 */
+export interface PlayerRange {
+  min: number;
+  max: number | null;
+}
+
+/** 분 단위. perPlayer면 한 사람당 걸리는 시간 */
+export interface PlayTime {
+  min: number;
+  max: number;
+  perPlayer?: boolean;
+}
+
+/**
+ * 인원·시간을 어디서 확인했는지.
+ * - rulebook: 공식 룰북 / official: 만든 회사나 유통사의 공식 페이지 / korean: 한국어판 판매 페이지
+ * - box: 앱에서 직접 고친 값
+ * - unchecked: 아직 표기를 못 봤다. 화면에 "박스 확인 필요"로 보여 준다.
+ */
+export type Source =
+  | { from: "rulebook"; page?: string }
+  | { from: "official" }
+  | { from: "korean" }
+  | { from: "box" }
+  | { from: "unchecked" };
+
+export interface GameInfo {
+  id: string;
+  name: string;
+  players: PlayerRange | null;
+  playersSource: Source;
+  time: PlayTime | null;
+  timeSource: Source;
+  /** 아래 셋은 제안값. 앱에서 고칠 수 있다. */
+  bestPlayers: number[];
+  difficulty: Difficulty | null;
+  genres: Genre[];
+  /** 확장판이면 기본판의 id */
+  expansionOf?: string;
+  note?: string;
+}
+
+// ───────────── 전용 화면이 있는 게임 (game.ts) ─────────────
+
+export interface Player {
+  id: string;
+  name: string;
+  /** src/core/players.ts의 색 id */
+  color: string;
+}
+
+/** 확장판·하우스룰처럼 켜고 끄는 것 */
+export interface GameOption {
+  id: string;
+  name: string;
+  /** expansion: 확장판 / variant: 룰북에 있는 다른 방식 / house: 우리 집 규칙 */
+  kind: "expansion" | "variant" | "house";
+  description?: string;
+}
+
+export interface PlayContext {
+  players: Player[];
+  /** 켜 둔 확장판·하우스룰 id */
+  options: string[];
+}
+
+export interface SetupStep {
+  id: string;
+  /** shared: 공용 구역 / personal: 개인 구역 / first: 선 플레이어 정하기(항상 마지막) */
+  area: "shared" | "personal" | "first";
+  text: string;
+  /** 계산된 개수. 예: { label: "카드", count: 8 } */
+  counts?: { label: string; count: number }[];
+  page: number;
+}
+
+export type FaqGroup = "세팅" | "진행" | "점수" | "종료" | "특수 상황";
+export const FAQ_GROUPS: FaqGroup[] = ["세팅", "진행", "점수", "종료", "특수 상황"];
+
+export interface FaqItem {
+  id: string;
+  group: FaqGroup;
+  /** 자주 틀리는 룰(에러플 주의). 게임마다 3~5개 */
+  watchOut?: boolean;
+  question: string;
+  answer: string;
+  detail?: string;
+  example?: string;
+  /** 룰북 쪽수. 룰북 밖의 내용이면 source에 출처를 적는다. */
+  page?: number;
+  source?: string;
+}
+
+export interface Standing {
+  playerId: string;
+  rank: number;
+  total: number;
+}
+
+export interface Summary {
+  standings: Standing[];
+  /** 결과 화면에 보여 줄 항목별 점수. values는 playerId → 점수 */
+  breakdown: { label: string; values: Record<string, number> }[];
+  /** 동점을 어떻게 갈랐는지 */
+  tieNote?: string;
+}
+
+export interface GameScreenProps<S> {
+  state: S;
+  context: PlayContext;
+  summary: Summary;
+  /** 새 상태를 저장한다. 부를 때마다 자동 저장되고 되돌리기에 한 칸 쌓인다. */
+  onChange: (next: S) => void;
+  onFinish: () => void;
+}
+
+/** 게임 하나 = 이 모양 하나. 화면(Screen)은 게임마다 새로 만든다. */
+export interface GameModule<S = unknown> {
+  /** 저장 모양이 바뀌면 1씩 올리고 migrate를 채운다. 예전 기록이 깨지지 않게. */
+  version: number;
+  /** 쪽수의 기준이 되는 룰북. 예: "공식 영어 룰북(2021년)" */
+  rulebook: string;
+  options?: GameOption[];
+  setup: (playerCount: number, options: string[]) => SetupStep[];
+  faq: FaqItem[];
+  start: (context: PlayContext) => S;
+  migrate?: (old: unknown, fromVersion: number) => S;
+  summarize: (state: S, context: PlayContext) => Summary;
+  Screen: ComponentType<GameScreenProps<S>>;
+}
