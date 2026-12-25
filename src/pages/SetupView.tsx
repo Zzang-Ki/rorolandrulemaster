@@ -16,18 +16,22 @@ export function countsFor(game: Game): number[] {
   return Array.from({ length: max - min + 1 }, (_, i) => min + i);
 }
 
-/** 다른 인원이면 달라지는 단계. 화면에 표시해서 이 인원에만 맞는 수라는 걸 알린다. */
-export function changing(module: GameModule, counts: number[], options: string[]): Set<string> {
-  const seen = new Map<string, string>();
-  const found = new Set<string>();
-  const all = counts.map((count) => module.setup?.(count, options) ?? []);
-  for (const steps of all) {
-    for (const step of steps) {
-      const face = JSON.stringify([step.text, step.counts, step.seats]);
-      if (seen.has(step.id) && seen.get(step.id) !== face) found.add(step.id);
-      seen.set(step.id, face);
-      if (all.some((other) => !other.some((one) => one.id === step.id))) found.add(step.id);
+/**
+ * 다른 인원이면 달라지는 단계. 화면에 표시해서 이 인원에만 맞는 수라는 걸 알린다.
+ * 혼자 하는 게임은 규칙이 따로라서, 둘 이상일 때는 혼자일 때와 비교하지 않는다.
+ */
+export function changing(module: GameModule, range: number[], options: string[], now: number): Set<string> {
+  const counts = now === 1 ? range : range.filter((count) => count > 1);
+  const faces = new Map<string, string[]>();
+  for (const count of counts) {
+    for (const step of module.setup?.(count, options) ?? []) {
+      faces.set(step.id, [...(faces.get(step.id) ?? []), JSON.stringify([step.text, step.counts, step.seats])]);
     }
+  }
+  const found = new Set<string>();
+  for (const [id, mine] of faces) {
+    // 적힌 것이 인원마다 다르거나, 몇몇 인원에만 있는 단계
+    if (new Set(mine).size > 1 || mine.length * 2 < counts.length) found.add(id);
   }
   return found;
 }
@@ -41,7 +45,7 @@ export function SetupView({ game, module, onBack }: { game: Game; module: GameMo
   const open = game.players?.max === null;
   const steps = count === null ? [] : (module.setup?.(count, options) ?? []);
   const left = steps.filter((step) => !done.includes(step.id)).length;
-  const varies = useMemo(() => changing(module, counts, options), [module, game, options]);
+  const varies = useMemo(() => (count === null ? new Set<string>() : changing(module, countsFor(game), options, count)), [module, game, options, count]);
   // 켜도 이 인원의 세팅이 그대로인 것(점수만 달라지는 규칙)은 묻지 않는다
   const face = (on: string[]) => JSON.stringify(module.setup?.(count!, on));
   const asked = count === null ? [] : [...(module.options ?? []), ...(module.setupOptions ?? [])].filter((option) => face([option.id]) !== face([]));
@@ -62,7 +66,7 @@ export function SetupView({ game, module, onBack }: { game: Game; module: GameMo
           <div className="segments" role="group" aria-labelledby="setup-count">
             {counts.map((one) => {
               const name = open && one === counts.at(-1) ? t.orMore(one) : ko.common.people(one);
-              return <Chip key={one} on={count === one} label={name} onClick={() => { setCount(one); setDone([]); }}>{counts.length > 8 ? name.replace("명", "").replace(" 이상", "+") : name}</Chip>;
+              return <Chip key={one} on={count === one} label={name} onClick={() => { setCount(one); setDone([]); }}>{name.replace(" 이상", "+")}</Chip>;
             })}
           </div>
         </div>

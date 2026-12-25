@@ -143,6 +143,11 @@ describe("룰북의 인원별 수", () => {
 
 it("인원에 따라 달라지는 단계에만 표시한다", () => {
   const splendor = of("splendor");
-  expect([...changing(splendor.module, splendor.counts, [])].sort()).toEqual(["gems", "nobles"]);
-  expect(changing(of("concept").module, of("concept").counts, []).size).toBe(0);
+  expect([...changing(splendor.module, splendor.counts, [], 3)].sort()).toEqual(["gems", "nobles"]);
+  expect(changing(of("concept").module, of("concept").counts, [], 4).size).toBe(0);
+  const caverna = of("caverna");
+  expect(changing(caverna.module, caverna.counts, [], 4).has("event")).toBe(false);
+  expect(changing(caverna.module, caverna.counts, [], 4).has("harvest")).toBe(true);
+  const saboteur = of("saboteur");
+  expect([...changing(saboteur.module, saboteur.counts.filter((count) => count > 2 && count < 11), [], 6)].sort()).toEqual(["hand", "roles"]);
 });
