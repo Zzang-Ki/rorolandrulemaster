@@ -3,18 +3,18 @@
  *   #/                             홈
  *   #/settings                     설정
  *   #/game/<id>                    게임 메뉴
- *   #/game/<id>/setup|play|log|faq|records
+ *   #/game/<id>/setup|play|log|faq|records|rulebook
  *   #/game/<id>/log/<기록 id>       적어 둔 한 판 고치기
  * 그 뒤에 /faq를 붙이면 보던 화면 위에 겹쳐 뜬다. 아래 화면은 그대로 살아 있다.
  *   #/game/<id>/play/faq
  */
-export type Section = "menu" | "setup" | "play" | "log" | "faq" | "records";
+export type Section = "menu" | "setup" | "play" | "log" | "faq" | "records" | "rulebook";
 export type Route =
   | { page: "home" }
   | { page: "settings" }
   | { page: "game"; gameId: string; section: Section; faqOver: boolean; recordId?: string };
 
-const SECTIONS: Section[] = ["setup", "play", "log", "faq", "records"];
+const SECTIONS: Section[] = ["setup", "play", "log", "faq", "records", "rulebook"];
 
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean);

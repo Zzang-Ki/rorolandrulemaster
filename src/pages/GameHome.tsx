@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { go, leaveTo } from "../app/nav";
 import { useStore } from "../app/store";
 import { playersText, timeText, type Game } from "../core/library";
+import { pickRulebook } from "../core/rulebooks";
 import { gameHash, type Section } from "../core/route";
 import type { GameModule } from "../games/types";
 import { ko } from "../ko";
@@ -13,10 +14,11 @@ const RECENT = 5;
 
 /** 게임 하나의 첫 화면: 그림과 소개, 할 수 있는 일, 최근 전적 */
 export function GameHome({ game, module }: { game: Game; module: GameModule | null }) {
-  const { records, sessions } = useStore();
+  const { records, sessions, rulebooks } = useStore();
   const t = ko.game;
   const mine = records.filter((record) => record.gameId === game.id);
   const resuming = sessions.some((one) => one.gameId === game.id);
+  const book = pickRulebook(game.id, rulebooks, game.rulebook);
   const open = (section: Section) => () => go(gameHash(game.id, section));
 
   return (
@@ -42,7 +44,8 @@ export function GameHome({ game, module }: { game: Game; module: GameModule | nu
         <nav className="game-actions">
           <Action icon="box" onClick={open("setup")}>{t.setup}</Action>
           {module ? <Action icon="play" main onClick={open("play")}>{resuming ? t.resume : t.start}</Action> : <Action icon="plus" main onClick={open("log")}>{t.log}</Action>}
-          {game.rulebook && <a className="action" href={game.rulebook.url} target="_blank" rel="noreferrer"><Icon name="book" size={32} />{t.rulebook}</a>}
+          {book?.from === "device" && <Action icon="book" onClick={open("rulebook")}>{t.rulebook}</Action>}
+          {book?.from === "link" && <a className="action" href={book.link.url} target="_blank" rel="noreferrer"><Icon name="book" size={32} />{book.link.lang === "ko" ? t.rulebook : t.rulebookEnglish}</a>}
           <Action icon="ask" onClick={open("faq")}>{t.faq}</Action>
           <Action icon="list" onClick={open("records")}>{t.records}</Action>
         </nav>

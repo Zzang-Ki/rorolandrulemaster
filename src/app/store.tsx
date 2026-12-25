@@ -3,6 +3,7 @@ import { builtInGames, hasScreen } from "../games";
 import { ko } from "../ko";
 import { db, type Db, type SavedPlayer } from "../core/db";
 import { buildLibrary, type CustomGame, type Game, type GameEdit } from "../core/library";
+import type { StoredRulebook } from "../core/rulebooks";
 import { lastPlayedMap, type PlayRecord, type Session } from "../core/session";
 
 interface Data {
@@ -13,6 +14,8 @@ interface Data {
   players: SavedPlayer[];
   /** 게임 id → 직접 넣은 사진 */
   photos: Map<string, string>;
+  /** 이 기기에 넣어 둔 규칙서(목록만) */
+  rulebooks: StoredRulebook[];
 }
 
 interface Toast {
@@ -29,18 +32,19 @@ interface Store extends Data {
 }
 
 async function readAll(database: Db): Promise<Data> {
-  const [records, sessions, edits, customGames, players, photos] = await Promise.all([
+  const [records, sessions, edits, customGames, players, photos, rulebooks] = await Promise.all([
     database.getAll("records"),
     database.getAll("sessions"),
     database.getAll("edits"),
     database.getAll("customGames"),
     database.getAll("players"),
     database.getAll("photos"),
+    database.getAll("rulebooks"),
   ]);
   records.sort((a, b) => b.playedAt.localeCompare(a.playedAt));
   sessions.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   players.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  return { records, sessions, edits, customGames, players, photos: new Map(photos.map((photo) => [photo.gameId, photo.data])) };
+  return { records, sessions, edits, customGames, players, rulebooks, photos: new Map(photos.map((photo) => [photo.gameId, photo.data])) };
 }
 
 const StoreContext = createContext<Store | null>(null);

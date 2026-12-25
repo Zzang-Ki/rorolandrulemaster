@@ -339,6 +339,22 @@ tbody tr:last-child > * { border-bottom: 0; }
 .status li::before { content: "·"; position: absolute; left: 10px; }
 .status .good::before { content: "✓"; left: 4px; color: var(--teal); font-weight: 700; }
 
+/* ── 규칙서 ── */
+.book .page-body { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.book-tabs { flex: none; padding: 4px 56px 18px; }
+.book-page { margin-right: 8px; font-weight: 700; font-size: 26px; font-variant-numeric: tabular-nums; }
+.book-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; background: #d9cfb4; }
+.book-pages { margin: 0 auto; padding: 20px 0; display: flex; flex-wrap: wrap; align-content: flex-start; }
+.sheet-page { flex: none; background: #fff; }
+.sheet-page canvas { display: block; width: 100%; height: 100%; }
+.book-message { height: 100%; display: grid; place-items: center; font-size: 28px; }
+.book-count { font-size: 34px; font-weight: 700; }
+.book-bar { width: 100%; height: 22px; accent-color: var(--teal); }
+.book-lost { display: grid; gap: 12px; }
+.book-lost .row { flex-wrap: nowrap; }
+.book-lost .row span { flex: 1; min-width: 0; }
+.book-lost select { width: 300px; flex: none; }
+
 .toast-area { position: absolute; left: 0; right: 0; bottom: 40px; z-index: 50; display: grid; justify-items: center; pointer-events: none; }
 .toast { pointer-events: auto; display: flex; align-items: center; gap: 20px; max-width: 1400px; min-height: 80px; padding: 8px 12px 8px 32px; border-radius: 26px; background: var(--ink); color: #fff; font-size: 26px; font-weight: 600; animation: rise 0.18s ease-out; }
 .toast:not(:has(button)) { padding-right: 32px; }

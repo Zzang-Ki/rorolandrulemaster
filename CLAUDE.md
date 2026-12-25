@@ -56,6 +56,12 @@ high/low 점수, winner 이긴 사람(one이면 한 명), team 이긴 편, loser
 `playersSource`, `timeSource`에 어디서 봤는지 적는다. 확인 못 했으면 `unchecked`로 두면 화면에 표시된다.
 게임 정보는 앱에서 고치지 않고 이 저장소에서만 고친다. 예전에 앱에서 고친 값(edits, photos)은 그대로 보이고, 설정에서 처음 값으로 돌릴 수 있다.
 
+## 규칙서
+- 한글이 있으면 언제나 한글이 먼저다. 순서는 `src/core/rulebooks.ts`의 `pickRulebook` 한 곳에서 정한다: 기기에 넣어 둔 한글 PDF → 한글 주소 → 영문 주소("영문 규칙서"라고 적는다).
+- `info.ts`의 `rulebook`에는 공식 주소만 적는다. 코리아보드게임즈 자료실은 회원만 열 수 있어서 주소를 걸지 않는다.
+- 주인이 설정 > 한글 규칙서에서 PDF 여러 개나 ZIP을 넣는다. 게임은 파일 이름으로 찾는다. 파일은 그 기기의 IndexedDB(`rulebooks`는 목록, `rulebookFiles`는 내용)에만 있고 내보내기 파일에도 안 들어간다.
+- 앱 안에서 보여 주는 화면은 `src/pages/RulebookView.tsx`, PDF 풀기는 pdf.js(`src/core/pdf.ts`, 필요한 파일은 `scripts/pdfFiles.ts`가 담는다).
+
 ## 저장
 - 전부 기기의 IndexedDB(`src/core/db.ts`)에 있다. 저장 칸을 바꾸면 `VERSION`을 올리고 변환 코드를 덧붙인다. 있던 줄은 고치지 않는다.
 - 게임 상태 모양이 바뀌면 그 게임의 `version`을 올리고 `migrate`를 쓴다.

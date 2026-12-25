@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { editFromFiveLevels, type CustomGame, type GameEdit } from "./library";
+import type { StoredRulebook } from "./rulebooks";
 import type { PlayRecord, Session } from "./session";
 
 export interface SavedPlayer {
@@ -24,11 +25,14 @@ interface Schema extends DBSchema {
   customGames: { key: string; value: CustomGame };
   players: { key: string; value: SavedPlayer };
   photos: { key: string; value: Photo };
+  /** 이 기기에 넣어 둔 규칙서의 목록과 PDF. 무거워서 "기록 옮기기" 파일에는 넣지 않는다 */
+  rulebooks: { key: string; value: StoredRulebook };
+  rulebookFiles: { key: string; value: { id: string; bytes: ArrayBuffer } };
 }
 export type Db = IDBPDatabase<Schema>;
 
 // 저장 칸을 바꿀 때는 숫자를 올리고 아래에 if (oldVersion < N)을 덧붙인다. 이미 있는 줄은 고치지 않는다.
-const VERSION = 3;
+const VERSION = 4;
 
 export function openDb(name = "rulma"): Promise<Db> {
   return openDB<Schema>(name, VERSION, {
@@ -49,6 +53,11 @@ export function openDb(name = "rulma"): Promise<Db> {
       }
       // 3: 게임 사진
       if (oldVersion < 3) db.createObjectStore("photos", { keyPath: "gameId" });
+      // 4: 규칙서
+      if (oldVersion < 4) {
+        db.createObjectStore("rulebooks", { keyPath: "id" });
+        db.createObjectStore("rulebookFiles", { keyPath: "id" });
+      }
     },
     // 다른 창에서 새 버전이 열리면 자리를 비켜 준다. 안 그러면 그 창이 끝없이 기다린다.
     blocking: (_now, _next, event) => (event.target as IDBDatabase).close(),

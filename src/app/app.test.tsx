@@ -454,3 +454,40 @@ it("스컬킹: 시작해서 한 라운드를 적고, 고치고, 끝내면 기록
   expect(record.gameName).toBe("스컬킹");
   expect(record.summary!.breakdown.map((row) => row.label)).toEqual(["예측 점수", "보너스", "1라운드"]);
 });
+
+// ───────── 규칙서 ─────────
+
+vi.mock("../core/pdf", () => ({
+  openPdf: async () => ({ doc: { numPages: 3, getPage: async () => new Promise(() => {}) }, ratios: [1.4, 1.4, 1.4], close: () => {} }),
+}));
+
+it("규칙서를 넣으면 버튼이 앱 안의 한글 규칙서를 열고, 기록은 그대로다", async () => {
+  vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+  const pdf = (name: string) => {
+    const one = new File(["%PDF-1.7"], name, { type: "application/pdf" });
+    one.arrayBuffer ??= async () => new TextEncoder().encode("%PDF-1.7").buffer; // jsdom에는 없다
+    return one;
+  };
+  await (await db()).put("records", { id: "r1", gameId: "the-gang", gameName: "갱스터", kind: "played", playedAt: "2026-12-25", updatedAt: "2026-12-25", players: [], options: [] } as never);
+  window.history.replaceState(null, "", "#/game/the-gang");
+  render(<App />);
+  expect((await screen.findByRole("link", { name: "영문 규칙서" })).getAttribute("href")).toContain("TheGang");
+
+  window.location.hash = "#/settings";
+  await user.upload(await screen.findByLabelText("규칙서 넣기", { selector: "input" }), [pdf("갱스터_규칙서.pdf"), pdf("테라포밍_마스_규칙서.pdf"), pdf("테라포밍_마스_서곡_규칙서.pdf"), pdf("스캔.pdf")]);
+  expect(await screen.findByRole("heading", { name: "규칙서 4개를 넣었어요" })).toBeTruthy();
+  await user.selectOptions(screen.getAllByRole("combobox", { name: "스캔.pdf의 게임" })[0], "스카우트");
+  await waitFor(() => expect(screen.queryByRole("combobox")).toBeNull());
+  await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "닫기" }));
+  expect(screen.getByText(/게임 3종, 파일 4개/)).toBeTruthy();
+
+  window.location.hash = "#/game/the-gang";
+  await press("규칙서");
+  expect(await screen.findByText("1 / 3쪽")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "서곡" })).toBeNull();
+
+  window.location.hash = "#/game/terraforming-mars/rulebook";
+  await press("서곡");
+  expect(screen.getByRole("button", { name: "서곡" }).getAttribute("aria-pressed")).toBe("true");
+  expect(await records()).toHaveLength(1);
+});

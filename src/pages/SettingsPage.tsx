@@ -9,6 +9,7 @@ import { gameHash } from "../core/route";
 import { ko } from "../ko";
 import { Page } from "../ui/bits";
 import { Icon } from "../ui/Icon";
+import { RulebookPanel } from "../ui/RulebookPanel";
 
 declare const __APP_VERSION__: string;
 
@@ -87,6 +88,7 @@ export function SettingsPage() {
             />
           </div>
         </section>
+        <RulebookPanel />
         <section className="panel">
           <h2>{t.addGame}</h2>
           <p>{t.addGameBody}</p>

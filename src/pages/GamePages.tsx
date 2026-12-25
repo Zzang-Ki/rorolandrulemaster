@@ -13,6 +13,7 @@ import { GameHome } from "./GameHome";
 import { LogView } from "./LogView";
 import { PlayView } from "./PlayView";
 import { RecordsPage } from "./RecordsPage";
+import { RulebookView } from "./RulebookView";
 import { SetupView } from "./SetupView";
 
 type GameRoute = Extract<Route, { page: "game" }>;
@@ -46,6 +47,7 @@ export function GameLayers({ game, module, route }: { game: Game; module: GameMo
   else if (section === "play") layers.push(<PlayView game={game} module={module!} onBack={toMenu} />);
   else if (section === "log") layers.push(<LogView key={route.recordId} game={game} recordId={route.recordId} onBack={toMenu} />);
   else if (section === "faq") layers.push(faq);
+  else if (section === "rulebook") layers.push(<RulebookView game={game} onBack={toMenu} />);
   else layers.push(<RecordsPage game={game} onBack={toMenu} />);
   if (route.faqOver && module) layers.push(faq);
 
