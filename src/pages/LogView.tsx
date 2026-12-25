@@ -249,7 +249,11 @@ function Scores(props: {
             <Chip on={!log.tieWinner || !tie.includes(log.tieWinner)} onClick={() => props.onTie(undefined)}>{t.tieBoth}</Chip>
           </div>
         )}
-        <p className="hint">{[log.type === "low" ? t.low : t.high, props.note, props.tieBreak].filter(Boolean).join(". ")}</p>
+        <div className="hint">
+          <p>{log.type === "low" ? t.low : t.high}</p>
+          {props.note && <p>{props.note}</p>}
+          {props.tieBreak && <p>{props.tieBreak}</p>}
+        </div>
       </div>
       <div className="scores-right">
         <div className="keypad">

@@ -14,7 +14,8 @@
 .sk-name { flex: none; width: 200px; padding-right: 16px; font-size: 36px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sk-total { flex: none; width: 200px; text-align: right; font-family: var(--fat); font-weight: 400; font-size: 58px; line-height: 1; white-space: nowrap; }
 .sk-total small { margin-left: 6px; font-family: "Pretendard", sans-serif; font-size: 28px; font-weight: 700; }
-.sk-bids { flex: 1; display: flex; gap: 10px; }
+.sk-bids { flex: 1; display: flex; align-items: center; gap: 10px; }
+.sk-bids .sk-label { width: 62px; }
 .sk-bids .chip { min-width: 64px; height: 64px; padding: 0 0 3px; font-family: var(--fat); font-weight: 400; font-size: 32px; }
 .sk-bids .chip:last-child:not(:only-child)[aria-label$="대포알"] { padding: 0 20px; font-family: inherit; font-size: 23px; font-weight: 600; }
 .sk-result { flex: 1; display: flex; align-items: center; }

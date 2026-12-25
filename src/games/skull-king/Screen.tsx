@@ -71,10 +71,11 @@ export function Screen({ state, context, summary, onChange, onFinish }: GameScre
           const extras = round.loots.filter((pair) => pair.includes(player.id)).length + (entry.bet ? 1 : 0);
           return (
             <li key={player.id} className="sk-row">
-              <span className={`sk-rank${ranked && rank.get(player.id)!.rank === 1 ? " first" : ""}`}>{ranked && `${rank.get(player.id)!.rank}등`}</span>
+              {ranked && <span className={`sk-rank${rank.get(player.id)!.rank === 1 ? " first" : ""}`}>{rank.get(player.id)!.rank}등</span>}
               <b className="sk-name">{player.name}</b>
               {step === "bid" ? (
                 <div className="sk-bids" role="group" aria-label={`${player.name} 예측`}>
+                  <span className="sk-label">예측</span>
                   {Array.from({ length: round.cards + 1 }, (_, n) => (
                     <Chip key={n} label={`${player.name} 예측 ${n}`} on={entry.bid === n} onClick={() => set(player.id, { bid: n })}>{n}</Chip>
                   ))}
