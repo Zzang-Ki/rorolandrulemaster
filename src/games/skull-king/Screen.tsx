@@ -64,7 +64,7 @@ export function Screen({ state, context, summary, onChange, onFinish }: GameScre
         </p>
       </nav>
 
-      <ol className="sk-rows" style={{ "--rows": players.length } as React.CSSProperties}>
+      <ol className={`sk-rows${finished(state).length ? "" : " unranked"}`} style={{ "--rows": players.length } as React.CSSProperties}>
         {rows.map((player) => {
           const entry = round.entries[player.id];
           const score = scoreEntry(round, player.id, options);

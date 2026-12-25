@@ -38,12 +38,17 @@ export function PlayView({ game, module, onBack }: { game: Game; module: GameMod
 
   if (record) {
     return (
-      <Page title={`${game.name} ${t.result}`} onBack={onBack}>
+      <Page
+        title={`${game.name} ${t.result}`}
+        onBack={onBack}
+        actions={
+          <>
+            {lastContext && <button className="button" onClick={() => begin(lastContext)}>{t.again}</button>}
+            <button className="button" onClick={() => swap("#/")}>{t.home}</button>
+          </>
+        }
+      >
         <ResultView record={record} />
-        <div className="row center">
-          {lastContext && <button className="button big" onClick={() => begin(lastContext)}>{t.again}</button>}
-          <button className="button primary big" onClick={() => swap("#/")}>{t.home}</button>
-        </div>
       </Page>
     );
   }
@@ -105,6 +110,7 @@ function Starter({ game, module, onBack, onStart }: { game: Game; module: GameMo
   const min = game.players?.min ?? 1;
   const max = game.players?.max ?? Infinity;
   const colors = seats.map((seat) => seat.color);
+  const waiting = saved.filter((one) => !seats.some((seat) => seat.id === one.id));
 
   const sit = (player: { id: string; name: string; color: string }) =>
     setSeats([...seats, { id: player.id, name: player.name, color: colors.includes(player.color) ? nextColor(colors) : player.color }]);
@@ -135,11 +141,11 @@ function Starter({ game, module, onBack, onStart }: { game: Game; module: GameMo
     <Page title={`${game.name} ${t.who}`} onBack={onBack}>
       <div className="starter">
         <section>
-          <div className="chips wrap">
-            {saved.filter((one) => !seats.some((seat) => seat.id === one.id)).map((one) => (
-              <Chip key={one.id} on={false} onClick={() => sit(one)}>{one.name}</Chip>
-            ))}
-          </div>
+          {waiting.length > 0 && (
+            <div className="chips wrap">
+              {waiting.map((one) => <Chip key={one.id} on={false} onClick={() => sit(one)}>{one.name}</Chip>)}
+            </div>
+          )}
           <form className="row" onSubmit={(event) => { event.preventDefault(); addName(); }}>
             <input className="search" value={name} maxLength={10} placeholder={t.name} aria-label={t.name} onChange={(event) => setName(event.target.value)} />
             <button className="button" disabled={!name.trim()}>{t.add}</button>

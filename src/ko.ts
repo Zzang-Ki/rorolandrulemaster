@@ -8,6 +8,7 @@ export const ko = {
     undo: "되돌리기",
     loading: "불러오는 중이에요",
     ready: "준비 중",
+    open: "바로 쓸 수 있어요",
     people: (n: number) => `${n}명`,
     unchecked: "박스 확인 필요",
   },
@@ -91,6 +92,7 @@ export const ko = {
   setup: {
     title: "초기 세팅",
     howMany: "몇 명이서 해요?",
+    pickCount: "인원을 고르면 놓을 것과 나눠 줄 것이 여기 나와요",
     options: "확장판과 다른 규칙",
     shared: "가운데에 놓기",
     personal: "한 사람씩 갖기",

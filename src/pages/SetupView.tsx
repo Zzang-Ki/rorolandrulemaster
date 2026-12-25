@@ -53,6 +53,7 @@ export function SetupView({ game, module, onBack }: { game: Game; module: GameMo
           {steps.length > 0 && <p className="setup-progress">{t.progress(finished, steps.length)}</p>}
         </aside>
         <div className="setup-steps">
+          {count === null && <p className="setup-empty">{t.pickCount}</p>}
           {AREAS.map((area) => {
             const mine = steps.filter((step) => step.area === area);
             return mine.length > 0 && (

@@ -150,7 +150,7 @@ function GameCard({ game, players }: { game: Game; players: number | null }) {
       <span className="card-tags">
         {best && <span className="tag best">{ko.filter.best}</span>}
         {game.expansionOf && <span className="tag">{ko.game.expansion}</span>}
-        {!game.ready && <span className="tag quiet">{ko.common.ready}</span>}
+        <span className={`tag ${game.ready ? "open" : "quiet"}`}>{game.ready ? ko.common.open : ko.common.ready}</span>
       </span>
     </button>
   );

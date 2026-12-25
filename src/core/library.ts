@@ -60,7 +60,7 @@ export function buildLibrary(
   return [
     ...builtIn.map((info) => ({ ...applyEdit(info, byId.get(info.id)), ready: isReady(info.id), custom: false })),
     ...added.map((info) => ({ ...applyEdit(info, byId.get(info.id)), ready: false, custom: true })),
-  ].sort((a, b) => a.name.localeCompare(b.name, "ko"));
+  ].sort((a, b) => Number(b.ready) - Number(a.ready) || a.name.localeCompare(b.name, "ko")); // 바로 쓸 수 있는 게임이 먼저
 }
 
 export function canPlay(game: GameInfo, count: number): boolean {

@@ -55,4 +55,10 @@ describe("앱에서 고친 값", () => {
     expect(list).toHaveLength(57);
     expect(list.find((game) => game.id === "c1")).toMatchObject({ ready: false, custom: true });
   });
+  it("바로 쓸 수 있는 게임이 먼저, 그다음 가나다순이다", () => {
+    const list = buildLibrary(builtInGames, [], [], (id) => id === "skull-king");
+    expect(list[0].name).toBe("스컬킹");
+    const rest = list.slice(1).map((game) => game.name);
+    expect(rest).toEqual([...rest].sort((a, b) => a.localeCompare(b, "ko")));
+  });
 });

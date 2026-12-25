@@ -111,7 +111,7 @@ function Menu({ game, module }: { game: Game; module: GameModule | null }) {
           </dl>
           {game.note && <p className="note">{game.note}</p>}
         </section>
-        <section className="menu-buttons">
+        <section className={`menu-buttons${module ? " three" : ""}`}>
           {module ? (
             <>
               <button className="tile primary" onClick={() => open("play")}><span aria-hidden="true">🏁</span>{session ? t.resume : t.start}</button>

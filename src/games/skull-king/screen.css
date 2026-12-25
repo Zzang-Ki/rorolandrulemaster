@@ -12,6 +12,8 @@
   display: grid; grid-template-columns: 44px minmax(120px, 1fr) auto 128px; align-items: center; gap: 12px;
   padding: 0 16px 0 8px; border: 3px solid var(--line); border-radius: 18px; background: var(--paper);
 }
+.unranked .sk-row { grid-template-columns: minmax(120px, 1fr) auto 128px; padding-left: 20px; }
+.unranked .sk-rank { display: none; }
 .sk-rank { font-size: 28px; text-align: center; color: var(--navy-2); }
 .sk-row .player-tag { min-width: 0; overflow: hidden; }
 .sk-total { font-size: 48px; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
@@ -43,6 +45,7 @@
 
 @media (max-width: 1080px) {
   .sk-row { grid-template-columns: 36px 1fr auto; grid-auto-rows: auto; }
+  .unranked .sk-row { grid-template-columns: 1fr auto; }
   .sk-rows { grid-auto-rows: auto; }
   .sk-bids, .sk-result { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; padding: 4px 0; }
   .sk-rounds { flex-wrap: wrap; }
