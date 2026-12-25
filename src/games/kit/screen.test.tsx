@@ -11,6 +11,8 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.
 
 // 게임 파일을 처음 불러오는 데 느린 컴퓨터에서는 1초가 넘게 걸린다
 configure({ asyncUtilTimeout: 5000 });
+// 요즘 크롬의 scrollIntoView는 약속(Promise)을 돌려준다. jsdom에는 이 함수가 없다.
+Element.prototype.scrollIntoView = (() => Promise.resolve()) as never;
 const user = userEvent.setup();
 const press = async (...names: (string | RegExp)[]) => { for (const name of names) await user.click(await screen.findByRole("button", { name })); };
 const button = (name: string | RegExp) => screen.getByRole("button", { name }) as HTMLButtonElement;

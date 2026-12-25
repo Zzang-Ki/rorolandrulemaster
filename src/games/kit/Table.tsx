@@ -94,7 +94,9 @@ export function Table({ game, section, view, state, round, ranks, scored, set }:
     return () => window.removeEventListener("keydown", listen);
   }, []);
   const area = useRef<HTMLDivElement>(null);
-  useEffect(() => area.current?.querySelector(".active")?.scrollIntoView?.({ block: "nearest" }), [index]);
+  useEffect(() => {
+    area.current?.querySelector(".active")?.scrollIntoView?.({ block: "nearest" });
+  }, [index]);
 
   return (
     <div className="kit-split">
