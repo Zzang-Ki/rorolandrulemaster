@@ -267,6 +267,13 @@ input::placeholder { color: var(--sub); opacity: 1; }
 .place-list .win .place-label { color: var(--amber); }
 .place-list .lose { background: var(--red-soft); }
 .place-list .lose .place-label { color: var(--red); }
+.result > .result-note { margin-top: 16px; }
+.details { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 36px; font-size: 26px; }
+.details > div { display: flex; gap: 12px; }
+.details dt { flex: none; color: var(--sub); }
+.details dd { font-weight: 600; }
+.result .details { margin-top: 20px; max-width: 1300px; }
+.sheet .details { justify-content: flex-start; }
 .score-table { overflow-x: auto; display: grid; gap: 14px; }
 table { width: 100%; border-collapse: collapse; background: var(--paper); border-radius: 20px; overflow: hidden; }
 th, td { padding: 11px 16px; border-bottom: 2px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }

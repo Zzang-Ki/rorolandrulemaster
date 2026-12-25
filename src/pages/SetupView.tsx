@@ -20,7 +20,7 @@ export function SetupView({ game, module, onBack }: { game: Game; module: GameMo
   const [count, setCount] = useState<number | null>(null);
   const [options, setOptions] = useState<string[]>([]);
   const [done, setDone] = useState<string[]>([]);
-  const all = count === null ? [] : module.setup(count, options);
+  const all = count === null ? [] : (module.setup?.(count, options) ?? []);
   const steps = AREAS.flatMap((area) => all.filter((step) => step.area === area));
   const finished = steps.filter((step) => done.includes(step.id)).length;
   const now = steps.find((step) => !done.includes(step.id));
@@ -31,7 +31,7 @@ export function SetupView({ game, module, onBack }: { game: Game; module: GameMo
       title={game.name}
       sub={t.title}
       onBack={onBack}
-      actions={<Tile icon="ask" onClick={openFaq}>{ko.game.faq}</Tile>}
+      actions={module.faq && <Tile icon="ask" onClick={openFaq}>{ko.game.faq}</Tile>}
     >
       <div className="setup">
         <aside>

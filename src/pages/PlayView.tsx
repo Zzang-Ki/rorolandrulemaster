@@ -70,8 +70,8 @@ export function PlayView({ game, module, onBack }: { game: Game; module: GameMod
       actions={
         <>
           <Tile icon="undo" disabled={!session.past.length} onClick={() => keep(undo(latest.current!, now()))}>{ko.common.undo}</Tile>
-          <Tile icon="box" onClick={() => go(gameHash(game.id, "setup"))}>{ko.game.setup}</Tile>
-          <Tile icon="ask" onClick={openFaq}>{ko.game.faq}</Tile>
+          {module.setup && <Tile icon="box" onClick={() => go(gameHash(game.id, "setup"))}>{ko.game.setup}</Tile>}
+          {module.faq && <Tile icon="ask" onClick={openFaq}>{ko.game.faq}</Tile>}
           <Tile icon="stop" onClick={() => void quit()}>{t.quit}</Tile>
         </>
       }
@@ -80,7 +80,7 @@ export function PlayView({ game, module, onBack }: { game: Game; module: GameMod
         state={session.state}
         context={context}
         summary={summary}
-        onChange={(state) => keep(change(latest.current!, state, now()))}
+        onChange={(state, typing) => keep(change(latest.current!, state, now(), typing))}
         onFinish={() => void end()}
       />
     </Page>

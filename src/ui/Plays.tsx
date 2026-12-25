@@ -4,6 +4,7 @@ import { useStore } from "../app/store";
 import { placesOf, type Place } from "../core/log";
 import { gameHash } from "../core/route";
 import type { PlayRecord } from "../core/session";
+import type { ResultDetail } from "../games/types";
 import { ko } from "../ko";
 import { Sheet } from "./bits";
 import { ScoreTable } from "./ScoreTable";
@@ -59,15 +60,21 @@ export function Plays({ records }: { records: PlayRecord[] }) {
         <Sheet title={`${open.gameName}, ${fullDay(open.playedAt)}`} onClose={() => setOpenId(null)} wide={!!open.summary?.breakdown.length}>
           <PlaceList record={open} />
           {open.summary && <ScoreTable record={open} />}
+          {open.details && <Details of={open.details} />}
           <footer className="sheet-foot">
             <button className="button quiet" onClick={() => void remove(open)}>{t.delete}</button>
-            {open.log && <button className="button" onClick={() => go(`${gameHash(open.gameId, "log")}/${open.id}`)}>{t.edit}</button>}
+            {open.kind === "log" && <button className="button" onClick={() => go(`${gameHash(open.gameId, "log")}/${open.id}`)}>{t.edit}</button>}
           </footer>
         </Sheet>
       )}
     </>
   );
 }
+
+/** 역할이나 끝난 까닭처럼 점수가 아닌 결과 */
+export const Details = ({ of }: { of: ResultDetail[] }) => (
+  <dl className="details">{of.map((one) => <div key={one.label}><dt>{one.label}</dt><dd>{one.text}</dd></div>)}</dl>
+);
 
 /** 결과 화면과 자세히 보기에서 쓰는 세로 목록 */
 export function PlaceList({ record }: { record: PlayRecord }) {

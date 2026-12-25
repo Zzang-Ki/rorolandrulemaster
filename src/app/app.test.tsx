@@ -266,14 +266,14 @@ it("게임 안에서도 다른 게임을 찾아가고, 로비 버튼과 로고�
 });
 
 it("한 판을 적다가 다른 화면에 다녀와도 이어서 적고, 처음부터 다시 적을 수도 있다", async () => {
-  window.history.replaceState(null, "", "#/game/splendor/log");
+  window.history.replaceState(null, "", "#/game/red-cathedral/log");
   render(<App />);
   for (const name of ["가영", "나영"]) await addPlayer(name);
   for (const key of ["1", "5"]) await press(key);
   await press("설정");
   expect(await screen.findByRole("heading", { name: "설정" })).toBeTruthy();
   await press("로로랜드 룰마, 홈으로");
-  await press(/^스플렌더/);
+  await press(/^붉은 대성당/);
   await press("한 판 적기");
   expect((await screen.findByRole("button", { name: "가영 점수" })).textContent).toContain("15");
   await press("나영 점수");

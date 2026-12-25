@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import type { Log } from "../core/log";
 
 // ───────────── 기본 정보 (게임 목록에 쓰는 것) ─────────────
 
@@ -159,12 +160,18 @@ export interface Summary {
   tieNote?: string;
 }
 
+/** 점수가 없는 게임의 결과에 덧붙이는 것. 예: { label: "끝난 까닭", text: "보안관이 쓰러졌어요" } */
+export interface ResultDetail {
+  label: string;
+  text: string;
+}
+
 export interface GameScreenProps<S> {
   state: S;
   context: PlayContext;
   summary: Summary;
-  /** 새 상태를 저장한다. 부를 때마다 자동 저장되고 되돌리기에 한 칸 쌓인다. */
-  onChange: (next: S) => void;
+  /** 새 상태를 저장한다. 부를 때마다 자동 저장되고 되돌리기에 한 칸 쌓인다. typing이면 앞의 것에 이어 붙인다(숫자를 이어서 누를 때). */
+  onChange: (next: S, typing?: boolean) => void;
   onFinish: () => void;
 }
 
@@ -175,11 +182,14 @@ export interface GameModule<S = unknown> {
   /** 쪽수의 기준이 되는 룰북. 예: "공식 영어 룰북(2021년)" */
   rulebook: string;
   options?: GameOption[];
-  setup: (playerCount: number, options: string[]) => SetupStep[];
-  faq: FaqItem[];
+  /** 세팅과 FAQ는 아직 없을 수 있다. 없으면 "준비 중"이 나오고 점수판의 버튼도 숨는다. */
+  setup?: (playerCount: number, options: string[]) => SetupStep[];
+  faq?: FaqItem[];
   start: (context: PlayContext) => S;
   migrate?: (old: unknown, fromVersion: number) => S;
   summarize: (state: S, context: PlayContext) => Summary;
+  /** 점수가 아니라 승패로 끝나는 게임이면 누가 이겼는지. 아직 모르면 null */
+  outcome?: (state: S, context: PlayContext) => { log: Log; details?: ResultDetail[] } | null;
   /** 게임 이름 아래에 적는 지금 상황. 예: "3라운드, 카드 3장씩" */
   status?: (state: S) => string;
   Screen: ComponentType<GameScreenProps<S>>;

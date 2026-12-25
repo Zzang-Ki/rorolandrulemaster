@@ -1,3 +1,9 @@
+/** "라운드로", "시즌으로" */
+const toward = (word: string) => {
+  const end = (word.charCodeAt(word.length - 1) - 0xac00) % 28;
+  return `${word}${end && end !== 8 ? "으로" : "로"}`;
+};
+
 /** 화면에 보이는 문구는 여기에 모은다. 문구를 바꾸고 싶으면 이 파일만 고치면 된다. (게임별 룰 설명은 각 게임 폴더에) */
 export const ko = {
   app: { name: "로로랜드 룰마", tagline: "로로랜드 보드게임 룰 마스터" },
@@ -121,6 +127,34 @@ export const ko = {
     quitDone: "진행하던 판을 지웠어요",
     needMore: (min: number) => `${min}명부터 할 수 있어요`,
     tooMany: (max: number) => `${max}명까지 할 수 있어요`,
+  },
+  /** 게임별 점수판이 함께 쓰는 말 (src/games/kit) */
+  sheet: {
+    total: "합계",
+    next: "다음 칸",
+    page: (page: number | string) => `룰북 ${page}쪽`,
+    points: (points: number) => `${points}점`.replace("-", "−"),
+    gain: (points: number) => `${points > 0 ? "+" : ""}${points}`.replace("-", "−"),
+    rank: (n: number) => `${n}등`,
+    round: (n: number, name: string) => `${n}${name}`,
+    nextRound: (n: number, name: string) => `${n}${toward(name)}`,
+    fixing: (n: number, name: string) => `${n}${name} 고치는 중이에요`,
+    back: (n: number, name: string) => `${n}${toward(name)} 돌아가기`,
+    lastSheet: "마지막 계산",
+    stop: "여기까지만 하고 끝내기",
+    result: "결과 보기",
+    empty: "빈 칸은 0점으로 세요",
+    teams: "팀 나누기",
+    teamsHint: "이름을 누르면 다른 팀으로 가요",
+    tie: (text: string) => `1등이 같아요. ${text}은 누구예요?`,
+    same: "그것도 같아요",
+    times: "곱하기",
+    plus: "더하기",
+    minus: "빼기",
+    erase: "지우기",
+    less: (label: string) => `${label} 줄이기`,
+    more: (label: string) => `${label} 늘리기`,
+    none: "아직 없어요",
   },
   faq: {
     search: "궁금한 룰 찾기",

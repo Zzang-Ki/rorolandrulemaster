@@ -4,6 +4,7 @@ const dot = { strokeWidth: 3.2 };
 const SHAPES = {
   search: <><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></>,
   down: <path d="M6 9.5l6 6 6-6" />,
+  next: <path d="M9.5 6l6 6-6 6" />,
   up: <path d="M6 15l6-6 6 6" />,
   back: <path d="M14.5 5l-7 7 7 7" />,
   x: <path d="M6 6l12 12M18 6L6 18" />,
