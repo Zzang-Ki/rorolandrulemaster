@@ -89,6 +89,7 @@ small { font-weight: 500; }
 .search button { width: 60px; height: 60px; margin-right: -22px; display: grid; place-items: center; }
 .search:focus-within { outline: 4px solid var(--gold); outline-offset: 0; }
 .field { width: 240px; padding: 0 22px; }
+.field:focus-visible { outline-color: var(--teal); outline-offset: -2px; }
 input::placeholder { color: var(--sub); opacity: 1; }
 .names { display: flex; flex-wrap: wrap; gap: 12px; }
 .hint { color: var(--sub); }

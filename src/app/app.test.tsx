@@ -196,7 +196,9 @@ it("순서를 적는 게임은 마지막 한 명이 저절로 채워지고, 다 
   render(<App />);
   await screen.findByRole("textbox", { name: "새 이름" });
   expect(screen.queryByRole("button", { name: "가영" })).toBeNull();
-  for (const name of ["가영", "라영"]) await addPlayer(name);
+  await addPlayer("가영");
+  expect(screen.getByRole("textbox", { name: "새 이름" })).toBeTruthy(); // 여러 명을 이어서 적는다
+  await addPlayer("라영");
   await press("졌어요");
   await press("저장");
   expect(await screen.findByRole("heading", { name: "이번에는 졌어요" })).toBeTruthy();

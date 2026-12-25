@@ -31,6 +31,7 @@ export function People({ gameId, title, seats, onChange }: { gameId: string; tit
     const clean = name.trim();
     if (!clean) return;
     setName("");
+    setAdding(true); // 여러 명을 이어서 적을 수 있게 칸을 열어 둔다
     const known = people.find((one) => one.name === clean);
     if (known) {
       if (!has(seats, known.id)) onChange([...seats, known]);
