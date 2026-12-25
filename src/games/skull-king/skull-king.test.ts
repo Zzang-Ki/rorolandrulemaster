@@ -121,8 +121,8 @@ describe("모든 인원의 세팅", () => {
   it("빼는 카드와 남는 카드를 더하면 상자 전체 78장", () => {
     for (const options of [[], ["loot"], ["kraken", "whale"], ["loot", "kraken", "whale"]]) {
       const steps = setup(5, options);
-      const removed = steps.find((step) => step.id === "remove")!.counts!.reduce((sum, one) => sum + one.count, 0);
-      expect(removed + steps.find((step) => step.id === "shuffle")!.counts![0].count).toBe(78);
+      const removed = steps.find((step) => step.id === "remove")!.counts!.reduce((sum, one) => sum + parseInt(String(one.count)), 0);
+      expect(removed + parseInt(String(steps.find((step) => step.id === "shuffle")!.counts![0].count))).toBe(78);
     }
   });
 });

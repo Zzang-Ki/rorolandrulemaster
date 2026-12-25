@@ -1,9 +1,11 @@
 import { sheetGame } from "../kit";
+import { setup } from "./setup";
 
 const ENDS = [{ id: "goal", label: "공동목표를 이뤘어요" }, { id: "morale", label: "사기가 0이 됐어요" }, { id: "rounds", label: "라운드가 다 끝났어요" }];
 
 export default sheetGame({
   rulebook: "한국어 룰북(2014년판)",
+  setup,
   options: [{ id: "coop", name: "완전 협력 모드", kind: "variant" }],
   forced: (count) => (count === 2 ? ["coop"] : []),
   layout: "rows",

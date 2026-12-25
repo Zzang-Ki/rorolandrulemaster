@@ -124,8 +124,12 @@ export interface SetupStep {
   /** shared: 공용 구역 / personal: 개인 구역 / first: 선 플레이어 정하기(항상 마지막) */
   area: "shared" | "personal" | "first";
   text: string;
-  /** 계산된 개수. 예: { label: "카드", count: 8 } */
-  counts?: { label: string; count: number }[];
+  /** 고른 인원에 맞게 계산한 개수. 예: { label: "카드", count: "8장" } */
+  counts?: { label: string; count: number | string }[];
+  /** 앉은 차례마다 다르게 받는 것. 첫 번째 칸이 선 플레이어 */
+  seats?: string[];
+  /** 놓치기 쉬운 것, 처음 하는 판에 좋은 방법 */
+  note?: string;
   page: number;
 }
 
@@ -184,6 +188,10 @@ export interface GameModule<S = unknown> {
   options?: GameOption[];
   /** 세팅과 FAQ는 아직 없을 수 있다. 없으면 "준비 중"이 나오고 점수판의 버튼도 숨는다. */
   setup?: (playerCount: number, options: string[]) => SetupStep[];
+  /** 세팅 화면에서만 묻는 것. 점수판에는 나오지 않는다. */
+  setupOptions?: GameOption[];
+  /** 세팅의 쪽수가 rulebook과 다른 책 기준일 때 */
+  setupRulebook?: string;
   faq?: FaqItem[];
   start: (context: PlayContext) => S;
   migrate?: (old: unknown, fromVersion: number) => S;

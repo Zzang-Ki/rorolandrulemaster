@@ -379,7 +379,11 @@ const open = (hash: string) => {
 it("세팅: 인원과 확장판에 맞는 것만, 선 플레이어는 마지막에", async () => {
   open("#/game/fake/setup");
   await press("3명");
-  expect(screen.getAllByRole("checkbox").map((step) => step.textContent)).toEqual(["가운데에 판을 펼쳐요", "한 명씩 카드를 나눠 가져요카드 9", "가장 어린 사람부터 해요"]);
+  expect(screen.getAllByRole("checkbox").map((step) => step.querySelector(".step-text")!.textContent)).toEqual(["가운데에 판을 펼쳐요", "한 명씩 카드를 나눠 가져요", "가장 어린 사람부터 해요"]);
+  const deal = screen.getByRole("checkbox", { name: /나눠 가져요/ });
+  expect(deal.textContent).toContain("카드9");
+  expect(deal.textContent).toContain("인원마다 달라요");
+  expect(screen.getByRole("checkbox", { name: /판을 펼쳐요/ }).textContent).not.toContain("인원마다 달라요");
   await press("확장 카드");
   expect(screen.getAllByRole("checkbox")).toHaveLength(4);
   for (const step of screen.getAllByRole("checkbox")) await user.click(step);

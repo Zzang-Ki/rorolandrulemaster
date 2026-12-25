@@ -1,4 +1,5 @@
 import { sheetGame, type View } from "../kit";
+import { setup } from "./setup";
 
 const TWO = 2;
 const solo = (view: View) => view.count === 3;
@@ -12,6 +13,7 @@ const guessing = (view: View) => compare(view) && net(view, 0) === net(view, 1);
 
 export default sheetGame({
   rulebook: "한국어 룰북(2017년)",
+  setup,
   units: (count) => ({ teams: count === 3 ? ["둘이 한 팀", "혼자 하는 사람"] : ["흰색 팀", "검은색 팀"] }),
   layout: "rows",
   fields: [

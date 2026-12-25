@@ -1,4 +1,5 @@
 import { sheetGame, type View } from "../kit";
+import { setup } from "./setup";
 
 const HEISTS = [1, 2, 3, 4, 5];
 const GOAL = 3;
@@ -14,6 +15,7 @@ const over = (view: View, upTo?: number) => {
 
 export default sheetGame({
   rulebook: "한국어 룰북(2024년)",
+  setup,
   units: "together",
   options: [{ id: "master", name: "대도 규칙 (두 번 실패하면 패배)", kind: "variant" }],
   layout: "rows",

@@ -1,4 +1,5 @@
 import { sheetGame, type Look, type View } from "../kit";
+import { setup } from "./setup";
 
 /** 값이 어느 줄에서 시작하는지. 같은 크기라도 비싼 체인일수록 한 줄씩 위다. */
 const CHAINS = [
@@ -55,6 +56,7 @@ function worth(chain: (typeof CHAINS)[number], me: Look, view: View, id: string)
 
 export default sheetGame({
   rulebook: "한국어 룰북(2023년판)",
+  setup,
   options: [{ id: "classic", name: "클래식 모드 (보너스는 2대 주주까지)", kind: "variant" }],
   common: { label: "칸 수", max: 99, page: 10, hint: "게임판에 있는 이 체인의 타일 수예요. 없으면 비워 둬요." },
   fields: [

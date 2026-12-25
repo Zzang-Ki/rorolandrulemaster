@@ -1,4 +1,5 @@
 import { sheetGame, type View } from "../kit";
+import { setup } from "./setup";
 
 /** 룰북의 점수 계산. 다한과 오염은 사람 수로 나눈 만큼만 센다. */
 export function islandScore(view: View): number {
@@ -11,6 +12,7 @@ export function islandScore(view: View): number {
 
 export default sheetGame({
   rulebook: "한국어 룰북(2025년 4쇄)",
+  setup,
   units: "together",
   fields: [
     { id: "end", label: "결과", kind: "choice", shared: true, choices: [{ id: "won", label: "승리" }, { id: "lost", label: "패배" }] },

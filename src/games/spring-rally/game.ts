@@ -1,7 +1,9 @@
 import { sheetGame } from "../kit";
+import { setup } from "./setup";
 
 export default sheetGame({
   rulebook: "영어 룰북",
+  setup,
   layout: "rows",
   fields: [
     {

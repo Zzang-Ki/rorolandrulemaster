@@ -1,4 +1,5 @@
 import { sheetGame } from "../kit";
+import { setup } from "./setup";
 
 
 /** 사보타지가 이겼을 때 한 사람이 받는 금덩이 */
@@ -6,6 +7,8 @@ export const loot = (saboteurs: number) => (saboteurs === 0 ? 0 : saboteurs === 
 
 export default sheetGame({
   rulebook: "영어 룰북(20주년판)",
+  setup,
+  setupOptions: [{ id: "expansion", name: "확장판 넣기", kind: "expansion" }],
   rounds: {
     count: 3,
     layout: "rows",

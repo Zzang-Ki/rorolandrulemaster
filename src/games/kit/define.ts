@@ -1,5 +1,5 @@
 import type { Log } from "../../core/log";
-import type { GameOption, PlayContext, ResultDetail } from "../types";
+import type { GameModule, GameOption, PlayContext, ResultDetail } from "../types";
 
 // 게임마다 "무엇을 적는지"와 "몇 점인지"만 여기 모양으로 적는다. 화면과 저장, 등수, 동점은 이 폴더가 맡는다.
 
@@ -142,6 +142,10 @@ export interface SheetGame extends Partial<Section> {
   version?: number;
   rulebook: string;
   options?: GameOption[];
+  /** 초기 세팅 (게임 폴더의 setup.ts) */
+  setup?: GameModule["setup"];
+  setupOptions?: GameOption[];
+  setupRulebook?: string;
   /** 점수표의 한 칸이 한 사람이 아니라 다 같이 / 두 팀일 때 */
   units?: Units | ((count: number) => Units | undefined);
   /** 이 인원부터는 앉은 차례대로 둘씩 한 팀 */

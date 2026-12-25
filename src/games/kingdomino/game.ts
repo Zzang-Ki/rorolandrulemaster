@@ -1,8 +1,10 @@
 import { sheetGame } from "../kit";
+import { setup } from "./setup";
 
 
 export default sheetGame({
   rulebook: "영어 룰북(2024년)",
+  setup,
   options: [
     { id: "middle", name: "중앙 왕국 +10", kind: "variant" },
     { id: "harmony", name: "조화 +5", kind: "variant" },

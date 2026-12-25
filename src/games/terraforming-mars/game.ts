@@ -1,8 +1,11 @@
 import { sheetGame } from "../kit";
+import { setup } from "./setup";
 
 
 export default sheetGame({
   rulebook: "한국어 룰북",
+  setup,
+  setupOptions: [{ id: "corporate", name: "대기업시대 넣기", kind: "expansion" }],
   fields: [
     { id: "tr", label: "테라포밍 등급", kind: "number", page: 11 },
     {

@@ -1,8 +1,10 @@
 import { sheetGame } from "../kit";
+import { setup } from "./setup";
 
 
 export default sheetGame({
   rulebook: "영어 룰북(2023년 3판)",
+  setup,
   options: [{ id: "fields", name: "들판 점수 (농부)", kind: "variant" }],
   fields: [
     { id: "board", label: "점수판", kind: "number", page: 6, hint: "한 바퀴를 돌 때마다 50점을 더해서 적어요." },

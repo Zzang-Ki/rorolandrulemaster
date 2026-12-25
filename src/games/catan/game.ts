@@ -1,10 +1,12 @@
 import { sheetGame } from "../kit";
+import { setup } from "./setup";
 
 
 const GOAL = 10;
 
 export default sheetGame({
   rulebook: "한국어 룰북",
+  setup,
   layout: "rows",
   fields: [
     { id: "settlements", label: "마을", kind: "count", max: 5 },

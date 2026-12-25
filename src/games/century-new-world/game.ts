@@ -1,8 +1,10 @@
 import { sheetGame } from "../kit";
+import { setup } from "./setup";
 
 
 export default sheetGame({
   rulebook: "영어 룰북(2019년)",
+  setup,
   fields: [
     { id: "cards", label: "점수 카드", kind: "number", page: 3, hint: "모은 점수 카드를 더해요." },
     { id: "bonus", label: "보너스 타일", kind: "number", page: 3, hint: "세 장까지예요. 타일마다 받은 점수를 더해요." },

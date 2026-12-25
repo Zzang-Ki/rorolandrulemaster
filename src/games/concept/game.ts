@@ -1,8 +1,10 @@
 import { sheetGame } from "../kit";
+import { setup } from "./setup";
 
 
 export default sheetGame({
   rulebook: "한국어 룰북",
+  setup,
   layout: "rows",
   short: true,
   fields: [

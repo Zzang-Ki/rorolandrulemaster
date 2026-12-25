@@ -1,9 +1,11 @@
 import { sheetGame } from "../kit";
+import { setup } from "./setup";
 
 const GOAL = 30;
 
 export default sheetGame({
   rulebook: "한국어 룰북",
+  setup,
   units: { teams: ["첫째 팀", "둘째 팀"] },
   fields: [{ id: "coins", label: "가진 동전", kind: "number", unit: "코인", page: 14, hint: "종료 단계에 팀이 가진 동전을 세요." }],
   check: (view) => (view.units.some((unit) => !unit.players.length || unit.players.length > 2) ? { text: "한 팀은 한 명이나 두 명이에요", stop: true } : null),

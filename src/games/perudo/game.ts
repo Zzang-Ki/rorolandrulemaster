@@ -1,10 +1,12 @@
 import { sheetGame, type View } from "../kit";
+import { setup } from "./setup";
 
 const START = 5;
 const alive = (view: View) => view.units.filter((unit) => view.of(unit.id).n("dice") > 0);
 
 export default sheetGame({
   rulebook: "영어 룰북(2024년)",
+  setup,
   layout: "rows",
   fields: [{ id: "dice", label: "남은 주사위", kind: "count", max: START }],
   begin: ({ players }) => ({ shared: {}, cells: Object.fromEntries(players.map((one) => [one.id, { dice: START }])) }),

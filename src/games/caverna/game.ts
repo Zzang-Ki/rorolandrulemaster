@@ -1,10 +1,12 @@
 import { sheetGame } from "../kit";
+import { setup } from "./setup";
 
 
 const PENS: Record<string, number> = { small: 2, large: 4, ore: 3, ruby: 4 };
 
 export default sheetGame({
   rulebook: "한국어 룰북",
+  setup,
   fields: [
     { id: "animals", label: "가축과 개", kind: "number", unit: "마리", page: 23, hint: "1마리에 1점이에요." },
     { id: "missing", label: "없는 가축", kind: "count", max: 4, points: -2, page: 23, hint: "양, 당나귀, 멧돼지, 소 가운데 한 마리도 없는 종류마다 2점을 빼요." },

@@ -61,7 +61,7 @@ it("표에 적기: 숫자판으로 더하고, 껐다 켜도 이어지고, 되돌
   view.unmount();
   render(<App />);
   expect((await screen.findByRole("button", { name: "가영 파란 카드" })).textContent).toBe("20");
-  expect(screen.queryByRole("button", { name: "초기 세팅" })).toBeNull();
+  expect(screen.getByRole("button", { name: "초기 세팅" })).toBeTruthy();
   await press("결과 보기");
   expect(await screen.findByRole("heading", { name: "가영이 이겼어요!" })).toBeTruthy();
   const [record] = await records();

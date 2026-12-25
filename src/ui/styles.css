@@ -309,25 +309,33 @@ tbody tr:last-child > * { border-bottom: 0; }
 .stepper-value { text-align: center; font-size: 28px; font-weight: 700; }
 .with-icon { display: flex; align-items: center; gap: 10px; }
 
-/* ── 세팅 ── */
-.setup { display: grid; grid-template-columns: 420px 1fr; gap: 28px; align-items: start; }
-.setup aside { position: sticky; top: 0; padding: 26px 28px 30px; border-radius: 28px; background: var(--paper); display: grid; gap: 18px; }
-.setup h2 { font-size: 26px; }
-.setup aside .chip { padding: 0 20px; }
-.setup aside h2:not(:first-child) { margin-top: 10px; }
-.setup-progress { font-weight: 700; font-size: 50px; line-height: 1.1; color: var(--teal); }
-.setup-empty { height: 420px; display: grid; place-items: center; font-size: 28px; color: var(--sub); }
-.setup-steps { display: grid; gap: 28px; }
-.setup-steps section { display: grid; gap: 12px; }
-.step { display: flex; align-items: center; gap: 16px; padding-right: 28px; border-radius: 24px; background: var(--paper); box-shadow: 0 4px 0 #f0dfb3; }
-.step.now { box-shadow: 0 0 0 4px var(--teal); }
-.step.done { opacity: 0.6; box-shadow: none; }
-.step-main { flex: 1; min-height: 88px; padding: 10px 0 10px 22px; display: flex; align-items: center; gap: 20px; text-align: left; font-size: 27px; font-weight: 600; }
+/* ── 세팅: 위에서 인원을 고르면 왼쪽에 가운데 것, 오른쪽에 한 사람 것 ── */
+.setup-top { display: grid; gap: 18px; padding: 24px 32px 28px; border-radius: 28px; background: var(--band); }
+.setup-top .filter-row { display: flex; align-items: center; gap: 24px; }
+.setup-top h2 { flex: none; width: 210px; font-size: 26px; }
+.setup-top .segments .chip { height: 68px; font-size: 27px; font-weight: 700; }
+.setup-top .names .chip { height: 60px; }
+.setup-empty { height: 460px; display: grid; place-items: center; font-size: 28px; color: var(--sub); }
+.setup-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; margin-top: 30px; }
+.setup-columns > div, .setup-columns section { display: grid; gap: 14px; }
+.setup-columns > div { gap: 32px; }
+.setup-columns h2 { font-size: 28px; padding-left: 6px; }
+.step { width: 100%; display: flex; align-items: flex-start; gap: 20px; padding: 22px 26px 18px 22px; border-radius: 24px; background: var(--paper); box-shadow: 0 4px 0 #f0dfb3; text-align: left; }
+.step.done { opacity: 0.55; box-shadow: none; }
 .step-check { flex: none; width: 46px; height: 46px; border-radius: 15px; background: var(--chip); box-shadow: inset 0 0 0 3px #e6d3a0; display: grid; place-items: center; color: #fff; }
 .step.done .step-check { background: var(--teal); box-shadow: none; }
-.step-page { flex: none; font-size: 21px; color: var(--sub); }
-.step-text b { display: inline-block; margin-left: 12px; padding: 2px 16px; border-radius: 14px; background: var(--soft); }
-.setup-steps > .button { justify-self: end; }
+.step-body { flex: 1; min-width: 0; display: grid; gap: 12px; }
+.step-text { font-size: 27px; font-weight: 600; line-height: 1.38; padding-top: 4px; }
+.step-counts { display: flex; flex-wrap: wrap; gap: 10px; }
+.step-counts > span { min-width: 96px; padding: 8px 18px 9px; border-radius: 16px; background: var(--soft); display: grid; }
+.step-counts small { font-size: 20px; font-weight: 600; color: #6a5a2c; line-height: 1.3; }
+.step-counts b { font-size: 31px; line-height: 1.25; }
+.step-note { font-size: 23px; color: var(--sub); }
+.step-foot { display: flex; justify-content: flex-end; align-items: center; gap: 14px; font-size: 20px; color: var(--sub); }
+.step-foot em { margin-right: auto; font-style: normal; font-weight: 700; color: var(--teal); }
+.setup-foot { display: flex; align-items: center; justify-content: flex-end; gap: 28px; margin-top: 34px; }
+.setup-foot .hint { margin-right: auto; }
+.setup-left { font-weight: 700; font-size: 25px; color: var(--teal); }
 
 /* ── FAQ ── */
 .faq { display: grid; gap: 32px; }

@@ -1,4 +1,5 @@
 import { sheetGame, type Look, type View } from "../kit";
+import { setup } from "./setup";
 
 const PLUS = [2, 4, 6, 8, 10];
 const GOAL = 200;
@@ -16,6 +17,7 @@ const best = (view: View) => Math.max(...view.units.map((unit) => view.total(uni
 
 export default sheetGame({
   rulebook: "영어 룰북(아스모디 캐나다판)",
+  setup,
   rounds: {
     fields: [{
       id: "cards", label: "받은 카드", kind: "picks", page: 9, hint: "앞에 놓인 카드를 눌러요. 같은 숫자가 또 나왔으면 버스트예요.",

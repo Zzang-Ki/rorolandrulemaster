@@ -1,8 +1,10 @@
 import { sheetGame } from "../kit";
+import { setup } from "./setup";
 
 
 export default sheetGame({
   rulebook: "한국어 룰북",
+  setup,
   fields: [
     { id: "birds", label: "새 카드", kind: "number", page: 5, hint: "내 판에 놓은 새의 점수를 더해요." },
     { id: "bonus", label: "보너스 카드", kind: "number", page: 5 },

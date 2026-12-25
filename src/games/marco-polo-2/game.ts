@@ -1,4 +1,5 @@
 import { sheetGame, type View } from "../kit";
+import { setup } from "./setup";
 
 /** 완수한 계약서가 가장 많으면 8점, 두 번째로 많으면 4점. 둘이 하면 두 번째는 없다. */
 export function contractBonus(view: View, id: string): number {
@@ -10,6 +11,7 @@ export function contractBonus(view: View, id: string): number {
 
 export default sheetGame({
   rulebook: "한국어 룰북",
+  setup,
   fields: [
     { id: "board", label: "점수판", kind: "number", page: 8, hint: "게임하는 동안 받은 점수예요." },
     { id: "goals", label: "목표 카드", kind: "number", page: 8, hint: "내가 가진 조합 인장으로 받는 점수예요." },

@@ -1,4 +1,5 @@
 import { sheetGame, type View } from "../kit";
+import { setup } from "./setup";
 
 const won = (view: View) => view.shared.pick("end") === "won";
 
@@ -12,6 +13,8 @@ const count = (id: string, label: string, hint: string, max = 15) => ({ id, labe
 
 export default sheetGame({
   rulebook: "한국어 룰북(참조 가이드)",
+  setup,
+  setupRulebook: "한국어 룰북",
   units: "together",
   fields: [
     { id: "end", label: "결과", kind: "choice", shared: true, choices: [{ id: "won", label: "승리" }, { id: "lost", label: "패배" }] },

@@ -1,8 +1,10 @@
 import { sheetGame } from "../kit";
+import { setup } from "./setup";
 
 
 export default sheetGame({
   rulebook: "한국어 룰북",
+  setup,
   fields: [
     { id: "estate", label: "사유지", kind: "number", unit: "장", page: 6, hint: "1장에 1점이에요." },
     { id: "duchy", label: "공작령", kind: "number", unit: "장", points: 3, page: 6, hint: "1장에 3점이에요." },

@@ -1,8 +1,10 @@
 import { sheetGame } from "../kit";
+import { setup } from "./setup";
 
 
 export default sheetGame({
   rulebook: "영어 룰북(2023년)",
+  setup,
   fields: [
     { id: "routes", label: "노선", kind: "number", hint: "점수판에 있는 점수를 적어요." },
     { id: "done", label: "이룬 티켓", kind: "number", hint: "두 곳을 이은 티켓의 점수를 더해요." },

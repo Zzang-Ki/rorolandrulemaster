@@ -1,8 +1,10 @@
 import { sheetGame } from "../kit";
+import { setup } from "./setup";
 
 
 export default sheetGame({
   rulebook: "한국어 룰북",
+  setup,
   fields: [
     { id: "cost", label: "건물 비용", kind: "number", page: 6, hint: "지은 건물의 건설 비용을 더해요. 3 + 5처럼 이어서 적어도 돼요." },
     { id: "colors", label: "다섯 종류", kind: "toggle", points: 3, page: 6, hint: "다섯 종류의 건물이 모두 있으면 3점이에요." },
