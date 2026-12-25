@@ -20,6 +20,9 @@ describe("보유 게임 목록", () => {
     for (const count of game.bestPlayers) expect(canPlay(game, count)).toBe(true);
     for (const genre of game.genres) expect(GENRES).toContain(genre);
     if (game.expansionOf) expect(find(game.expansionOf)).toBeDefined();
+    expect(game.description).toBeTruthy();
+    expect(["high", "low", "rank", "team", "coop"]).toContain(game.result);
+    if (game.rulebook) expect(game.rulebook.url).toMatch(/^https?:\/\//);
   });
 });
 
@@ -35,7 +38,7 @@ describe("표시 문구", () => {
   it("한 명당 시간은 인원을 곱한다", () => {
     expect(longestTime(find("caverna"), 4)).toBe(120);
     expect(longestTime(find("caverna"), null)).toBe(210);
-    expect(longestTime(find("splendor"), 2)).toBe(45);
+    expect(longestTime(find("skull-king"), 2)).toBe(45);
   });
 });
 

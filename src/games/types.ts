@@ -43,6 +43,22 @@ export type Source =
   | { from: "box" }
   | { from: "unchecked" };
 
+/**
+ * 한 판 결과를 적는 방식.
+ * - high / low: 사람별 점수, 높은 쪽 / 낮은 쪽이 승리
+ * - rank: 점수 없이 이긴 사람이나 순위. 여러 명이 이기거나 아무도 못 이길 수 있다
+ * - team: 편 대 편. 편 인원이 다르거나 모두 질 수 있다 / coop: 다 같이 이기거나 진다
+ */
+export type ResultKind = "high" | "low" | "rank" | "team" | "coop";
+
+/** 공식 룰북이 있는 곳. 파일은 앱에 넣지 않고 주소만 연다. */
+export interface Rulebook {
+  url: string;
+  lang: "ko" | "en";
+  kind: "pdf" | "folder" | "page";
+  edition?: string;
+}
+
 export interface GameInfo {
   id: string;
   name: string;
@@ -50,13 +66,24 @@ export interface GameInfo {
   playersSource: Source;
   time: PlayTime | null;
   timeSource: Source;
-  /** 아래 셋은 제안값. 앱에서 고칠 수 있다. */
+  /** 출처 없는 제안값. 확인된 값처럼 보여 주지 않는다. */
   bestPlayers: number[];
   difficulty: Difficulty | null;
+  /** 난이도의 원래 숫자(1~5 소수)와 난이도·장르를 본 곳 */
+  weight?: number;
+  infoSource?: string;
   genres: Genre[];
   /** 확장판이면 기본판의 id */
   expansionOf?: string;
   note?: string;
+  /** 직접 쓴 한두 문장 소개 */
+  description?: string;
+  result?: ResultKind;
+  /** 무엇을 적으면 되는지, 동점이면 어떻게 하는지 */
+  resultNote?: string;
+  tieBreak?: string;
+  /** 없으면 "규칙서" 버튼을 숨긴다 */
+  rulebook?: Rulebook;
 }
 
 // ───────────── 전용 화면이 있는 게임 (game.ts) ─────────────

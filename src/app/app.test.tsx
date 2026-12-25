@@ -72,9 +72,11 @@ it("준비 중인 게임: 날짜를 적고 되돌릴 수 있다", async () => {
 });
 
 it("게임 정보를 고치면 저장되고, 처음 값으로 되돌릴 수 있다", async () => {
-  window.history.replaceState(null, "", "#/game/avalon");
+  window.history.replaceState(null, "", "#/game/red-room");
   render(<App />);
   expect((await screen.findAllByText("아직 확인 못 한 값")).length).toBe(2);
+  window.location.hash = "#/game/avalon";
+  await waitFor(() => expect(info()).toContain("5~10명"));
   await press("정보 고치기");
   await press("최소 인원 늘리기");
   await press("저장");
