@@ -29,8 +29,8 @@
   --bar: #0e464d;
   --bar-chip: #1d5c64;
   --band: #cfe9e4;
-  --pill: #ddf1ee;
-  --pill-ink: #0b5c64;
+  --pill: #54777e;
+  --pill-ink: #fff;
   --fat: "Rulma Digits", "Bagel Fat One", "Pretendard", system-ui, sans-serif;
   color-scheme: light;
 }
