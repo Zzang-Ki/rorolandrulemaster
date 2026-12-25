@@ -54,8 +54,8 @@ function Editor(props: Props) {
     case "toggle":
       return (
         <div className="kit-choices">
-          <Chip on={value === true} onClick={() => onChange(true)}>네</Chip>
-          <Chip on={value !== true} onClick={() => onChange(undefined)}>아니요</Chip>
+          <Chip on={value === true} onClick={() => onChange(true)}>{t.yes}</Chip>
+          <Chip on={value !== true} onClick={() => onChange(undefined)}>{t.no}</Chip>
         </div>
       );
     case "choice":
@@ -67,7 +67,7 @@ function Editor(props: Props) {
     case "picks": {
       const picked = (value as string[]) ?? [];
       return (
-        <div className="kit-numbers">
+        <div className={`kit-numbers${field.choices!.length > 16 ? " five" : ""}`}>
           {field.choices!.map((one) => (
             <Chip key={one.id} on={picked.includes(one.id)} onClick={() => onChange(picked.includes(one.id) ? picked.filter((id) => id !== one.id) : [...picked, one.id])}>{one.label}</Chip>
           ))}

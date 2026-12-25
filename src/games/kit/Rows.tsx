@@ -32,8 +32,8 @@ export function Rows({ game, section, view, state, round, ranks, scored, set }: 
           ))}
         </div>
       )}
-      {(own.length > 0 || scored) && (
-        <ol className={`kit-people${view.units.length > 6 && (own.length === 0 || section.short) ? " two" : ""}`}>
+      {own.length > 0 && (
+        <ol className={`kit-people${view.units.length > 6 && section.short ? " two" : ""}${own.length > 4 ? " tight" : ""}`}>
           {view.units.map((unit) => {
             const gain = round === null ? null : sectionTotal(section, view, unit.id);
             return (
@@ -61,7 +61,7 @@ function Control({ field, view, unit, value, onChange }: { field: Field; view: V
   const who = unit === null ? field.label : `${view.name(unit)} ${field.label}`;
   switch (field.kind) {
     case "toggle":
-      return <Chip label={who} on={value === true} onClick={() => onChange(!value)}>{field.label}</Chip>;
+      return <Chip label={who} on={value === true} onClick={() => onChange(!value)}>{unit === null ? t.yes : field.label}</Chip>;
     case "choice":
       return field.choices!.filter((one) => !one.when || one.when(view)).map((one) => (
         <Chip key={one.id} label={`${who} ${one.label}`} on={value === one.id} onClick={() => onChange(value === one.id ? undefined : one.id)}>{one.label}</Chip>

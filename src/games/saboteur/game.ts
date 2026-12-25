@@ -19,6 +19,6 @@ export default sheetGame({
         points: (_, view, id) => (view.shared.list("saboteurs").includes(id) ? loot(view.shared.list("saboteurs").length) : 0),
       },
     ],
-    check: (view) => (view.shared.pick("end") ? (view.shared.pick("end") === "gold" ? { text: "광부가 받은 금 카드의 금덩이 수를 적어요" } : null) : { text: "이번 라운드가 어떻게 끝났는지 눌러 주세요", stop: true }),
+    check: (view) => (view.shared.pick("end") ? (view.shared.pick("end") === "gold" ? { text: "광부가 받은 금 카드의 금덩이 수를 적어요" } : null) : { text: "이번 라운드가 어떻게 끝났는지 눌러 주세요", stop: "todo" }),
   },
 });

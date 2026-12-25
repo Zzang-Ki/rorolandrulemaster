@@ -48,7 +48,7 @@ export default sheetGame({
         : !how(view) ? "어떻게 끝났는지 눌러 주세요"
           : how(view) === "guess" && !view.shared.list("guessed").length ? "장소를 맞힌 스파이를 눌러 주세요"
             : how(view) === "found" && spies(view).length === 2 && !view.shared.list("caught").length ? "들킨 스파이를 눌러 주세요" : null;
-      return missing ? { text: missing, stop: true } : null;
+      return missing ? { text: missing, stop: "todo" } : null;
     },
   },
 });

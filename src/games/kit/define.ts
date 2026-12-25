@@ -105,8 +105,8 @@ export interface Field {
 
 export interface Notice {
   text: string;
-  /** 고쳐야 다음으로 넘어갈 수 있다 */
-  stop?: boolean;
+  /** 고쳐야 다음으로 넘어갈 수 있다. "todo"는 틀린 게 아니라 아직 안 적은 것 */
+  stop?: boolean | "todo";
 }
 
 /** 점수표 한 장에 무엇이 있는지 */

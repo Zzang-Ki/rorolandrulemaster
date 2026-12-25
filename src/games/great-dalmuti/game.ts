@@ -18,6 +18,6 @@ export default sheetGame({
       { id: "kind", label: "자선 점수를 받은 사람", kind: "people", shared: true, max: 2, page: 11, hint: "대농노가 올라가면 대달무티가, 소농노가 올라가면 소달무티가 1점을 받아요.", when: (view) => view.has("kind") },
       { id: "score", label: "점수", kind: "auto", points: (_, view, id) => outScore(view, id) + (view.shared.list("kind").includes(id) ? 1 : 0) },
     ],
-    check: (view) => (view.shared.list("out").length < view.units.length - 1 ? { text: "카드를 먼저 턴 사람부터 차례로 눌러요", stop: true } : { text: "정한 판 수만큼 해요. 룰북은 20판쯤을 권해요" }),
+    check: (view) => (view.shared.list("out").length < view.units.length - 1 ? { text: "카드를 먼저 턴 사람부터 차례로 눌러요", stop: "todo" } : { text: "정한 판 수만큼 해요. 룰북은 20판쯤을 권해요" }),
   },
 });

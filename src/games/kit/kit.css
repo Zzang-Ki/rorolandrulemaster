@@ -19,22 +19,23 @@
 /* 표와 입력판 */
 .kit-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 32px; }
 .kit-left { min-height: 0; display: flex; flex-direction: column; }
-.kit-table { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-rows: 48px; grid-auto-rows: minmax(62px, 84px); align-content: start; gap: 6px; padding: 0 4px 6px; margin: 0 -4px; }
+.kit-table { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-rows: 48px; grid-auto-rows: minmax(62px, 84px); align-content: start; gap: 6px; padding: 0 4px; margin: 0 -4px; }
 .kit-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: 6px; }
 .kit-row.head { position: sticky; top: 0; z-index: 2; align-items: center; background: var(--cream); text-align: center; }
-.kit-row.foot { position: sticky; bottom: -6px; z-index: 2; padding-bottom: 6px; align-items: center; background: var(--cream); }
+.kit-row.foot { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -6px 0 var(--cream), 0 6px 0 var(--cream); align-items: center; background: var(--cream); }
 .kit-name { font-size: 26px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .many .kit-name { font-size: 23px; }
 .kit-label { align-self: center; padding-right: 8px; font-size: 25px; font-weight: 600; line-height: 1.2; }
 .many .kit-label { font-size: 23px; }
 .kit-cell { min-width: 0; min-height: 60px; padding: 0 6px; border-radius: 18px; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .kit-cell > span { max-width: 100%; display: grid; place-items: center; }
-.kit-cell small { font-size: 18px; font-weight: 600; color: var(--sub); }
+.kit-cell small { font-size: 20px; font-weight: 600; color: var(--sub); }
 .kit-cell.active { background: var(--teal-soft); box-shadow: inset 0 0 0 4px var(--teal); }
 .kit-cell.choice, .kit-cell.people, .kit-cell.order { font-size: 21px; line-height: 1.15; }
 .kit-cell.toggle .icon { color: var(--teal); }
 .kit-cell.common, .kit-cell.auto { background: var(--chip); }
 .shared > .kit-cell { grid-column: 2 / -1; }
+.shared > .kit-cell.choice { font-size: 28px; }
 .kit-cell .caret { height: 32px; }
 .kit-total { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 36px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kit-total small { padding: 4px 10px; border-radius: 12px; background: var(--chip); font-size: 20px; font-weight: 700; color: var(--sub); }
@@ -42,8 +43,8 @@
 .many .kit-total { flex-direction: column; gap: 4px; font-size: 30px; }
 
 /* 적을 것이 하나뿐이면 사람을 아래로 세운다 */
-.kit-list { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-auto-rows: minmax(62px, 104px); align-content: start; gap: 10px; padding: 0 4px 6px; margin: 0 -4px; }
-.kit-line { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; align-items: stretch; gap: 14px; padding: 8px 20px 8px 28px; border-radius: 26px; background: var(--paper); box-shadow: 0 4px 0 #f0dfb3; }
+.kit-list { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-auto-rows: minmax(72px, 104px); align-content: start; gap: 10px; padding: 0 4px 6px; margin: 0 -4px; }
+.kit-line { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; align-items: stretch; gap: 14px; padding: 6px 20px 6px 28px; border-radius: 26px; background: var(--paper); box-shadow: 0 4px 0 #f0dfb3; }
 .kit-line > .kit-name, .kit-line > .kit-label { align-self: center; font-size: 32px; }
 .kit-line .kit-cell { background: var(--chip); font-size: 36px; }
 .kit-line .kit-cell.picks { flex-direction: row; justify-content: space-between; padding: 0 20px; font-size: 26px; }
@@ -70,6 +71,8 @@
 .kit-keys button:active { transform: translateY(4px); box-shadow: none; }
 .kit-numbers { min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 12px; padding-bottom: 6px; }
 .kit-numbers .chip { min-width: 0; height: 76px; padding: 0; font-size: 32px; font-weight: 700; }
+.kit-numbers.five { grid-template-columns: repeat(5, 1fr); gap: 14px 10px; }
+.kit-numbers.five .chip { font-size: 28px; }
 .kit-panel .chip:not(.on) { background: var(--paper); }
 .kit-choices { min-height: 0; overflow-y: auto; display: grid; gap: 14px; padding-bottom: 6px; }
 .kit-choices .chip { height: auto; min-height: 76px; padding: 10px 20px; font-size: 27px; white-space: normal; }
@@ -91,6 +94,13 @@
 .kit-people:not(.two):not(:has(li:nth-child(5))) li { min-height: 104px; }
 .kit-people .kit-name { flex: none; width: 190px; font-size: 32px; }
 .kit-people.two .kit-name { width: 130px; font-size: 27px; }
+.kit-people.tight .kit-name { width: 150px; }
+.kit-people.tight .kit-controls { gap: 12px 20px; }
+.kit-people.tight .kit-step { gap: 4px; }
+.kit-people.tight .kit-step output { min-width: 50px; }
+.kit-people.two .kit-controls { gap: 12px 16px; }
+.kit-people.two .kit-step { gap: 4px; }
+.kit-people.two .kit-step output { min-width: 48px; }
 .kit-rank { flex: none; width: 58px; font-size: 25px; font-weight: 700; color: var(--sub); }
 .kit-rank.first { color: var(--amber); }
 .kit-controls { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; }

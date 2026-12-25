@@ -8,7 +8,7 @@ export default sheetGame({
   rulebook: "영어 룰북(2020년 2판)",
   fields: [
     { id: "military", label: "군사", kind: "number", minus: true, page: 8, hint: "승리 표식에서 패배 표식을 빼요." },
-    { id: "coins", label: "돈", kind: "number", unit: "원", page: 8, hint: "남은 돈 3마다 1점이에요.", points: (me) => Math.floor(me.n("coins") / 3) },
+    { id: "coins", label: "돈", kind: "number", page: 8, hint: "남은 돈 3마다 1점이에요.", points: (me) => Math.floor(me.n("coins") / 3) },
     { id: "wonder", label: "불가사의", kind: "number", page: 8, hint: "완성한 단계의 점수를 더해요." },
     { id: "blue", label: "파란 카드", kind: "number", page: 8 },
     { id: "yellow", label: "노란 카드", kind: "number", page: 8 },

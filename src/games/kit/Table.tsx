@@ -65,7 +65,8 @@ export function Table({ game, section, view, state, round, ranks, scored, set }:
   const cell = (at: At, name: string) => {
     const { field, unit } = at;
     const text = cellText(field, valueAt(at), view, unit);
-    const points = scored && unit !== null && !plainPoints(field) && field.kind !== "auto" && text !== null ? pointsOf(field, view, unit) : null;
+    const worth = scored && unit !== null && !plainPoints(field) && field.kind !== "auto" && text !== null ? pointsOf(field, view, unit) : null;
+    const points = worth !== null && minus(worth) !== text ? worth : null;
     if (field.kind === "auto") return <span key={`${unit}`} className="kit-cell auto">{text}</span>;
     return (
       <button

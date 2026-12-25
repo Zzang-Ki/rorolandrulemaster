@@ -146,6 +146,8 @@ export const ko = {
     teamsHint: "이름을 누르면 다른 팀으로 가요",
     tie: (text: string) => `1등이 같아요. ${text}은 누구예요?`,
     same: "그것도 같아요",
+    yes: "네",
+    no: "아니요",
     times: "곱하기",
     plus: "더하기",
     minus: "빼기",

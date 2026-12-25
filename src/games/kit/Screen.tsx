@@ -88,6 +88,7 @@ function Foot(props: {
   const part = now === null ? view.main : view.rounds[now];
   const notice = (now === null ? mainOf(game) : game.rounds!).check?.(part) ?? null;
   const stop = !!notice?.stop;
+  const wrong = notice?.stop === true;
   const outcome = game.outcome?.(view) ?? null;
   const over = now !== null ? (game.rounds!.over?.(view) ?? null) : null;
   const last = now !== null && now === live && (over !== null || live + 1 === game.rounds!.count);
@@ -98,7 +99,7 @@ function Foot(props: {
   if (now !== null && now < live) {
     return (
       <footer className="kit-foot">
-        <p className={stop ? "warn" : ""} role="status">{notice?.text}</p>
+        <p className={wrong ? "warn" : ""} role="status">{notice?.text}</p>
         <button className="button primary" disabled={stop} onClick={() => props.onOpen(null)}>{t.back(live + 1, name)}</button>
       </footer>
     );
@@ -113,7 +114,7 @@ function Foot(props: {
           <Chip on={state.tie?.among === ask.among && state.tie.pick === null} onClick={() => props.onTie(null)}>{t.same}</Chip>
         </div>
       ) : (
-        <p className={stop && !outcome ? "warn" : ""} role="status">{(outcome || over) && <Icon name="check" size={30} />}{text}</p>
+        <p className={wrong && !outcome ? "warn" : ""} role="status">{(outcome || over) && <Icon name="check" size={30} />}{text}</p>
       )}
       {!game.outcome && now !== null && live > 0 && !last && !hasMain && <button className="button quiet" disabled={stop && !isEmpty(state.rounds[live])} onClick={props.onFinish}>{t.stop}</button>}
       {now !== null && !last && !game.outcome && <button className="button primary" disabled={stop} onClick={props.onNext}>{t.nextRound(live + 2, name)}</button>}
