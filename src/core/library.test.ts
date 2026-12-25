@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { builtInGames, hasScreen } from "../games";
-import { GENRES } from "../games/types";
-import { applyEdit, bestText, buildLibrary, canPlay, longestTime, needsCheck, playersText, timeText } from "./library";
+import { DIFFICULTIES, GENRES } from "../games/types";
+import { applyEdit, buildLibrary, canPlay, longestTime, needsCheck, playersText, shortPlayers, shortTime, timeText } from "./library";
 
 const find = (id: string) => builtInGames.find((game) => game.id === id)!;
 
@@ -20,6 +20,13 @@ describe("보유 게임 목록", () => {
     for (const count of game.bestPlayers) expect(canPlay(game, count)).toBe(true);
     for (const genre of game.genres) expect(GENRES).toContain(genre);
     if (game.expansionOf) expect(find(game.expansionOf)).toBeDefined();
+    expect(game.description).toBeTruthy();
+    expect(["high", "low", "winner", "loser", "rank", "team", "coop"]).toContain(game.result);
+    expect(DIFFICULTIES).toContain(game.difficulty);
+    if (game.weight) expect(game.difficulty).toBe(Math.min(6, Math.max(1, Math.floor((game.weight - 1) * 2) + 1)));
+    else expect(game.difficultyEstimated || game.playersSource.from === "box").toBe(true); // box: 직접 알려 준 값
+    expect(game.winners !== undefined).toBe(game.result === "winner");
+    if (game.rulebook) expect(game.rulebook.url).toMatch(/^https?:\/\//);
   });
 });
 
@@ -30,18 +37,21 @@ describe("표시 문구", () => {
     expect(playersText(null)).toBe("인원 모름");
     expect(timeText({ min: 30, max: 30, perPlayer: true })).toBe("한 명당 30분");
     expect(timeText({ min: 30, max: 45 })).toBe("30~45분");
-    expect(bestText([6, 3, 4])).toBe("3~4명, 6명");
+  });
+  it("목록 카드에 쓰는 짧은 표시", () => {
+    expect([shortPlayers({ min: 4, max: 8 }), shortPlayers({ min: 2, max: null }), shortPlayers({ min: 4, max: 4 }), shortPlayers(null)]).toEqual(["4~8", "2+", "4", null]);
+    expect([shortTime({ min: 30, max: 30 }), shortTime({ min: 30, max: 45 }), shortTime({ min: 30, max: 30, perPlayer: true }), shortTime(null)]).toEqual(["30'", "30~45'", "30'/명", null]);
   });
   it("한 명당 시간은 인원을 곱한다", () => {
     expect(longestTime(find("caverna"), 4)).toBe(120);
     expect(longestTime(find("caverna"), null)).toBe(210);
-    expect(longestTime(find("splendor"), 2)).toBe(45);
+    expect(longestTime(find("skull-king"), 2)).toBe(45);
   });
 });
 
 describe("앱에서 고친 값", () => {
   it("원본 위에 덮어 쓰고, 확인된 것으로 바뀐다", () => {
-    const red = find("red-room");
+    const red = { ...find("red-room"), players: null, playersSource: { from: "unchecked" }, time: null, timeSource: { from: "unchecked" } } as const;
     expect(needsCheck(red)).toBe(true);
     const edited = applyEdit(red, {
       gameId: red.id, players: { min: 2, max: 6 }, time: { min: 60, max: 60 }, difficulty: 3, updatedAt: "2026-12-25",
@@ -55,10 +65,8 @@ describe("앱에서 고친 값", () => {
     expect(list).toHaveLength(57);
     expect(list.find((game) => game.id === "c1")).toMatchObject({ ready: false, custom: true });
   });
-  it("바로 쓸 수 있는 게임이 먼저, 그다음 가나다순이다", () => {
-    const list = buildLibrary(builtInGames, [], [], (id) => id === "skull-king");
-    expect(list[0].name).toBe("스컬킹");
-    const rest = list.slice(1).map((game) => game.name);
-    expect(rest).toEqual([...rest].sort((a, b) => a.localeCompare(b, "ko")));
+  it("가나다순이다", () => {
+    const names = buildLibrary(builtInGames, [], [], (id) => id === "skull-king").map((game) => game.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "ko")));
   });
 });

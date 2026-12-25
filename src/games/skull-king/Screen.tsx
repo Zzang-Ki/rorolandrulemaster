@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Chip, PlayerTag, Sheet, Stepper } from "../../ui/bits";
+import { Chip, Sheet, Stepper } from "../../ui/bits";
+import { Icon } from "../../ui/Icon";
 import type { GameScreenProps } from "../types";
 import { ROUNDS } from "./rules";
 import {
@@ -26,9 +27,8 @@ export function Screen({ state, context, summary, onChange, onFinish }: GameScre
   const won = wonTotal(round);
   const fits = won >= range.min && won <= range.max;
 
-  // 순서는 라운드가 바뀔 때만 바뀐다. 입력하는 도중에는 줄이 움직이지 않는다.
   const rank = new Map(summary.standings.map((standing) => [standing.playerId, standing]));
-  const rows = finished(state).length ? summary.standings.map((s) => players.find((p) => p.id === s.playerId)!) : players;
+  const ranked = finished(state).length > 0;
 
   const set = (id: string, change: Partial<Entry>) => onChange(editEntry(state, index, id, change));
   const goTo = (next: number | null) => {
@@ -59,40 +59,40 @@ export function Screen({ state, context, summary, onChange, onFinish }: GameScre
             </button>
           );
         })}
-        <p className="sk-now">
-          <b>{index + 1}라운드</b> {round.cards}장씩
-        </p>
+        {ranked && !over && <p>지난 라운드를 누르면 고칠 수 있어요</p>}
       </nav>
 
-      <ol className={`sk-rows${finished(state).length ? "" : " unranked"}`} style={{ "--rows": players.length } as React.CSSProperties}>
-        {rows.map((player) => {
+      {/* 줄은 자리 순서 그대로 두고 등수만 바뀐다 */}
+      <ol className="sk-rows">
+        {players.map((player) => {
           const entry = round.entries[player.id];
           const score = scoreEntry(round, player.id, options);
           const bonus = rawBonus(entry);
           const extras = round.loots.filter((pair) => pair.includes(player.id)).length + (entry.bet ? 1 : 0);
           return (
             <li key={player.id} className="sk-row">
-              <span className="sk-rank">{finished(state).length ? rank.get(player.id)!.rank : ""}</span>
-              <PlayerTag player={player} big />
+              <span className={`sk-rank${ranked && rank.get(player.id)!.rank === 1 ? " first" : ""}`}>{ranked && `${rank.get(player.id)!.rank}등`}</span>
+              <b className="sk-name">{player.name}</b>
               {step === "bid" ? (
                 <div className="sk-bids" role="group" aria-label={`${player.name} 예측`}>
                   {Array.from({ length: round.cards + 1 }, (_, n) => (
                     <Chip key={n} label={`${player.name} 예측 ${n}`} on={entry.bid === n} onClick={() => set(player.id, { bid: n })}>{n}</Chip>
                   ))}
                   {options.includes("cannonball") && (
-                    <Chip label={`${player.name} 대포알`} on={entry.cannonball} onClick={() => set(player.id, { cannonball: !entry.cannonball })}>💣</Chip>
+                    <Chip label={`${player.name} 대포알`} on={entry.cannonball} onClick={() => set(player.id, { cannonball: !entry.cannonball })}>대포알</Chip>
                   )}
                 </div>
               ) : (
                 <div className="sk-result">
-                  <span className="sk-bid">예측 <b>{entry.bid}</b>{entry.cannonball && " 💣"}</span>
+                  <span className="sk-bid">예측 <b>{entry.bid}</b>{entry.cannonball && <small>대포알</small>}</span>
+                  <span className="sk-label">딴 수</span>
                   <div className="sk-won" role="group" aria-label={`${player.name} 딴 수`}>
-                    <button className="round" aria-label={`${player.name} 딴 수 줄이기`} disabled={entry.won <= 0} onClick={() => set(player.id, { won: entry.won - 1 })}>−</button>
+                    <button className="round" aria-label={`${player.name} 딴 수 줄이기`} disabled={entry.won <= 0} onClick={() => set(player.id, { won: entry.won - 1 })}><Icon name="minus" /></button>
                     <output className={entry.won === entry.bid ? "hit" : "miss"}>{entry.won}</output>
-                    <button className="round" aria-label={`${player.name} 딴 수 늘리기`} disabled={entry.won >= round.cards} onClick={() => set(player.id, { won: entry.won + 1 })}>+</button>
+                    <button className="round" aria-label={`${player.name} 딴 수 늘리기`} disabled={entry.won >= round.cards} onClick={() => set(player.id, { won: entry.won + 1 })}><Icon name="plus" /></button>
                   </div>
                   <button
-                    className={`button sk-bonus${bonus && !score.bonus ? " lost" : ""}`}
+                    className={`button sk-bonus${bonus || extras ? " has" : ""}${bonus && !score.bonus ? " lost" : ""}`}
                     aria-label={`${player.name} 보너스`}
                     onClick={() => setBonusFor(player.id)}
                   >
@@ -101,7 +101,7 @@ export function Screen({ state, context, summary, onChange, onFinish }: GameScre
                   <span className={`sk-gain${score.total < 0 ? " minus" : ""}`}>{signed(score.total)}</span>
                 </div>
               )}
-              <b className="sk-total" aria-label={`${player.name} 총점`}>{signed(rank.get(player.id)!.total).replace("+", "")}</b>
+              <b className="sk-total" aria-label={`${player.name} 총점`}>{signed(rank.get(player.id)!.total).replace("+", "")}<small>점</small></b>
             </li>
           );
         })}
@@ -113,23 +113,23 @@ export function Screen({ state, context, summary, onChange, onFinish }: GameScre
             <p>다 같이 손가락을 편 다음 예측을 눌러요</p>
             {finished(state).length > 0 && !rebid && !over && <button className="button quiet" onClick={onFinish}>여기까지만 하고 끝내기</button>}
             {rebid ? (
-              <button className="button primary big" onClick={() => setRebid(false)}>예측 다 고쳤어요</button>
+              <button className="button primary" onClick={() => setRebid(false)}>예측 다 고쳤어요</button>
             ) : (
-              <button className="button primary big" disabled={!allBid(round)} onClick={() => onChange(openResult(state, index))}>딴 수 적기</button>
+              <button className="button primary" disabled={!allBid(round)} onClick={() => onChange(openResult(state, index))}>딴 수 적기</button>
             )}
           </>
         ) : (
           <>
             <p className={fits ? "" : "sk-warn"} role="status">
-              딴 수 합계 {won} / {round.cards}
-              {fits ? " ✓" : won > range.max ? ` · ${won - range.max}승 많아요` : ` · ${range.min - won}승 모자라요`}
+              {fits && <Icon name="check" size={30} />}
+              딴 수를 모두 더하면 {won}, {fits ? "딱 맞아요" : won > range.max ? `${won - range.max}승 많아요` : `${range.min - won}승 모자라요`}
             </p>
             <button className="button" onClick={() => setRebid(true)}>예측 고치기</button>
-            {index !== live && <button className="button primary big" onClick={close}>다 고쳤어요</button>}
+            {index !== live && <button className="button primary" onClick={close}>다 고쳤어요</button>}
             {index === live && !over && (
-              <button className="button primary big" onClick={close}>{index + 1 === ROUNDS ? "마지막 라운드 끝" : `${index + 2}라운드로`}</button>
+              <button className="button primary" onClick={close}>{index + 1 === ROUNDS ? "마지막 라운드 끝" : `${index + 2}라운드로`}</button>
             )}
-            {over && index === live && <button className="button primary big" onClick={onFinish}>결과 보기</button>}
+            {over && index === live && <button className="button primary" onClick={onFinish}>결과 보기</button>}
           </>
         )}
       </footer>
@@ -143,8 +143,6 @@ export function Screen({ state, context, summary, onChange, onFinish }: GameScre
                 const value = entry.bonus[bonus.id] ?? 0;
                 return (
                   <div key={bonus.id} className="sk-bonus-row">
-                    <span className="sk-bonus-icon" aria-hidden="true">{bonus.icon}</span>
-                    <div>
                       <Stepper
                         label={`${bonus.name} +${bonus.points}`}
                         value={value}
@@ -153,7 +151,6 @@ export function Screen({ state, context, summary, onChange, onFinish }: GameScre
                         onChange={(next) => set(bonusPlayer.id, { bonus: { ...entry.bonus, [bonus.id]: next } })}
                       />
                       <p className="hint">{bonus.hint}</p>
-                    </div>
                   </div>
                 );
               })}
@@ -164,7 +161,7 @@ export function Screen({ state, context, summary, onChange, onFinish }: GameScre
                   <>
                     <h3>약탈품 동맹 +20</h3>
                     <p className="hint">둘 다 예측을 맞히면 함께 받아요</p>
-                    <div className="chips wrap">
+                    <div className="names">
                       {players.filter((other) => other.id !== bonusPlayer.id).map((other) => {
                         const count = lootsWith(round, bonusPlayer.id, other.id);
                         return (
@@ -180,7 +177,7 @@ export function Screen({ state, context, summary, onChange, onFinish }: GameScre
                   <>
                     <h3>라스칼 내기</h3>
                     <p className="hint">맞히면 얻고, 틀리면 잃어요</p>
-                    <div className="chips wrap">
+                    <div className="names">
                       {([0, 10, 20] as const).map((bet) => (
                         <Chip key={bet} on={round.entries[bonusPlayer.id].bet === bet} onClick={() => set(bonusPlayer.id, { bet })}>{bet}점</Chip>
                       ))}

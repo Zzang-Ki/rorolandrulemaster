@@ -1,14 +1,16 @@
 import { useRef, useState } from "react";
-import { handedOptions, openFaq, swap } from "../app/nav";
+import { go, handedOptions, openFaq } from "../app/nav";
 import { useStore } from "../app/store";
 import { newId } from "../core/db";
 import type { Game } from "../core/library";
-import { colorOf, nextColor, PLAYER_COLORS } from "../core/players";
+import { gameHash } from "../core/route";
 import { change, finish, startSession, undo, upgrade, type PlayRecord, type Session } from "../core/session";
 import type { GameModule, PlayContext, Player } from "../games/types";
 import { ko } from "../ko";
-import { Chip, Page, PlayerTag } from "../ui/bits";
-import { ResultView } from "../ui/ResultView";
+import { Chip, Page, Popover, Tile } from "../ui/bits";
+import { Icon } from "../ui/Icon";
+import { People } from "../ui/People";
+import { ResultScreen } from "../ui/ResultScreen";
 import { useWakeLock } from "../ui/useWakeLock";
 
 const now = () => new Date().toISOString();
@@ -36,22 +38,7 @@ export function PlayView({ game, module, onBack }: { game: Game; module: GameMod
     keep(startSession(module, game, context, now(), newId()));
   };
 
-  if (record) {
-    return (
-      <Page
-        title={`${game.name} ${t.result}`}
-        onBack={onBack}
-        actions={
-          <>
-            {lastContext && <button className="button" onClick={() => begin(lastContext)}>{t.again}</button>}
-            <button className="button" onClick={() => swap("#/")}>{t.home}</button>
-          </>
-        }
-      >
-        <ResultView record={record} />
-      </Page>
-    );
-  }
+  if (record) return <ResultScreen record={record} onAgain={lastContext ? () => begin(lastContext) : undefined} />;
   if (!session) return <Starter game={game} module={module} onBack={onBack} onStart={begin} />;
 
   const context: PlayContext = { players: session.players, options: session.options };
@@ -78,56 +65,37 @@ export function PlayView({ game, module, onBack }: { game: Game; module: GameMod
   };
 
   return (
-    <main className="page play">
-      <header className="page-head">
-        <button className="button back" onClick={onBack}><span aria-hidden="true">←</span> {ko.common.back}</button>
-        <h1>{game.name}</h1>
-        <div className="page-actions">
-          <button className="button" disabled={!session.past.length} onClick={() => keep(undo(latest.current!, now()))}>↶ {ko.common.undo}</button>
-          <button className="button accent" onClick={openFaq}>{ko.game.faq}</button>
-          <button className="button quiet" onClick={quit}>{t.quit}</button>
-        </div>
-      </header>
-      <div className="page-body">
-        <Screen
-          state={session.state}
-          context={context}
-          summary={summary}
-          onChange={(state) => keep(change(latest.current!, state, now()))}
-          onFinish={() => void end()}
-        />
-      </div>
-    </main>
+    <Page
+      gameId={game.id} title={game.name} sub={module.status?.(session.state)} onBack={onBack} className="play"
+      actions={
+        <>
+          <Tile icon="undo" disabled={!session.past.length} onClick={() => keep(undo(latest.current!, now()))}>{ko.common.undo}</Tile>
+          <Tile icon="box" onClick={() => go(gameHash(game.id, "setup"))}>{ko.game.setup}</Tile>
+          <Tile icon="ask" onClick={openFaq}>{ko.game.faq}</Tile>
+          <Popover className="tile" align="right" button={() => <><Icon name="dots" />{ko.game.more}</>}>
+            {() => <div className="options"><button className="chip" onClick={() => void quit()}>{t.quit}</button></div>}
+          </Popover>
+        </>
+      }
+    >
+      <Screen
+        state={session.state}
+        context={context}
+        summary={summary}
+        onChange={(state) => keep(change(latest.current!, state, now()))}
+        onFinish={() => void end()}
+      />
+    </Page>
   );
 }
 
 function Starter({ game, module, onBack, onStart }: { game: Game; module: GameModule; onBack: () => void; onStart: (context: PlayContext) => void }) {
-  const { players: saved, write } = useStore();
+  const { write } = useStore();
   const t = ko.play;
   const [seats, setSeats] = useState<Player[]>([]);
   const [options, setOptions] = useState<string[]>(handedOptions);
-  const [name, setName] = useState("");
   const min = game.players?.min ?? 1;
   const max = game.players?.max ?? Infinity;
-  const colors = seats.map((seat) => seat.color);
-  const waiting = saved.filter((one) => !seats.some((seat) => seat.id === one.id));
-
-  const sit = (player: { id: string; name: string; color: string }) =>
-    setSeats([...seats, { id: player.id, name: player.name, color: colors.includes(player.color) ? nextColor(colors) : player.color }]);
-  const addName = () => {
-    const clean = name.trim();
-    if (!clean) return;
-    setName("");
-    if (seats.some((seat) => seat.name === clean)) return;
-    sit(saved.find((one) => one.name === clean) ?? { id: newId(), name: clean, color: nextColor(colors) });
-  };
-  const recolor = (id: string) =>
-    setSeats(seats.map((seat) => {
-      if (seat.id !== id) return seat;
-      const from = PLAYER_COLORS.findIndex((color) => color.id === seat.color);
-      const next = PLAYER_COLORS.map((_, i) => PLAYER_COLORS[(from + 1 + i) % PLAYER_COLORS.length]).find((color) => !colors.includes(color.id));
-      return next ? { ...seat, color: next.id } : seat;
-    }));
   const start = async () => {
     const at = now();
     await write(async (db) => {
@@ -138,44 +106,22 @@ function Starter({ game, module, onBack, onStart }: { game: Game; module: GameMo
   };
 
   return (
-    <Page title={`${game.name} ${t.who}`} onBack={onBack}>
-      <div className="starter">
-        <section>
-          {waiting.length > 0 && (
-            <div className="chips wrap">
-              {waiting.map((one) => <Chip key={one.id} on={false} onClick={() => sit(one)}>{one.name}</Chip>)}
-            </div>
-          )}
-          <form className="row" onSubmit={(event) => { event.preventDefault(); addName(); }}>
-            <input className="search" value={name} maxLength={10} placeholder={t.name} aria-label={t.name} onChange={(event) => setName(event.target.value)} />
-            <button className="button" disabled={!name.trim()}>{t.add}</button>
-          </form>
-          {!!module.options?.length && (
-            <>
-              <h2>{ko.setup.options}</h2>
-              <div className="chips wrap">
-                {module.options.map((option) => (
-                  <Chip key={option.id} on={options.includes(option.id)} onClick={() => setOptions(options.includes(option.id) ? options.filter((id) => id !== option.id) : [...options, option.id])}>{option.name}</Chip>
-                ))}
-              </div>
-            </>
-          )}
-        </section>
-        <section>
-          <ol className="seats">
-            {seats.map((seat) => (
-              <li key={seat.id}>
-                <button className="swatch" aria-label={t.color(seat.name)} style={{ background: colorOf(seat.color).value }} onClick={() => recolor(seat.id)} />
-                <PlayerTag player={seat} big />
-                <button className="round" aria-label={t.remove(seat.name)} onClick={() => setSeats(seats.filter((one) => one.id !== seat.id))}>✕</button>
-              </li>
+    <Page gameId={game.id} title={game.name} sub={ko.game.start} onBack={onBack} className="starter">
+      <People title={t.who} seats={seats} onChange={setSeats} />
+      {!!module.options?.length && (
+        <section className="people">
+          <h2>{ko.setup.options}</h2>
+          <div className="people-names">
+            {module.options.map((option) => (
+              <Chip key={option.id} on={options.includes(option.id)} onClick={() => setOptions(options.includes(option.id) ? options.filter((id) => id !== option.id) : [...options, option.id])}>{option.name}</Chip>
             ))}
-          </ol>
-          {seats.length < min && <p className="hint">{t.needMore(min)}</p>}
-          {seats.length > max && <p className="hint">{t.tooMany(max)}</p>}
-          <button className="button primary big" disabled={seats.length < min || seats.length > max} onClick={start}>{t.start}</button>
+          </div>
         </section>
-      </div>
+      )}
+      <footer className="log-foot">
+        <p className="hint">{seats.length < min ? t.needMore(min) : seats.length > max ? t.tooMany(max) : ko.common.people(seats.length)}</p>
+        <button className="button primary save" disabled={seats.length < min || seats.length > max} onClick={() => void start()}><Icon name="play" size={32} />{t.start}</button>
+      </footer>
     </Page>
   );
 }

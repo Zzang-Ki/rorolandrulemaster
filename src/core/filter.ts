@@ -2,44 +2,45 @@ import type { Difficulty, Genre } from "../games/types";
 import { canPlay, longestTime, type Game } from "./library";
 
 export const TIME_BANDS = [
-  { id: "short", label: "30분 이하", from: 0, to: 30 },
-  { id: "hour", label: "31~60분", from: 30, to: 60 },
-  { id: "two", label: "61~120분", from: 60, to: 120 },
+  { id: "15", label: "15분 이하", from: 0, to: 15 },
+  { id: "30", label: "30분 이하", from: 0, to: 30 },
+  { id: "45", label: "45분 이하", from: 0, to: 45 },
+  { id: "60", label: "1시간 이하", from: 0, to: 60 },
+  { id: "120", label: "2시간 이하", from: 0, to: 120 },
   { id: "long", label: "2시간 넘게", from: 120, to: Infinity },
 ] as const;
 export type TimeBand = (typeof TIME_BANDS)[number]["id"];
 
 export interface Filter {
-  /** 8은 "8명"이다. 더 많은 인원은 9~12로 고른다. */
+  /** 9(MANY)는 "9명 이상" */
   players: number | null;
-  /** can: 가능 인원 / best: 추천 인원 */
-  playersBy: "can" | "best";
   difficulty: Difficulty[];
-  time: TimeBand[];
+  time: TimeBand | null;
   genres: Genre[];
 }
 
-export const EMPTY_FILTER: Filter = { players: null, playersBy: "can", difficulty: [], time: [], genres: [] };
+export const MANY = 9;
+export const EMPTY_FILTER: Filter = { players: null, difficulty: [], time: null, genres: [] };
 
 export type Condition = "players" | "difficulty" | "time" | "genres";
 
 const checks: Record<Condition, (game: Game, filter: Filter) => boolean> = {
-  players: (game, { players, playersBy }) =>
-    players === null || (canPlay(game, players) && (playersBy === "can" || game.bestPlayers.includes(players))),
+  players: (game, { players }) => players === null || canPlay(game, players) || (players === MANY && (game.players?.min ?? 0) > MANY),
   difficulty: (game, { difficulty }) =>
     !difficulty.length || (game.difficulty !== null && difficulty.includes(game.difficulty)),
   time: (game, { time, players }) => {
-    if (!time.length) return true;
+    if (!time) return true;
     const minutes = longestTime(game, players);
-    if (minutes === null) return false;
-    return TIME_BANDS.some((band) => time.includes(band.id) && minutes > band.from && minutes <= band.to);
+    const band = TIME_BANDS.find((one) => one.id === time)!;
+    return minutes !== null && minutes > band.from && minutes <= band.to;
   },
   genres: (game, { genres }) => !genres.length || genres.some((genre) => game.genres.includes(genre)),
 };
 const CONDITIONS = Object.keys(checks) as Condition[];
 
 export function isOn(filter: Filter, condition: Condition): boolean {
-  return condition === "players" ? filter.players !== null : filter[condition].length > 0;
+  const value = filter[condition];
+  return Array.isArray(value) ? value.length > 0 : value !== null;
 }
 
 export function activeConditions(filter: Filter): Condition[] {
@@ -68,7 +69,7 @@ export function unknownGames(games: Game[], filter: Filter): Game[] {
 }
 
 export interface Relax {
-  label: "best-to-can" | Condition;
+  label: Condition;
   filter: Filter;
   count: number;
 }
@@ -83,7 +84,6 @@ export function relaxHints(games: Game[], filter: Filter): Relax[] {
     const count = applyFilter(games, next).length;
     if (count > 0) hints.push({ label, filter: next, count });
   };
-  if (filter.players !== null && filter.playersBy === "best") add("best-to-can", { ...filter, playersBy: "can" });
   for (const condition of activeConditions(filter)) add(condition, clear(filter, condition));
   return hints.sort((a, b) => b.count - a.count);
 }
@@ -100,4 +100,19 @@ export function relaxPair(games: Game[], filter: Filter): { pair: [Condition, Co
     }),
   );
   return best;
+}
+
+export const SORTS = ["name", "recent", "easy", "short"] as const;
+export type Sort = (typeof SORTS)[number];
+
+/** games는 이미 가나다순이라, 값이 같으면 가나다순이 그대로 남는다 */
+export function sortGames(games: Game[], sort: Sort, lastPlayed: Map<string, string>, players: number | null): Game[] {
+  if (sort === "name") return games;
+  const last = (game: Game) => lastPlayed.get(game.id) ?? "";
+  const by: Record<Exclude<Sort, "name">, (a: Game, b: Game) => number> = {
+    recent: (a, b) => last(b).localeCompare(last(a)),
+    easy: (a, b) => (a.difficulty ?? 9) - (b.difficulty ?? 9),
+    short: (a, b) => (longestTime(a, players) ?? 9999) - (longestTime(b, players) ?? 9999),
+  };
+  return [...games].sort(by[sort]);
 }

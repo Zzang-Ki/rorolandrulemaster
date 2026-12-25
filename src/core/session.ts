@@ -1,3 +1,4 @@
+import type { Log } from "./log";
 import type { GameModule, PlayContext, Player, Summary } from "../games/types";
 
 /** 진행 중인 게임. 입력할 때마다 통째로 저장한다. */
@@ -20,13 +21,14 @@ export interface PlayRecord {
   id: string;
   gameId: string;
   gameName: string;
-  /** score: 점수까지 / played: "오늘 했어요"로 날짜만 */
-  kind: "score" | "played";
+  /** score: 전용 점수판으로 끝낸 게임 / log: 한 판 적기로 직접 적은 것 / played: 날짜만(0.2 버전까지) */
+  kind: "score" | "log" | "played";
   playedAt: string;
   updatedAt: string;
   players: Player[];
   options: string[];
   summary?: Summary;
+  log?: Log;
   moduleVersion?: number;
   state?: unknown;
 }

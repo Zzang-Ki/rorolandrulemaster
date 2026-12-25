@@ -1,11 +1,19 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import type { CustomGame, GameEdit } from "./library";
+import { editFromFiveLevels, type CustomGame, type GameEdit } from "./library";
 import type { PlayRecord, Session } from "./session";
 
 export interface SavedPlayer {
   id: string;
   name: string;
-  color: string;
+  color?: string;
+  updatedAt: string;
+}
+
+/** 직접 찍거나 고른 게임 사진. 이 기기와 내보낸 파일에만 있다. */
+export interface Photo {
+  gameId: string;
+  /** data:image/... */
+  data: string;
   updatedAt: string;
 }
 
@@ -15,15 +23,16 @@ interface Schema extends DBSchema {
   edits: { key: string; value: GameEdit };
   customGames: { key: string; value: CustomGame };
   players: { key: string; value: SavedPlayer };
+  photos: { key: string; value: Photo };
 }
 export type Db = IDBPDatabase<Schema>;
 
 // 저장 칸을 바꿀 때는 숫자를 올리고 아래에 if (oldVersion < N)을 덧붙인다. 이미 있는 줄은 고치지 않는다.
-const VERSION = 1;
+const VERSION = 3;
 
 export function openDb(name = "rulma"): Promise<Db> {
   return openDB<Schema>(name, VERSION, {
-    upgrade(db, oldVersion) {
+    async upgrade(db, oldVersion, _newVersion, tx) {
       if (oldVersion < 1) {
         const records = db.createObjectStore("records", { keyPath: "id" });
         records.createIndex("gameId", "gameId");
@@ -33,7 +42,16 @@ export function openDb(name = "rulma"): Promise<Db> {
         db.createObjectStore("customGames", { keyPath: "id" });
         db.createObjectStore("players", { keyPath: "id" });
       }
+      // 2: 난이도가 다섯 단계에서 여섯 단계로 바뀌었다
+      if (oldVersion === 1) {
+        const edits = tx.objectStore("edits");
+        for (const edit of await edits.getAll()) await edits.put(editFromFiveLevels(edit));
+      }
+      // 3: 게임 사진
+      if (oldVersion < 3) db.createObjectStore("photos", { keyPath: "gameId" });
     },
+    // 다른 창에서 새 버전이 열리면 자리를 비켜 준다. 안 그러면 그 창이 끝없이 기다린다.
+    blocking: (_now, _next, event) => (event.target as IDBDatabase).close(),
   });
 }
 

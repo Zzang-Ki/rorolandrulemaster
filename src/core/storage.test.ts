@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { GameModule } from "../games/types";
 import { fakeGame } from "../test/fakeGame";
 import { BackupError, exportBackup, importBackup, parseBackup } from "./backup";
+import { openDB } from "idb";
 import { openDb, type Db } from "./db";
+import { placesOf } from "./log";
 import { change, finish, lastPlayedMap, startSession, undo, UNDO_LIMIT, upgrade } from "./session";
 
 const module = fakeGame as unknown as GameModule;
@@ -55,6 +57,77 @@ describe("진행 중인 게임", () => {
   });
 });
 
+describe("앱이 바뀔 때", () => {
+  it("다섯 단계 난이도로 고쳐 둔 값을 여섯 단계로 옮기고, 기록은 그대로 둔다", async () => {
+    const name = `old-${n++}`;
+    const old = await openDB(name, 1, {
+      upgrade(db) {
+        const records = db.createObjectStore("records", { keyPath: "id" });
+        records.createIndex("gameId", "gameId");
+        records.createIndex("playedAt", "playedAt");
+        for (const store of ["sessions", "customGames", "players"]) db.createObjectStore(store, { keyPath: "id" });
+        db.createObjectStore("edits", { keyPath: "gameId" });
+      },
+    });
+    const record = finish(begin("r1"), module, at(1));
+    await old.put("records", record);
+    await old.put("edits", { gameId: "ark-nova", difficulty: 5, updatedAt: at(1) });
+    await old.put("edits", { gameId: "catan", players: { min: 3, max: 6 }, updatedAt: at(1) });
+    old.close();
+    const now = await openDb(name);
+    expect(await now.get("edits", "ark-nova")).toEqual({ gameId: "ark-nova", difficulty: 6, updatedAt: at(1) });
+    expect(await now.get("edits", "catan")).toEqual({ gameId: "catan", players: { min: 3, max: 6 }, updatedAt: at(1) });
+    expect(await now.get("records", "r1")).toEqual(record);
+    now.close();
+    expect((await (await openDb(name)).get("edits", "ark-nova"))?.difficulty).toBe(6);
+  });
+});
+
+/** 0.2.1 버전이 만들던 저장소 모양 그대로 */
+async function openOld(name: string) {
+  return openDB(name, 1, {
+    upgrade(db) {
+      const records = db.createObjectStore("records", { keyPath: "id" });
+      records.createIndex("gameId", "gameId");
+      records.createIndex("playedAt", "playedAt");
+      for (const store of ["sessions", "customGames", "players"]) db.createObjectStore(store, { keyPath: "id" });
+      db.createObjectStore("edits", { keyPath: "gameId" });
+    },
+  });
+}
+
+describe("0.2.1 버전에서 쓰던 기록", () => {
+  const session = change(begin("s9"), { p1: 4, p2: 2 }, at(3));
+  const record = finish(session, module, at(4));
+  const played = { id: "d1", gameId: "scout", gameName: "스카우트", kind: "played", playedAt: at(2), updatedAt: at(2), players: [], options: [] };
+  const saved = { id: "p1", name: "가영", color: "red", updatedAt: at(1) };
+
+  it("색이 적힌 기록, 이름, 하던 게임이 한 글자도 바뀌지 않고 이어진다", async () => {
+    const name = `v021-${n++}`;
+    const old = await openOld(name);
+    await old.put("records", record);
+    await old.put("records", played);
+    await old.put("sessions", { ...session, id: "s10" });
+    await old.put("players", saved);
+    await old.put("customGames", { id: "my-1", name: "우리집 게임", createdAt: at(1), updatedAt: at(1) });
+    old.close();
+    const now = await openDb(name);
+    expect(await now.get("records", "s9")).toEqual(record);
+    expect(await now.get("records", "d1")).toEqual(played);
+    expect(await now.get("sessions", "s10")).toEqual({ ...session, id: "s10" });
+    expect(await now.get("players", "p1")).toEqual(saved);
+    expect((await now.get("customGames", "my-1"))?.name).toBe("우리집 게임");
+    expect(await now.getAll("photos")).toEqual([]);
+    expect(placesOf((await now.get("records", "s9"))!).map((one) => [one.label, one.player.name, one.points])).toEqual([["1등", "가영", 4], ["2등", "나영", 2]]);
+    expect(placesOf((await now.get("records", "d1"))!)).toEqual([]);
+  });
+  it("그때 내보낸 파일도 그대로 읽는다", async () => {
+    const file = { app: "rulma", format: 1, exportedAt: at(5), records: [record, played], sessions: [], edits: [], customGames: [], players: [saved] };
+    expect(await importBackup(db, parseBackup(JSON.stringify(file)))).toEqual({ added: 3, updated: 0, kept: 0 });
+    expect(await db.get("records", "s9")).toEqual(record);
+  });
+});
+
 describe("내보내기와 불러오기", () => {
   const record = (id: string, updated: number) => ({ ...finish(begin(id), module, at(updated)) });
 
@@ -64,9 +137,10 @@ describe("내보내기와 불러오기", () => {
     await db.put("edits", { gameId: "red-room", difficulty: 3, updatedAt: at(1) });
     await db.put("customGames", { id: "c1", name: "새 게임", createdAt: at(1), updatedAt: at(1) });
     await db.put("players", { id: "p1", name: "가영", color: "red", updatedAt: at(1) });
+    await db.put("photos", { gameId: "catan", data: "data:image/jpeg;base64,AAAA", updatedAt: at(1) });
     const text = JSON.stringify(await exportBackup(db, at(3)));
     const other = await openDb(`other-${n++}`);
-    expect(await importBackup(other, parseBackup(text))).toEqual({ added: 5, updated: 0, kept: 0 });
+    expect(await importBackup(other, parseBackup(text))).toEqual({ added: 6, updated: 0, kept: 0 });
     expect({ ...(await exportBackup(other, at(3))) }).toEqual(JSON.parse(text));
   });
   it("합치기만 하고, 같은 기록은 나중 것이 남는다", async () => {
@@ -78,6 +152,11 @@ describe("내보내기와 불러오기", () => {
     expect((await db.get("records", "both"))?.updatedAt).toBe(at(5));
     const newer = { ...backup, records: [record("both", 8)] };
     expect(await importBackup(db, newer)).toEqual({ added: 0, updated: 1, kept: 0 });
+  });
+  it("난이도가 다섯 단계일 때 만든 파일은 여섯 단계로 옮겨 읽는다", () => {
+    const old = { app: "rulma", format: 1, exportedAt: at(1), records: [], sessions: [], customGames: [], players: [],
+      edits: [1, 2, 3, 4, 5, undefined].map((difficulty, i) => ({ gameId: `g${i}`, difficulty, updatedAt: at(1) })) };
+    expect(parseBackup(JSON.stringify(old)).edits.map((e) => e.difficulty)).toEqual([1, 2, 3, 5, 6, undefined]);
   });
   it("두 번 불러와도 늘어나지 않는다", async () => {
     await db.put("records", record("r1", 1));
@@ -101,6 +180,7 @@ describe("내보내기와 불러오기", () => {
     ["다른 앱 파일", JSON.stringify({ app: "futsal" })],
     ["망가진 기록", JSON.stringify({ app: "rulma", format: 1, records: [{ id: "x" }], sessions: [], edits: [], customGames: [], players: [] })],
     ["빠진 칸", JSON.stringify({ app: "rulma", format: 1, records: [] })],
-    ["더 새로운 형식", JSON.stringify({ app: "rulma", format: 2 })],
+    ["더 새로운 형식", JSON.stringify({ app: "rulma", format: 4 })],
+    ["사진이 아닌 것", JSON.stringify({ app: "rulma", format: 3, records: [], sessions: [], edits: [], customGames: [], players: [], photos: [{ gameId: "x", data: "https://example.com", updatedAt: "2026-12-25" }] })],
   ])("%s은 받지 않는다", (_, text) => expect(() => parseBackup(text)).toThrow(BackupError));
 });

@@ -15,7 +15,9 @@ export const GENRES = [
   "테마·모험",
 ] as const;
 export type Genre = (typeof GENRES)[number];
-export type Difficulty = 1 | 2 | 3 | 4 | 5;
+/** 난이도는 주사위 눈 1(아주 쉬움)~6(아주 어려움) */
+export const DIFFICULTIES = [1, 2, 3, 4, 5, 6] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
 
 /** max가 null이면 "3명 이상"처럼 위로 제한이 없다는 뜻 */
 export interface PlayerRange {
@@ -43,6 +45,24 @@ export type Source =
   | { from: "box" }
   | { from: "unchecked" };
 
+/**
+ * 한 판 결과를 적는 방식.
+ * - high / low: 사람별 점수, 높은 쪽 / 낮은 쪽이 승리
+ * - winner: 점수도 순위도 없이 이긴 사람만 고른다. 몇 명까지 고르는지는 winners
+ * - loser: 한 명이 지면 끝나는 게임. 진 사람만 고른다
+ * - rank: 점수 없이 1등부터 순서대로
+ * - team: 편 대 편. 편 인원이 다르거나 모두 질 수 있다 / coop: 다 같이 이기거나 진다
+ */
+export type ResultKind = "high" | "low" | "winner" | "loser" | "rank" | "team" | "coop";
+
+/** 공식 룰북이 있는 곳. 파일은 앱에 넣지 않고 주소만 연다. */
+export interface Rulebook {
+  url: string;
+  lang: "ko" | "en";
+  kind: "pdf" | "folder" | "page";
+  edition?: string;
+}
+
 export interface GameInfo {
   id: string;
   name: string;
@@ -50,13 +70,28 @@ export interface GameInfo {
   playersSource: Source;
   time: PlayTime | null;
   timeSource: Source;
-  /** 아래 셋은 제안값. 앱에서 고칠 수 있다. */
+  /** 출처 없는 제안값. 확인된 값처럼 보여 주지 않는다. */
   bestPlayers: number[];
   difficulty: Difficulty | null;
+  /** 난이도의 원래 숫자(1~5 소수)와 난이도·장르를 본 곳 */
+  weight?: number;
+  /** 숫자를 못 찾아 후기를 보고 어림한 난이도. 화면에 "어림"이라고 함께 보여 준다 */
+  difficultyEstimated?: boolean;
+  infoSource?: string;
   genres: Genre[];
   /** 확장판이면 기본판의 id */
   expansionOf?: string;
   note?: string;
+  /** 직접 쓴 한두 문장 소개 */
+  description?: string;
+  result?: ResultKind;
+  /** result가 winner일 때. one: 딱 한 명 / any: 여러 명이 이기거나 아무도 못 이길 수 있다 */
+  winners?: "one" | "any";
+  /** 무엇을 적으면 되는지, 동점이면 어떻게 하는지 */
+  resultNote?: string;
+  tieBreak?: string;
+  /** 없으면 "규칙서" 버튼을 숨긴다 */
+  rulebook?: Rulebook;
 }
 
 // ───────────── 전용 화면이 있는 게임 (game.ts) ─────────────
@@ -64,8 +99,8 @@ export interface GameInfo {
 export interface Player {
   id: string;
   name: string;
-  /** src/core/players.ts의 색 id */
-  color: string;
+  /** 0.2 버전까지 쓰던 색. 새로 적지 않고 화면에도 쓰지 않는다. */
+  color?: string;
 }
 
 /** 확장판·하우스룰처럼 켜고 끄는 것 */
@@ -145,5 +180,7 @@ export interface GameModule<S = unknown> {
   start: (context: PlayContext) => S;
   migrate?: (old: unknown, fromVersion: number) => S;
   summarize: (state: S, context: PlayContext) => Summary;
+  /** 게임 이름 아래에 적는 지금 상황. 예: "3라운드, 카드 3장씩" */
+  status?: (state: S) => string;
   Screen: ComponentType<GameScreenProps<S>>;
 }

@@ -4,7 +4,8 @@ import type { Game } from "../core/library";
 import { gameHash } from "../core/route";
 import type { GameModule, SetupStep } from "../games/types";
 import { ko } from "../ko";
-import { Chip, Page } from "../ui/bits";
+import { Chip, Page, Tile } from "../ui/bits";
+import { Icon } from "../ui/Icon";
 
 const AREAS: SetupStep["area"][] = ["shared", "personal", "first"];
 
@@ -26,14 +27,16 @@ export function SetupView({ game, module, onBack }: { game: Game; module: GameMo
 
   return (
     <Page
-      title={`${game.name} ${t.title}`}
+      gameId={game.id}
+      title={game.name}
+      sub={t.title}
       onBack={onBack}
-      actions={<button className="button" onClick={openFaq}>{ko.game.faq}</button>}
+      actions={<Tile icon="ask" onClick={openFaq}>{ko.game.faq}</Tile>}
     >
       <div className="setup">
         <aside>
           <h2>{t.howMany}</h2>
-          <div className="chips wrap">
+          <div className="names">
             {countsFor(game).map((one) => (
               <Chip key={one} on={count === one} onClick={() => { setCount(one); setDone([]); }}>{ko.common.people(one)}</Chip>
             ))}
@@ -41,7 +44,7 @@ export function SetupView({ game, module, onBack }: { game: Game; module: GameMo
           {!!module.options?.length && (
             <>
               <h2>{t.options}</h2>
-              <div className="chips wrap">
+              <div className="names">
                 {module.options.map((option) => (
                   <Chip key={option.id} on={options.includes(option.id)} onClick={() => setOptions(options.includes(option.id) ? options.filter((id) => id !== option.id) : [...options, option.id])}>
                     {option.name}
@@ -69,7 +72,7 @@ export function SetupView({ game, module, onBack }: { game: Game; module: GameMo
                         aria-checked={checked}
                         onClick={() => setDone(checked ? done.filter((id) => id !== step.id) : [...done, step.id])}
                       >
-                        <span className="step-check" aria-hidden="true">{checked ? "✓" : ""}</span>
+                        <span className="step-check" aria-hidden="true">{checked && <Icon name="check" size={30} />}</span>
                         <span className="step-text">
                           {step.text}
                           {step.counts?.map((one) => <b key={one.label}>{one.label} {one.count}</b>)}
@@ -82,7 +85,7 @@ export function SetupView({ game, module, onBack }: { game: Game; module: GameMo
               </section>
             );
           })}
-          {steps.length > 0 && !now && <button className="button primary big" onClick={() => swap(gameHash(game.id, "play"), options)}>{t.done}</button>}
+          {steps.length > 0 && !now && <button className="button primary" onClick={() => swap(gameHash(game.id, "play"), options)}>{t.done}</button>}
           {steps.length > 0 && <p className="hint">{ko.faq.basis(module.rulebook)}</p>}
         </div>
       </div>
