@@ -191,13 +191,55 @@ it("순서를 적는 게임은 마지막 한 명이 저절로 채워지고, 다 
   const [first] = await records();
   expect(first.log?.order?.map((id) => first.players.find((one) => one.id === id)!.name)).toEqual(["나영", "가영", "다영"]);
   view.unmount();
-  // 방금 한 사람들이 그대로 골라져 있다
+  // 다른 게임에서 한 사람은 나오지 않는다
   window.history.replaceState(null, "", "#/game/spirit-island/log");
   render(<App />);
+  await screen.findByRole("textbox", { name: "새 이름" });
+  expect(screen.queryByRole("button", { name: "가영" })).toBeNull();
+  for (const name of ["가영", "라영"]) await addPlayer(name);
   await press("졌어요");
   await press("저장");
   expect(await screen.findByRole("heading", { name: "이번에는 졌어요" })).toBeTruthy();
-  expect((await records()).find((one) => one.gameId === "spirit-island")?.players).toHaveLength(3);
+  expect((await records()).find((one) => one.gameId === "spirit-island")?.players).toHaveLength(2);
+});
+
+it("이름은 게임마다 따로 있고, 고치면 그 게임의 전적도 바뀌고, 빼도 전적은 남는다", async () => {
+  const at = "2026-11-01T03:00:00.000Z";
+  const old = (id: string, gameId: string, names: string[]) => ({
+    id, gameId, gameName: gameId, kind: "log" as const, playedAt: at, updatedAt: at, options: [],
+    players: names.map((name) => ({ id: `id-${name}`, name })), log: { type: "winner" as const, picked: [`id-${names[0]}`] },
+  });
+  const database = await db();
+  await database.put("records", { ...old("r1", "red-room", ["가영", "나영"]), details: [{ label: "역할", text: "보안관 가영 / 무법자 나영" }] });
+  await database.put("records", old("r2", "scout", ["가영", "다영"]));
+  window.history.replaceState(null, "", "#/game/red-room/log");
+  render(<App />);
+  const names = () => [...document.querySelectorAll(".people-names .chip")].map((one) => one.textContent);
+  await screen.findByRole("button", { name: "가영" });
+  expect(names()).toEqual(["가영", "나영"]);
+  await press("가영");
+  await press("이름 고치기·빼기");
+  // 이미 있는 이름으로는 못 바꾼다
+  await press("가영 이름 고치기");
+  const box = () => screen.getByRole("textbox", { name: "가영의 새 이름" });
+  await user.clear(box());
+  await user.type(box(), "나영{Enter}");
+  expect(screen.getByText("이미 있는 이름이에요")).toBeTruthy();
+  await user.clear(box());
+  await user.type(box(), "라영{Enter}");
+  await waitFor(async () => expect((await database.get("records", "r1"))!.players[0].name).toBe("라영"));
+  expect((await database.get("records", "r1"))!.details![0].text).toBe("보안관 라영 / 무법자 나영");
+  expect((await database.get("records", "r2"))!.players[0].name).toBe("가영");
+  // 빼기와 되돌리기
+  await press("나영 빼기");
+  await waitFor(async () => expect((await database.get("rosters", "red-room"))!.people.map((one) => one.name)).toEqual(["라영"]));
+  await press("되돌리기");
+  await waitFor(async () => expect((await database.get("rosters", "red-room"))!.people.map((one) => one.name)).toEqual(["라영", "나영"]));
+  await press("나영 빼기");
+  await press("다 고쳤어요");
+  expect(names()).toEqual(["라영"]);
+  expect((await screen.findAllByRole("button", { name: "라영" }))[0].getAttribute("aria-pressed")).toBe("true"); // 고르던 것은 그대로
+  expect((await database.get("records", "r1"))!.players).toHaveLength(2);
 });
 
 it("예전 버전의 기록도 최근 전적에 나오고, 5판까지만 보인다", async () => {
@@ -280,7 +322,7 @@ it("한 판을 적다가 다른 화면에 다녀와도 이어서 적고, 처음�
   await press("한 판 더");
   expect(screen.getByRole("button", { name: "가영 점수" }).textContent).toBe("가영");
   await press("7");
-  await user.click(screen.getByRole("button", { name: "닫기" }));
+  await press("뒤로");
   await press("한 판 적기");
   await press("처음부터 적기");
   expect(screen.getByRole("button", { name: "가영 점수" }).textContent).toBe("가영");
@@ -311,7 +353,7 @@ it("목록에 없는 게임을 추가하면 바로 한 판을 적을 수 있고,
   expect(await screen.findByRole("heading", { name: "우리집 게임" })).toBeTruthy();
   await press("한 판 적기");
   await press("이긴 사람만 적기");
-  await user.click(screen.getByRole("button", { name: "닫기" }));
+  await press("뒤로");
   await press("설정");
   await press("우리집 게임 빼기");
   await waitFor(async () => expect(await (await db()).count("customGames")).toBe(0));
@@ -441,7 +483,7 @@ it("스컬킹: 시작해서 한 라운드를 적고, 고치고, 끝내면 기록
 
   await press("FAQ");
   expect(screen.getByText("쪽수는 공식 영어 룰북(2021년) 기준이에요")).toBeTruthy();
-  await user.click(screen.getAllByRole("button", { name: "닫기" }).at(-1)!);
+  await user.click(screen.getAllByRole("button", { name: "뒤로" }).at(-1)!);
   await waitFor(() => expect(window.location.hash).toBe("#/game/skull-king/play"));
   await press("여기까지만 하고 끝내기");
   expect(await screen.findByRole("heading", { name: "가영이 이겼어요!" })).toBeTruthy();

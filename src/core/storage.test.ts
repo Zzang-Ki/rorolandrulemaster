@@ -6,6 +6,7 @@ import { BackupError, exportBackup, importBackup, parseBackup } from "./backup";
 import { openDB } from "idb";
 import { openDb, type Db } from "./db";
 import { placesOf } from "./log";
+import { peopleOf } from "./roster";
 import { change, finish, lastPlayedMap, startSession, undo, UNDO_LIMIT, upgrade } from "./session";
 
 const module = fakeGame as unknown as GameModule;
@@ -123,7 +124,10 @@ describe("0.2.1 버전에서 쓰던 기록", () => {
   });
   it("그때 내보낸 파일도 그대로 읽는다", async () => {
     const file = { app: "rulma", format: 1, exportedAt: at(5), records: [record, played], sessions: [], edits: [], customGames: [], players: [saved] };
-    expect(await importBackup(db, parseBackup(JSON.stringify(file)))).toEqual({ added: 3, updated: 0, kept: 0 });
+    expect(await importBackup(db, parseBackup(JSON.stringify(file)))).toEqual({ added: 2, updated: 0, kept: 0 });
+    // 함께 쓰던 이름은 그 게임의 전적에서 찾는다
+    expect(peopleOf("fake", await db.getAll("rosters"), await db.getAll("records")).map((one) => one.name)).toEqual(["가영", "나영"]);
+    expect(peopleOf("scout", await db.getAll("rosters"), await db.getAll("records"))).toEqual([]);
     expect(await db.get("records", "s9")).toEqual(record);
   });
 });
@@ -136,7 +140,7 @@ describe("내보내기와 불러오기", () => {
     await db.put("sessions", change(begin("s2"), { p1: 2, p2: 2 }, at(2)));
     await db.put("edits", { gameId: "red-room", difficulty: 3, updatedAt: at(1) });
     await db.put("customGames", { id: "c1", name: "새 게임", createdAt: at(1), updatedAt: at(1) });
-    await db.put("players", { id: "p1", name: "가영", color: "red", updatedAt: at(1) });
+    await db.put("rosters", { gameId: "fake", people: [{ id: "p1", name: "가영" }], updatedAt: at(1) });
     await db.put("photos", { gameId: "catan", data: "data:image/jpeg;base64,AAAA", updatedAt: at(1) });
     const text = JSON.stringify(await exportBackup(db, at(3)));
     const other = await openDb(`other-${n++}`);
@@ -180,7 +184,7 @@ describe("내보내기와 불러오기", () => {
     ["다른 앱 파일", JSON.stringify({ app: "futsal" })],
     ["망가진 기록", JSON.stringify({ app: "rulma", format: 1, records: [{ id: "x" }], sessions: [], edits: [], customGames: [], players: [] })],
     ["빠진 칸", JSON.stringify({ app: "rulma", format: 1, records: [] })],
-    ["더 새로운 형식", JSON.stringify({ app: "rulma", format: 4 })],
+    ["더 새로운 형식", JSON.stringify({ app: "rulma", format: 5 })],
     ["사진이 아닌 것", JSON.stringify({ app: "rulma", format: 3, records: [], sessions: [], edits: [], customGames: [], players: [], photos: [{ gameId: "x", data: "https://example.com", updatedAt: "2026-12-25" }] })],
   ])("%s은 받지 않는다", (_, text) => expect(() => parseBackup(text)).toThrow(BackupError));
 });

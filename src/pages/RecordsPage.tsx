@@ -8,7 +8,7 @@ import { Plays } from "../ui/Plays";
 export function RecordsPage({ game, onBack }: { game: Game; onBack: () => void }) {
   const mine = useStore().records.filter((record) => record.gameId === game.id);
   return (
-    <Page gameId={game.id} title={game.name} sub={ko.records.title} onBack={onBack}>
+    <Page title={game.name} sub={ko.records.title} onBack={onBack}>
       {mine.length ? <Plays records={mine} /> : <Empty art="norec" width={300} title={ko.game.noRecords} body={ko.game.noRecordsBody} />}
     </Page>
   );

@@ -76,7 +76,7 @@ export function RulebookView({ game, onBack }: { game: Game; onBack: () => void 
 
   return (
     <Page
-      gameId={game.id} title={game.name} sub={book?.title ?? ko.game.rulebook} onBack={onBack} className="book"
+      title={game.name} sub={!book || book.main ? ko.game.rulebook : `${ko.game.rulebook}, ${book.title}`} onBack={onBack} className="book"
       actions={pdf && (
         <>
           <span className="book-page">{t.page(page, pdf.doc.numPages)}</span>

@@ -98,20 +98,17 @@ export function Popover(props: { className: string; label?: string; button: (ope
   );
 }
 
-/** 게임 안쪽 화면의 틀: 작은 그림, 이름, 지금 하는 일, 오른쪽 버튼들 */
-export function Page(props: { gameId?: string; title: string; sub?: string; onBack: () => void; actions?: ReactNode; children: ReactNode; className?: string }) {
+/** 게임 안쪽 화면의 틀: 게임 화면의 "로비"와 같은 자리에 "뒤로", 그 옆에 게임 이름과 메뉴 이름, 오른쪽에 버튼들 */
+export function Page(props: { title: string; sub?: string; onBack: () => void; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <main className={`page ${props.className ?? ""}`}>
       <header className="page-head">
-        {props.gameId !== undefined && <Thumb gameId={props.gameId} size={68} />}
+        <Tile icon="back" onClick={props.onBack}>{ko.common.back}</Tile>
         <div className="page-title">
           <h1>{props.title}</h1>
           {props.sub && <p>{props.sub}</p>}
         </div>
-        <div className="page-actions">
-          {props.actions}
-          <Tile icon="x" onClick={props.onBack}>{ko.common.close}</Tile>
-        </div>
+        {props.actions && <div className="page-actions">{props.actions}</div>}
       </header>
       <div className="page-body">{props.children}</div>
     </main>

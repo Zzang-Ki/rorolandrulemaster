@@ -27,7 +27,6 @@ export function SetupView({ game, module, onBack }: { game: Game; module: GameMo
 
   return (
     <Page
-      gameId={game.id}
       title={game.name}
       sub={t.title}
       onBack={onBack}

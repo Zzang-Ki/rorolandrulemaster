@@ -3,6 +3,7 @@ import { go, handedOptions, openFaq } from "../app/nav";
 import { useStore } from "../app/store";
 import { newId } from "../core/db";
 import type { Game } from "../core/library";
+import { changeRoster, peopleOf, playedNow } from "../core/roster";
 import { gameHash } from "../core/route";
 import { change, finish, startSession, undo, upgrade, type PlayRecord, type Session } from "../core/session";
 import type { GameModule, PlayContext, Player } from "../games/types";
@@ -66,7 +67,7 @@ export function PlayView({ game, module, onBack }: { game: Game; module: GameMod
 
   return (
     <Page
-      gameId={game.id} title={game.name} sub={module.status?.(session.state)} onBack={onBack} className="play"
+      title={game.name} sub={[ko.game.start, module.status?.(session.state)].filter(Boolean).join(", ")} onBack={onBack} className="play"
       actions={
         <>
           <Tile icon="undo" disabled={!session.past.length} onClick={() => keep(undo(latest.current!, now()))}>{ko.common.undo}</Tile>
@@ -88,24 +89,20 @@ export function PlayView({ game, module, onBack }: { game: Game; module: GameMod
 }
 
 function Starter({ game, module, onBack, onStart }: { game: Game; module: GameModule; onBack: () => void; onStart: (context: PlayContext) => void }) {
-  const { write } = useStore();
+  const { rosters, records, write } = useStore();
   const t = ko.play;
   const [seats, setSeats] = useState<Player[]>([]);
   const [options, setOptions] = useState<string[]>(handedOptions);
   const min = game.players?.min ?? 1;
   const max = game.players?.max ?? Infinity;
   const start = async () => {
-    const at = now();
-    await write(async (db) => {
-      const tx = db.transaction("players", "readwrite");
-      await Promise.all([...seats.map((seat) => tx.store.put({ ...seat, updatedAt: at })), tx.done]);
-    });
+    await write((db) => changeRoster(db, game.id, peopleOf(game.id, rosters, records), playedNow(seats), now()));
     onStart({ players: seats, options });
   };
 
   return (
-    <Page gameId={game.id} title={game.name} sub={ko.game.start} onBack={onBack} className="starter">
-      <People title={t.who} seats={seats} onChange={setSeats} />
+    <Page title={game.name} sub={ko.game.start} onBack={onBack} className="starter">
+      <People gameId={game.id} title={t.who} seats={seats} onChange={setSeats} />
       {!!module.options?.length && (
         <section className="people">
           <h2>{ko.setup.options}</h2>

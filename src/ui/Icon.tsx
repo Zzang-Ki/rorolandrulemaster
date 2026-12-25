@@ -11,6 +11,7 @@ const SHAPES = {
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M6 12h12" />,
+  pen: <path d="M4.500 19.500l1-4.200L16 4.800a1.800 1.800 0 012.500 0l.7.700a1.800 1.800 0 010 2.500L8.700 18.500zM14 7l3 3" />,
   undo: <><path d="M8 5L4 9l4 4" /><path d="M4 9h10a5 5 0 010 10h-4" /></>,
   erase: <><path d="M9 6h11v12H9l-6-6z" /><path d="M12 9.5l5 5M17 9.5l-5 5" /></>,
   play: <path d="M8 5.5v13l11-6.5z" />,

@@ -12,7 +12,7 @@ export function searchFaq(items: FaqItem[], words: string): FaqItem[] {
   });
 }
 
-export function FaqView({ gameId, items, rulebook, title, onBack }: { gameId: string; items: FaqItem[]; rulebook: string; title: string; onBack: () => void }) {
+export function FaqView({ items, rulebook, title, onBack }: { items: FaqItem[]; rulebook: string; title: string; onBack: () => void }) {
   const [words, setWords] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const t = ko.faq;
@@ -23,7 +23,7 @@ export function FaqView({ gameId, items, rulebook, title, onBack }: { gameId: st
   ].filter((group) => group.items.length);
 
   return (
-    <Page gameId={gameId} title={title} sub={ko.game.faq} onBack={onBack} actions={
+    <Page title={title} sub={ko.game.faq} onBack={onBack} actions={
       <label className="search">
         <Icon name="search" size={26} />
         <input type="search" value={words} placeholder={t.search} aria-label={t.search} onChange={(event) => setWords(event.target.value)} />

@@ -4,6 +4,7 @@ import { useStore } from "../app/store";
 import { newId } from "../core/db";
 import type { Game } from "../core/library";
 import { logTypeOf, manyWinners, rankScores, topTie, type Log, type LogType } from "../core/log";
+import { changeRoster, peopleOf, playedNow } from "../core/roster";
 import type { PlayRecord } from "../core/session";
 import type { Player } from "../games/types";
 import { ko } from "../ko";
@@ -52,8 +53,8 @@ export function LogView({ game, recordId, onBack }: { game: Game; recordId?: str
   const [round, setRound] = useState(0);
   const [fresh, setFresh] = useState(0);
   const [old] = useState(() => records.find((record) => record.id === recordId && record.log));
-  // 방금 다른 게임을 했으면 같은 사람들로 채워 둔다
-  const recent = records.find((record) => record.players.length > 0 && Date.now() - Date.parse(record.playedAt) < SAME_DAY);
+  // 방금 이 게임을 했으면 같은 사람들로 채워 둔다
+  const recent = records.find((record) => record.gameId === game.id && record.players.length > 0 && Date.now() - Date.parse(record.playedAt) < SAME_DAY);
   const seats = done?.players ?? old?.players ?? recent?.players ?? [];
 
   if (done && round === 0) return <ResultScreen record={done} onAgain={() => setRound(1)} />;
@@ -70,7 +71,7 @@ export function LogView({ game, recordId, onBack }: { game: Game; recordId?: str
 }
 
 function LogForm({ game, old, seats: first, onBack, onSaved, onRestart }: { game: Game; old?: PlayRecord; seats: Player[]; onBack: () => void; onSaved: (record: PlayRecord) => void; onRestart: () => void }) {
-  const { write, toast } = useStore();
+  const { rosters, records, write, toast } = useStore();
   const t = ko.log;
   const draftId = old?.id ?? game.id;
   const [clean] = useState(() => blank(game, first, old));
@@ -118,8 +119,9 @@ function LogForm({ game, old, seats: first, onBack, onSaved, onRestart }: { game
       id: old?.id ?? newId(), gameId: game.id, gameName: game.name, kind: "log", playedAt, updatedAt: at.toISOString(), players: seats, options: [], log,
     };
     const saved = await write(async (db) => {
-      const tx = db.transaction(["records", "players"], "readwrite");
-      await Promise.all([tx.objectStore("records").put(record), ...seats.map((seat) => tx.objectStore("players").put({ ...seat, updatedAt: at.toISOString() })), tx.done]);
+      await db.put("records", record);
+      // 옛 판을 고칠 때는 그 사이에 뺀 이름을 되살리지 않는다
+      if (!old) await changeRoster(db, game.id, peopleOf(game.id, rosters, records), playedNow(seats), at.toISOString());
     });
     if (!saved) return;
     keepDraft(draftId, null);
@@ -133,7 +135,7 @@ function LogForm({ game, old, seats: first, onBack, onSaved, onRestart }: { game
 
   return (
     <Page
-      gameId={game.id} title={game.name} sub={old ? t.editTitle : t.title} onBack={onBack} className="log"
+      title={game.name} sub={old ? t.editTitle : t.title} onBack={onBack} className="log"
       actions={
         <>
           {kept && <Tile icon="undo" onClick={() => { keepDraft(draftId, null); onRestart(); }}>{t.restart}</Tile>}
@@ -144,7 +146,7 @@ function LogForm({ game, old, seats: first, onBack, onSaved, onRestart }: { game
         </>
       }
     >
-      <People title={t.who} seats={seats} onChange={(next) => set({ seats: next })} />
+      <People gameId={game.id} title={t.who} seats={seats} onChange={(next) => set({ seats: next })} />
       {game.custom && (
         <div className="options in-row">
           <Chip on={type === "high"} onClick={() => set({ type: "high" })}>{t.byScore}</Chip>

@@ -46,7 +46,7 @@ export function back(fallback: string) {
 
 /**
  * 한 단계 위 화면(parent)으로 나간다. 바로 앞이 그 화면이나 그 안쪽이면 뒤로 가고, 아니면 바꿔치기한다.
- * 검색으로 다른 게임에서 건너왔어도 "로비"는 늘 로비로, "닫기"는 늘 그 게임 안으로 간다.
+ * 검색으로 다른 게임에서 건너왔어도 "로비"는 늘 로비로, "뒤로"는 늘 그 게임 안으로 간다.
  */
 export function leaveTo(parent: string) {
   const { from } = entry();

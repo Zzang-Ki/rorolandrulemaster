@@ -39,7 +39,7 @@ export function GamePages({ route }: { route: GameRoute }) {
 export function GameLayers({ game, module, route }: { game: Game; module: GameModule | null; route: GameRoute }) {
   const toMenu = () => leaveTo(gameHash(game.id));
   const { section } = route;
-  const faq = module?.faq ? <FaqView gameId={game.id} items={module.faq} rulebook={module.rulebook} title={game.name} onBack={toMenu} /> : <Soon game={game} ready={!!module} section="faq" onBack={toMenu} />;
+  const faq = module?.faq ? <FaqView items={module.faq} rulebook={module.rulebook} title={game.name} onBack={toMenu} /> : <Soon game={game} ready={!!module} section="faq" onBack={toMenu} />;
   const layers: ReactNode[] = [];
 
   if (section === "menu" || (section === "play" && !module)) layers.push(<GameHome game={game} module={module} />);
@@ -61,7 +61,7 @@ export function GameLayers({ game, module, route }: { game: Game; module: GameMo
 function Soon({ game, ready, section, onBack }: { game: Game; ready: boolean; section: "setup" | "faq"; onBack: () => void }) {
   const t = ko.game;
   return (
-    <Page gameId={game.id} title={game.name} sub={t[section]} onBack={onBack}>
+    <Page title={game.name} sub={t[section]} onBack={onBack}>
       <Empty art="soon" width={520} title={t.soon[section]} body={t.soonBody}>
         {ready
           ? <button className="button primary" onClick={() => go(gameHash(game.id, "play"))}><Icon name="play" size={32} />{t.start}</button>
