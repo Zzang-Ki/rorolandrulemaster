@@ -8,7 +8,7 @@ export default {
   time: { min: 90, max: 90 },
   timeSource: { from: "korean" },
   bestPlayers: [2, 3],
-  difficulty: 4,
+  difficulty: 5,
   weight: 3.2,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/Vy-DxIDI67/grand-austria-hotel",
   genres: ["전략", "주사위"],

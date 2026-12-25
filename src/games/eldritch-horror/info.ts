@@ -8,7 +8,7 @@ export default {
   time: { min: 120, max: 240 },
   timeSource: { from: "korean" },
   bestPlayers: [4],
-  difficulty: 4,
+  difficulty: 5,
   weight: 3.3,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/lcYcVvUL18/eldritch-horror",
   genres: ["협력", "테마·모험", "주사위"],

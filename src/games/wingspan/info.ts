@@ -8,7 +8,7 @@ export default {
   time: { min: 40, max: 70 },
   timeSource: { from: "korean" },
   bestPlayers: [3],
-  difficulty: 3,
+  difficulty: 4,
   weight: 2.5,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/1cF2LLZC_o/wingspan",
   genres: ["전략", "카드"],

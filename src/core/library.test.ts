@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { builtInGames, hasScreen } from "../games";
-import { GENRES } from "../games/types";
+import { DIFFICULTIES, GENRES } from "../games/types";
 import { applyEdit, bestText, buildLibrary, canPlay, longestTime, needsCheck, playersText, timeText } from "./library";
 
 const find = (id: string) => builtInGames.find((game) => game.id === id)!;
@@ -22,6 +22,9 @@ describe("보유 게임 목록", () => {
     if (game.expansionOf) expect(find(game.expansionOf)).toBeDefined();
     expect(game.description).toBeTruthy();
     expect(["high", "low", "rank", "team", "coop"]).toContain(game.result);
+    expect(DIFFICULTIES).toContain(game.difficulty);
+    if (game.weight) expect(game.difficulty).toBe(Math.min(6, Math.max(1, Math.floor((game.weight - 1) * 2) + 1)));
+    else expect(game.difficultyEstimated).toBe(true);
     if (game.rulebook) expect(game.rulebook.url).toMatch(/^https?:\/\//);
   });
 });

@@ -8,7 +8,7 @@ export default {
   time: { min: 90, max: 120 },
   timeSource: { from: "korean" },
   bestPlayers: [3],
-  difficulty: 4,
+  difficulty: 5,
   weight: 3.3,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/DJXkZt9Z_z/terraforming-mars",
   genres: ["전략", "카드"],

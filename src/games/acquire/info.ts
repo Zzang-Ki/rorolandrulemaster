@@ -8,7 +8,7 @@ export default {
   time: { min: 90, max: 90 },
   timeSource: { from: "korean" },
   bestPlayers: [4],
-  difficulty: 3,
+  difficulty: 4,
   weight: 2.5,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/aP8HZHgFF9/acquire",
   genres: ["경매·경제", "타일 놓기"],

@@ -8,7 +8,7 @@ export default {
   time: { min: 90, max: 120 },
   timeSource: { from: "rulebook", page: "3" },
   bestPlayers: [2],
-  difficulty: 5,
+  difficulty: 6,
   weight: 4.1,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/dqzBAt2yEb/spirit-island",
   genres: ["협력", "전략"],

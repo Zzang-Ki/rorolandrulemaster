@@ -8,7 +8,7 @@ export default {
   time: { min: 40, max: 40 },
   timeSource: { from: "korean" },
   bestPlayers: [3, 4],
-  difficulty: 2,
+  difficulty: 3,
   weight: 2,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/30ItJhqb7F/fairy-ring",
   genres: ["카드"],

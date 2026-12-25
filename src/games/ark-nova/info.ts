@@ -8,7 +8,7 @@ export default {
   time: { min: 90, max: 150 },
   timeSource: { from: "official" },
   bestPlayers: [2, 3],
-  difficulty: 5,
+  difficulty: 6,
   weight: 3.8,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/yKEg3oOK67/ark-nova",
   genres: ["전략", "카드"],

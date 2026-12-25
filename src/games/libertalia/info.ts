@@ -8,7 +8,7 @@ export default {
   time: { min: 45, max: 60 },
   timeSource: { from: "rulebook", page: "1" },
   bestPlayers: [4, 5, 6],
-  difficulty: 2,
+  difficulty: 3,
   weight: 2.1,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/aIWdh-PIcw/libertalia-winds-of-galecrest",
   genres: ["카드", "추리·심리"],

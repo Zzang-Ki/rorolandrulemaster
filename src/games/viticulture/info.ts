@@ -8,7 +8,7 @@ export default {
   time: { min: 45, max: 90 },
   timeSource: { from: "rulebook", page: "1" },
   bestPlayers: [3, 4],
-  difficulty: 3,
+  difficulty: 4,
   weight: 2.9,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/GxBPgi0rT3/viticulture-essential-edition",
   genres: ["전략"],

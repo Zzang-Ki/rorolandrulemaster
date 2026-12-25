@@ -42,6 +42,7 @@ export function applyEdit(info: GameInfo, edit?: GameEdit): GameInfo {
     timeSource: edit.time ? { from: "box" } : info.timeSource,
     bestPlayers: edit.bestPlayers ?? info.bestPlayers,
     difficulty: edit.difficulty ?? info.difficulty,
+    difficultyEstimated: edit.difficulty ? undefined : info.difficultyEstimated,
     genres: edit.genres ?? info.genres,
   };
 }

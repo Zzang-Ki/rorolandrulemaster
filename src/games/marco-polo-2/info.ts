@@ -8,7 +8,7 @@ export default {
   time: { min: 60, max: 120 },
   timeSource: { from: "korean" },
   bestPlayers: [3, 4],
-  difficulty: 4,
+  difficulty: 5,
   weight: 3.4,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/_OiJ6a2KXj/marco-polo-ii-im-auftrag-des-khan",
   genres: ["전략", "주사위"],

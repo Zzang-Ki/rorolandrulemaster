@@ -8,7 +8,7 @@ export default {
   time: { min: 60, max: 60 },
   timeSource: { from: "rulebook", page: "2" },
   bestPlayers: [3, 4],
-  difficulty: 2,
+  difficulty: 3,
   weight: 2.1,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/2K5ElLzFYg/hotshots",
   genres: ["협력", "주사위"],

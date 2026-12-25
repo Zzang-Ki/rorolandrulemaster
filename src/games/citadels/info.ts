@@ -8,7 +8,7 @@ export default {
   time: { min: 30, max: 60 },
   timeSource: { from: "korean" },
   bestPlayers: [5, 6],
-  difficulty: 2,
+  difficulty: 3,
   weight: 2,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/PN0bbcTaS5/citadels",
   genres: ["카드", "추리·심리"],

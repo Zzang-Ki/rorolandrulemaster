@@ -8,7 +8,7 @@ export default {
   time: { min: 45, max: 210 },
   timeSource: { from: "rulebook", page: "2" },
   bestPlayers: [4, 5],
-  difficulty: 4,
+  difficulty: 5,
   weight: 3,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/8xe7b92kSn/dead-of-winter-a-crossroads-game",
   genres: ["협력", "테마·모험", "추리·심리"],

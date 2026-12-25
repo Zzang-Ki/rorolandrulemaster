@@ -8,7 +8,7 @@ export default {
   time: { min: 30, max: 30, perPlayer: true },
   timeSource: { from: "rulebook", page: "1" },
   bestPlayers: [2, 3, 4],
-  difficulty: 5,
+  difficulty: 6,
   weight: 3.8,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/jceSZ66IWW/caverna-the-cave-farmers",
   genres: ["전략"],

@@ -8,7 +8,7 @@ export default {
   time: { min: 30, max: 45 },
   timeSource: { from: "official" },
   bestPlayers: [3, 4],
-  difficulty: 2,
+  difficulty: 3,
   weight: 2.1,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/byXLJZDjBM/century-a-new-world",
   genres: ["전략"],

@@ -73,6 +73,8 @@ export interface GameInfo {
   difficulty: Difficulty | null;
   /** 난이도의 원래 숫자(1~5 소수)와 난이도·장르를 본 곳 */
   weight?: number;
+  /** 숫자를 못 찾아 후기를 보고 어림한 난이도. 화면에 "어림"이라고 함께 보여 준다 */
+  difficultyEstimated?: boolean;
   infoSource?: string;
   genres: Genre[];
   /** 확장판이면 기본판의 id */

@@ -8,7 +8,7 @@ export default {
   time: { min: 45, max: 90 },
   timeSource: { from: "korean" },
   bestPlayers: [3, 4],
-  difficulty: 3,
+  difficulty: 4,
   weight: 2.5,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/riDpYrS7rp/clank-catacombs",
   genres: ["테마·모험", "카드"],

@@ -8,7 +8,7 @@ export default {
   time: { min: 80, max: 80 },
   timeSource: { from: "rulebook", page: "1" },
   bestPlayers: [2, 3],
-  difficulty: 3,
+  difficulty: 4,
   weight: 2.8,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/bFaB5lOc4C/the-red-cathedral",
   genres: ["전략", "주사위"],
