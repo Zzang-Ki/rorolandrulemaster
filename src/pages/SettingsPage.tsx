@@ -14,7 +14,7 @@ import { RulebookPanel } from "../ui/RulebookPanel";
 declare const __APP_VERSION__: string;
 
 export function SettingsPage() {
-  const { games, customGames, edits, photos, write, toast } = useStore();
+  const { games, customGames, edits, photos, rulebooks, write, toast } = useStore();
   const { ready, waiting } = useOffline();
   const t = ko.settings;
   const file = useRef<HTMLInputElement>(null);
@@ -24,8 +24,11 @@ export function SettingsPage() {
 
   useEffect(() => {
     void keepStorage().then(setPersisted);
-    navigator.storage?.estimate?.().then((info) => setUsed(info.usage ?? null), () => {});
   }, []);
+  // 규칙서를 넣거나 빼면 쓰는 공간이 크게 달라진다
+  useEffect(() => {
+    navigator.storage?.estimate?.().then((info) => setUsed(info.usage ?? null), () => {});
+  }, [rulebooks]);
 
   const save = async () => {
     const at = new Date();

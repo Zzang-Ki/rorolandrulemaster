@@ -473,7 +473,9 @@ it("규칙서를 넣으면 버튼이 앱 안의 한글 규칙서를 열고, 기�
   window.location.hash = "#/settings";
   await user.upload(await screen.findByLabelText("규칙서 넣기", { selector: "input" }), [pdf("갱스터_규칙서.pdf"), pdf("테라포밍_마스_규칙서.pdf"), pdf("테라포밍_마스_서곡_규칙서.pdf"), pdf("스캔.pdf")]);
   expect(await screen.findByRole("heading", { name: "규칙서 4개를 넣었어요" })).toBeTruthy();
+  expect(screen.getByText("게임 2종의 규칙서가 이제 한글로 열려요")).toBeTruthy();
   await user.selectOptions(screen.getAllByRole("combobox", { name: "스캔.pdf의 게임" })[0], "스카우트");
+  expect(await screen.findByText("게임 3종의 규칙서가 이제 한글로 열려요")).toBeTruthy();
   await waitFor(() => expect(screen.queryByRole("combobox")).toBeNull());
   await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "닫기" }));
   expect(screen.getByText(/게임 3종, 파일 4개/)).toBeTruthy();

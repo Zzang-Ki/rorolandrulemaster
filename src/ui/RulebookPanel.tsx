@@ -19,6 +19,9 @@ export function RulebookPanel() {
 
   const known = rulebooks.filter((book) => games.some((game) => game.id === book.gameId));
   const lost = rulebooks.filter((book) => !known.includes(book));
+  // 결과 창을 띄운 채로 게임을 고르거나 빼면 숫자도 따라 바뀐다
+  const added = rulebooks.filter((book) => result?.added.some((one) => one.id === book.id));
+  const opened = new Set(added.filter((book) => known.includes(book)).map((book) => book.gameId)).size;
   const size = rulebooks.reduce((sum, book) => sum + book.size, 0);
 
   const add = async (files: File[]) => {
@@ -67,9 +70,9 @@ export function RulebookPanel() {
         </Sheet>
       )}
       {result && !progress && (
-        <Sheet title={result.added.length ? t.added(result.added.length) : t.nothing} onClose={() => setResult(null)}>
+        <Sheet title={added.length ? t.added(added.length) : t.nothing} onClose={() => setResult(null)}>
           <ul className="status">
-            {result.added.length > 0 && <li className="good">{t.addedGames(new Set(result.added.map((book) => book.gameId).filter(Boolean)).size)}</li>}
+            {opened > 0 && <li className="good">{t.addedGames(opened)}</li>}
             {result.foreign > 0 && <li>{t.foreign(result.foreign)}</li>}
             {result.stopped && <li>{t.stopped}</li>}
             {result.full && <li>{t.full}</li>}
