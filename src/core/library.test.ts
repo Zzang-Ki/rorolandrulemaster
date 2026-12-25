@@ -21,10 +21,11 @@ describe("보유 게임 목록", () => {
     for (const genre of game.genres) expect(GENRES).toContain(genre);
     if (game.expansionOf) expect(find(game.expansionOf)).toBeDefined();
     expect(game.description).toBeTruthy();
-    expect(["high", "low", "rank", "team", "coop"]).toContain(game.result);
+    expect(["high", "low", "winner", "rank", "team", "coop"]).toContain(game.result);
     expect(DIFFICULTIES).toContain(game.difficulty);
     if (game.weight) expect(game.difficulty).toBe(Math.min(6, Math.max(1, Math.floor((game.weight - 1) * 2) + 1)));
-    else expect(game.difficultyEstimated).toBe(true);
+    else expect(game.difficultyEstimated || game.id === "red-room").toBe(true); // 레드 룸은 직접 알려 준 값
+    expect(game.winners !== undefined).toBe(game.result === "winner");
     if (game.rulebook) expect(game.rulebook.url).toMatch(/^https?:\/\//);
   });
 });
@@ -47,7 +48,7 @@ describe("표시 문구", () => {
 
 describe("앱에서 고친 값", () => {
   it("원본 위에 덮어 쓰고, 확인된 것으로 바뀐다", () => {
-    const red = find("red-room");
+    const red = { ...find("red-room"), players: null, playersSource: { from: "unchecked" }, time: null, timeSource: { from: "unchecked" } } as const;
     expect(needsCheck(red)).toBe(true);
     const edited = applyEdit(red, {
       gameId: red.id, players: { min: 2, max: 6 }, time: { min: 60, max: 60 }, difficulty: 3, updatedAt: "2026-12-25",

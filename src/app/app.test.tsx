@@ -35,9 +35,15 @@ it("홈에 보유 게임 56개가 나오고, 조건을 누르는 즉시 줄어�
   const names = cards().map((card) => card.textContent);
   expect(names.some((name) => name?.includes("사보타지"))).toBe(true);
   expect(names.some((name) => name?.includes("스플렌더"))).toBe(false);
-  expect(screen.getByText(/정보가 없어서 뺀 게임: .*레드 룸/)).toBeTruthy();
   await press("조건 지우기");
   expect(cards()).toHaveLength(56);
+});
+
+it("인원을 모르는 게임은 조건에 걸리면 빼고, 뺐다고 알려 준다", async () => {
+  await (await db()).put("customGames", { id: "c1", name: "우리집 게임", createdAt: "2026-12-25", updatedAt: "2026-12-25" });
+  render(<App />);
+  await press("12명");
+  expect(screen.getByText(/정보가 없어서 뺀 게임: .*우리집 게임/)).toBeTruthy();
 });
 
 it("맞는 게임이 없으면 풀 조건을 알려 주고, 누르면 바로 나온다", async () => {
@@ -72,10 +78,8 @@ it("준비 중인 게임: 날짜를 적고 되돌릴 수 있다", async () => {
 });
 
 it("게임 정보를 고치면 저장되고, 처음 값으로 되돌릴 수 있다", async () => {
-  window.history.replaceState(null, "", "#/game/red-room");
+  window.history.replaceState(null, "", "#/game/avalon");
   render(<App />);
-  expect((await screen.findAllByText("아직 확인 못 한 값")).length).toBe(2);
-  window.location.hash = "#/game/avalon";
   await waitFor(() => expect(info()).toContain("5~10명"));
   await press("정보 고치기");
   await press("최소 인원 늘리기");
