@@ -66,9 +66,6 @@ it("플레이 타임, 난이도, 장르는 펼쳐서 고른다", async () => {
   const shown = cards().length;
   expect(shown).toBeGreaterThan(0);
   for (const card of cards()) expect(card.textContent).toContain("파티");
-  await press(/필터 접기/);
-  expect(screen.getByRole("button", { name: /필터 펼치기/ }).textContent).toContain("3");
-  expect(cards()).toHaveLength(shown);
 });
 
 it("이름으로 찾고, 차례를 바꾼다", async () => {

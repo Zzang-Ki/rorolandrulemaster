@@ -55,7 +55,6 @@ export function Lobby({ words, onWords, ref }: { words: string; onWords: (words:
 
 function Filters({ games, filter, onFilter }: { games: Game[]; filter: Filter; onFilter: (filter: Filter) => void }) {
   const t = ko.filter;
-  const [open, setOpen] = useState(true);
   const active = activeConditions(filter).length;
   const count = (next: Partial<Filter>) => applyFilter(games, { ...filter, ...next }).length;
   const time = TIME_BANDS.find((band) => band.id === filter.time);
@@ -63,14 +62,6 @@ function Filters({ games, filter, onFilter }: { games: Game[]; filter: Filter; o
   const genres = GENRES.filter((genre) => filter.genres.includes(genre));
   const face = (on: boolean) => `drop${on ? " on" : ""}`;
   const chevron = (on: boolean) => <Icon name={on ? "up" : "down"} size={22} />;
-  const fold = (
-    <button className="plain strong fold" aria-expanded={open} onClick={() => setOpen(!open)}>
-      <Icon name="tune" size={26} />{open ? t.fold : t.unfold}
-      {!open && active > 0 && <b className="count">{active}</b>}
-      <Icon name={open ? "up" : "down"} size={24} />
-    </button>
-  );
-  if (!open) return <section className="filters folded">{fold}</section>;
   return (
     <section className="filters">
       <div className="filter-row">
@@ -82,7 +73,6 @@ function Filters({ games, filter, onFilter }: { games: Game[]; filter: Filter; o
             </Chip>
           ))}
         </div>
-        {fold}
       </div>
       <div className="filter-row">
         <h3>{t.which}</h3>
@@ -140,16 +130,16 @@ function GameCard({ game }: { game: Game }) {
   const time = shortTime(game.time);
   return (
     <button className="card" onClick={() => go(gameHash(game.id))}>
-      <Thumb gameId={game.id} size={128} />
+      <Thumb gameId={game.id} size={168} />
       <span className="card-text">
         <span className="card-name">{game.name}</span>
         <span className="card-genre">{game.genres.join(", ")}</span>
         <span className="card-facts">
-          {players && <span className="pill" aria-label={playersText(game.players)}><Picto name="people" size={26} />{players}</span>}
-          {time && <span className="pill" aria-label={timeText(game.time)}><Picto name="sand" size={26} />{time}</span>}
+          {players && <span className="pill" aria-label={playersText(game.players)}><Picto name="people" size={32} />{players}</span>}
+          {time && <span className="pill" aria-label={timeText(game.time)}><Picto name="sand" size={32} />{time}</span>}
         </span>
       </span>
-      {game.difficulty && <span className="level" aria-label={difficultyText(game.difficulty)}><Die value={game.difficulty} size={27} />{game.difficulty}</span>}
+      {game.difficulty && <span className="level" aria-label={difficultyText(game.difficulty)}><Die value={game.difficulty} size={34} />{game.difficulty}</span>}
     </button>
   );
 }

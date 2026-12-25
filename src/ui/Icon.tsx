@@ -19,7 +19,6 @@ const SHAPES = {
   book: <path d="M12 6.5C10 5 7 4.8 4 5.2v13c3-.4 6-.2 8 1.3 2-1.5 5-1.7 8-1.3v-13c-3-.4-6-.2-8 1.3zM12 6.5v13" />,
   ask: <><circle cx="12" cy="12" r="8.5" /><path d="M9.7 9.6a2.4 2.4 0 114 1.9c-.9.7-1.7 1.1-1.7 2.2M12 16.6h.01" /></>,
   stop: <rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor" />,
-  tune: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2.2" /><circle cx="9" cy="17" r="2.2" /></>,
   cog: (
     <g transform="translate(-.7 0)">
       <path d="M12.700 8.800a3.200 3.200 0 100 6.400 3.200 3.200 0 000-6.400z" />

@@ -42,10 +42,8 @@ export const ko = {
     emptySearch: "다른 이름으로 찾아보세요",
   },
   filter: {
-    fold: "필터 접기",
-    unfold: "필터 펼치기",
-    howMany: "몇 명이에요?",
-    which: "어떤 게임 할까요?",
+    howMany: "플레이 인원",
+    which: "상세 검색",
     players: "인원",
     many: "9+",
     difficulty: "난이도",

@@ -11,7 +11,7 @@ import { Icon } from "./Icon";
 const SHOWN = 6;
 
 /**
- * 어느 화면에서든 맨 위에 있는 줄: 로고(홈으로), 하던 게임 이어하기, 게임 찾기, 설정.
+ * 어느 화면에서든 맨 위에 있는 줄: 로고(홈으로), 가운데 게임 찾기, 하던 게임 이어하기, 설정.
  * 로비에서는 찾는 말이 목록을 바로 거르고, 다른 화면에서는 아래로 찾은 게임이 뜬다.
  */
 export function TopBar({ route, words, onWords, onHome }: { route: Route; words: string; onWords: (words: string) => void; onHome: () => void }) {
@@ -56,12 +56,7 @@ export function TopBar({ route, words, onWords, onHome }: { route: Route; words:
 
   return (
     <header className="topbar">
-      <button className="topbar-logo" aria-label={t.logo} onClick={() => { leave(); onHome(); }}><Logo height={68} /></button>
-      {resume && (
-        <button className="tile resume" onClick={() => go(gameHash(resume.gameId, "play"))}>
-          <Icon name="play" /><span>{t.resume(resume.gameName)}</span>
-        </button>
-      )}
+      <button className="topbar-logo" aria-label={t.logo} onClick={() => { leave(); onHome(); }}><Logo height={82} /></button>
       <div className="finder" ref={box}>
         <form className="search" role="search" onSubmit={(event) => { event.preventDefault(); if (found.length === 1) pick(found[0].id); else if (!home && quick.trim()) showAll(); }}>
           <Icon name="search" size={26} />
@@ -83,7 +78,14 @@ export function TopBar({ route, words, onWords, onHome }: { route: Route; words:
           </div>
         )}
       </div>
-      <Tile icon="cog" dot={!!waiting} label={waiting ? t.settingsNew : undefined} onClick={() => { leave(); go("#/settings"); }}>{t.settings}</Tile>
+      <div className="topbar-right">
+        {resume && (
+          <button className="tile resume" onClick={() => go(gameHash(resume.gameId, "play"))}>
+            <Icon name="play" /><span>{t.resume(resume.gameName)}</span>
+          </button>
+        )}
+        <Tile icon="cog" dot={!!waiting} label={waiting ? t.settingsNew : undefined} onClick={() => { leave(); go("#/settings"); }}>{t.settings}</Tile>
+      </div>
     </header>
   );
 }
