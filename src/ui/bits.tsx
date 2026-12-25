@@ -1,14 +1,34 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useStore } from "../app/store";
 import { ko } from "../ko";
-import { ART, DICE, PICTO, thumbOf } from "./art";
+import { ART, thumbOf } from "./art";
 import { Icon, type IconName } from "./Icon";
 
+const [L, M, R] = [7.6, 12, 16.4];
+const PIPS = [
+  [[M, M]],
+  [[R, L], [L, R]],
+  [[R, L], [M, M], [L, R]],
+  [[L, L], [R, L], [L, R], [R, R]],
+  [[L, L], [R, L], [M, M], [L, R], [R, R]],
+  [[L, L], [R, L], [L, M], [R, M], [L, R], [R, R]],
+];
 /** 난이도를 주사위 눈으로 보여 준다 */
-export const Die = ({ value, size = 36 }: { value: number; size?: number }) => <img className="picto" src={DICE[value - 1]} alt="" style={{ width: size, height: size }} />;
+export const Die = ({ value, size = 36 }: { value: number; size?: number }) => (
+  <Flat size={size} d={`M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3z${PIPS[value - 1].map(([x, y]) => `M${x - 1.8} ${y}a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0z`).join("")}`} />
+);
 
-/** 인원과 시간 앞에 붙는 입체 아이콘 */
-export const Picto = ({ name, size }: { name: keyof typeof PICTO; size: number }) => <img className="picto" src={PICTO[name]} alt="" style={{ width: size, height: size }} />;
+const PICTO = {
+  people: "M12 3a4.3 4.3 0 1 1 0 8.6A4.3 4.3 0 0 1 12 3zM12 13.2c4.6 0 8 2.8 8 6.6 0 .8-.6 1.2-1.3 1.2H5.3c-.7 0-1.3-.4-1.3-1.2 0-3.8 3.4-6.6 8-6.6z",
+  sand: "M6.2 2.5h11.6a1.2 1.2 0 0 1 0 2.4H6.2a1.2 1.2 0 0 1 0-2.4zM6.2 19.1h11.6a1.2 1.2 0 0 1 0 2.4H6.2a1.2 1.2 0 0 1 0-2.4zM7 6.1h10v1.4c0 2.2-1.7 3.4-3.4 4.5 1.7 1.1 3.4 2.3 3.4 4.5v1.4H7v-1.4c0-2.2 1.7-3.4 3.4-4.5C8.7 10.9 7 9.7 7 7.5z",
+};
+/** 인원과 시간 앞에 붙는 아이콘 */
+export const Picto = ({ name, size }: { name: keyof typeof PICTO; size: number }) => <Flat size={size} d={PICTO[name]} />;
+
+/** 한 가지 색으로 납작하게 칠한 그림. 색은 글씨 색을 따른다. */
+function Flat({ d, size }: { d: string; size: number }) {
+  return <svg className="picto" viewBox="0 0 24 24" width={size} height={size} fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={d} /></svg>;
+}
 
 export const difficultyText = (value: number) => `${ko.filter.difficulty} ${value}, ${ko.filter.difficultyNames[value - 1]}`;
 

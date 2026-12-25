@@ -135,11 +135,11 @@ function GameCard({ game }: { game: Game }) {
         <span className="card-name">{game.name}</span>
         <span className="card-genre">{game.genres.join(", ")}</span>
         <span className="card-facts">
-          {players && <span className="pill" aria-label={playersText(game.players)}><Picto name="people" size={32} />{players}</span>}
-          {time && <span className="pill" aria-label={timeText(game.time)}><Picto name="sand" size={32} />{time}</span>}
+          {players && <span className="pill" aria-label={playersText(game.players)}><Picto name="people" size={27} />{players}</span>}
+          {time && <span className="pill" aria-label={timeText(game.time)}><Picto name="sand" size={27} />{time}</span>}
         </span>
       </span>
-      {game.difficulty && <span className="level" aria-label={difficultyText(game.difficulty)}><Die value={game.difficulty} size={34} />{game.difficulty}</span>}
+      {game.difficulty && <span className="level" aria-label={difficultyText(game.difficulty)}><Die value={game.difficulty} size={30} />{game.difficulty}</span>}
     </button>
   );
 }

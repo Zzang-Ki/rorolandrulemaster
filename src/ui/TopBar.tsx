@@ -56,7 +56,7 @@ export function TopBar({ route, words, onWords, onHome }: { route: Route; words:
 
   return (
     <header className="topbar">
-      <button className="topbar-logo" aria-label={t.logo} onClick={() => { leave(); onHome(); }}><Logo height={82} /></button>
+      <button className="topbar-logo" aria-label={t.logo} onClick={() => { leave(); onHome(); }}><Logo height={74} /></button>
       <div className="finder" ref={box}>
         <form className="search" role="search" onSubmit={(event) => { event.preventDefault(); if (found.length === 1) pick(found[0].id); else if (!home && quick.trim()) showAll(); }}>
           <Icon name="search" size={26} />
