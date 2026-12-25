@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "fake-indexeddb/auto";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, configure, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { App } from "../../app/App";
@@ -9,6 +9,8 @@ import { db } from "../../core/db";
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };
 HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.open = false; };
 
+// 게임 파일을 처음 불러오는 데 느린 컴퓨터에서는 1초가 넘게 걸린다
+configure({ asyncUtilTimeout: 5000 });
 const user = userEvent.setup();
 const press = async (...names: (string | RegExp)[]) => { for (const name of names) await user.click(await screen.findByRole("button", { name })); };
 const button = (name: string | RegExp) => screen.getByRole("button", { name }) as HTMLButtonElement;
