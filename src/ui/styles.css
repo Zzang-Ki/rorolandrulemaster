@@ -29,7 +29,8 @@
   --bar: #0e464d;
   --bar-chip: #1d5c64;
   --band: #cfe9e4;
-  --pill: #000;
+  --pill: #ddf1ee;
+  --pill-ink: #0b5c64;
   --fat: "Rulma Digits", "Bagel Fat One", "Pretendard", system-ui, sans-serif;
   color-scheme: light;
 }
@@ -137,7 +138,7 @@ input::placeholder { color: var(--sub); opacity: 1; }
 .filter-row + .filter-row { padding-top: 22px; border-top: 2px solid #a9d0c9; }
 .filter-row h3 { flex: none; width: 180px; font-size: 30px; }
 .segments { flex: 1; display: flex; gap: 14px; }
-.segments .chip { flex: 1; min-width: 0; border-radius: 30px; padding: 0; }
+.segments .chip { flex: 1; min-width: 0; border-radius: 30px; padding: 0; font-size: 25px; }
 .drop { height: 60px; padding: 0 18px 0 26px; border-radius: 30px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 23px; white-space: nowrap; }
 .drop > .icon { color: var(--sub); }
 .filters .chip.on, .drop.on { background: var(--teal-face); box-shadow: var(--teal-edge); color: #fff; }
@@ -152,11 +153,11 @@ input::placeholder { color: var(--sub); opacity: 1; }
 .cards { display: grid; grid-template-columns: repeat(3, 530px); gap: 25px; }
 .card { position: relative; width: 530px; height: 208px; padding: 20px; border-radius: 32px; background: var(--paper); box-shadow: 0 4px 0 #f0dfb3; display: flex; gap: 20px; text-align: left; }
 .card-text { flex: 1; min-width: 0; height: 168px; display: flex; flex-direction: column; }
-.card-name { padding: 4px 84px 0 0; font-weight: 700; font-size: 30px; line-height: 1.16; }
+.card-name { padding: 4px 70px 0 0; font-weight: 700; font-size: 30px; line-height: 1.16; }
 .card-genre { margin-top: 8px; font-size: 22px; line-height: 1.25; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card-facts { margin-top: auto; display: flex; gap: 12px; }
-.pill, .level { height: 46px; padding: 0 15px 0 9px; border-radius: 23px; background: var(--pill); color: #fff; display: flex; align-items: center; gap: 7px; font-size: 21.5px; font-weight: 700; white-space: nowrap; }
-.level { position: absolute; right: 18px; top: 18px; height: 44px; border-radius: 14px; padding: 0 13px 0 8px; }
+.card-facts { margin-top: auto; display: flex; gap: 10px; }
+.pill, .level { height: 37px; padding: 0 12px 0 8px; border-radius: 19px; background: var(--pill); color: var(--pill-ink); display: flex; align-items: center; gap: 5px; font-size: 17.5px; font-weight: 700; white-space: nowrap; }
+.level { position: absolute; right: 18px; top: 18px; height: 35px; border-radius: 11px; padding: 0 11px 0 7px; }
 .unknown { margin-top: 26px; color: var(--sub); font-size: 21px; }
 
 .empty { display: grid; justify-items: center; gap: 8px; text-align: center; padding-top: 6px; }
