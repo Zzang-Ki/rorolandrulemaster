@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { back, go } from "../app/nav";
-import { applyNewVersion, useOffline } from "../app/offline";
+import { applyNewVersion, checkNewVersion, useOffline } from "../app/offline";
 import { useStore } from "../app/store";
+import type { Found } from "../app/switching";
 import { BackupError, exportBackup, importBackup, parseBackup } from "../core/backup";
 import { db, keepStorage, newId } from "../core/db";
 import type { CustomGame } from "../core/library";
 import { gameHash } from "../core/route";
+import { removeRulebooks } from "../core/rulebooks";
 import { ko } from "../ko";
-import { Page } from "../ui/bits";
+import { Page, SettingRow, Sheet } from "../ui/bits";
 import { Icon } from "../ui/Icon";
 import { RulebookPanel } from "../ui/RulebookPanel";
 
@@ -20,6 +22,8 @@ export function SettingsPage() {
   const file = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
   const [persisted, setPersisted] = useState<boolean | null>(null);
+  const [looked, setLooked] = useState<Found | "idle" | "checking">("idle");
+  const [asking, setAsking] = useState(false);
   const [used, setUsed] = useState<number | null>(null);
 
   useEffect(() => {
@@ -76,58 +80,93 @@ export function SettingsPage() {
     if (await write((database) => Promise.all([database.clear("edits"), database.clear("photos")]))) toast({ text: t.changedDone, action: { label: ko.common.undo, run: () => void undo() } });
   };
 
+  const look = async () => {
+    setLooked("checking");
+    setLooked(await checkNewVersion());
+  };
+  const versionBody = waiting ? t.update : { idle: t.versionBody, checking: t.checking, new: t.update, latest: t.latest, failed: t.checkFailed }[looked];
+  const clearBooks = async () => {
+    setAsking(false);
+    if (await write((database) => removeRulebooks(database, rulebooks.map((book) => book.id)))) toast({ text: ko.rulebook.cleared });
+  };
+
   return (
     <Page title={t.title} onBack={() => back("#/")}>
       <div className="settings">
-        <section className="panel">
-          <h2>{t.backup}</h2>
-          <p>{t.backupBody}</p>
-          <div className="row">
-            <button className="button primary" onClick={() => void save()}>{t.export}</button>
-            <button className="button" onClick={() => file.current?.click()}>{t.import}</button>
-            <input
-              ref={file} type="file" accept=".json,application/json" hidden aria-label={t.import}
-              onChange={(event) => { const picked = event.target.files?.[0]; event.target.value = ""; void load(picked); }}
-            />
-          </div>
-        </section>
-        <RulebookPanel />
-        <section className="panel">
-          <h2>{t.addGame}</h2>
-          <p>{t.addGameBody}</p>
-          <form className="row" onSubmit={(event) => { event.preventDefault(); if (clean && !duplicate) void add(); }}>
-            <input className="field" value={name} maxLength={30} placeholder={t.gameName} aria-label={t.gameName} onChange={(event) => setName(event.target.value)} />
-            <button className="button" disabled={!clean || duplicate}>{t.add}</button>
-          </form>
-          {clean && duplicate && <p className="hint">{t.duplicate}</p>}
-          {customGames.length > 0 && (
-            <div className="names">
-              {customGames.map((custom) => <button key={custom.id} className="chip with-icon" aria-label={t.remove(custom.name)} onClick={() => void remove(custom)}>{custom.name}<Icon name="x" size={22} /></button>)}
-            </div>
-          )}
-        </section>
-        {changed > 0 && (
+        <div className="settings-column">
+          {/* 켜고 끄는 설정은 이 칸에 SettingRow로 한 줄씩 넣는다 */}
           <section className="panel">
-            <h2>{t.changed}</h2>
-            <p>{t.changedBody(changed)}</p>
-            <div className="row"><button className="button" onClick={() => void reset()}>{t.changedReset}</button></div>
+            <h2>{t.app}</h2>
+            <SettingRow title={t.version(__APP_VERSION__)} body={versionBody} status>
+              {waiting
+                ? <button className="button primary" onClick={applyNewVersion}>{t.updateNow}</button>
+                : <button className="button" disabled={looked === "checking"} onClick={() => void look()}>{t.check}</button>}
+            </SettingRow>
+          </section>
+          <section className="panel">
+            <h2>{t.backup}</h2>
+            <SettingRow title={t.export} body={t.exportBody}>
+              <button className="button" onClick={() => void save()}>{t.exportButton}</button>
+            </SettingRow>
+            <SettingRow title={t.import} body={t.importBody}>
+              <button className="button" onClick={() => file.current?.click()}>{t.importButton}</button>
+              <input
+                ref={file} type="file" accept=".json,application/json" hidden aria-label={t.import}
+                onChange={(event) => { const picked = event.target.files?.[0]; event.target.value = ""; void load(picked); }}
+              />
+            </SettingRow>
+          </section>
+        </div>
+        <div className="settings-column">
+          <RulebookPanel main={!waiting && rulebooks.length === 0} />
+          <section className="panel">
+            <h2>{t.addGame}</h2>
+            <p>{t.addGameBody}</p>
+            <form className="row" onSubmit={(event) => { event.preventDefault(); if (clean && !duplicate) void add(); }}>
+              <input className="field" value={name} maxLength={30} placeholder={t.gameName} aria-label={t.gameName} onChange={(event) => setName(event.target.value)} />
+              <button className="button" disabled={!clean || duplicate}>{t.add}</button>
+            </form>
+            {clean && duplicate && <p>{t.duplicate}</p>}
+            {customGames.length > 0 && (
+              <div className="names">
+                {customGames.map((custom) => <button key={custom.id} className="chip with-icon" aria-label={t.remove(custom.name)} onClick={() => void remove(custom)}>{custom.name}<Icon name="x" size={22} /></button>)}
+              </div>
+            )}
+          </section>
+        </div>
+        <section className="panel device">
+          <h2>{t.device}</h2>
+          <dl>
+            <div><dt>{t.offline}</dt><dd className={ready ? "good" : ""}>{ready && <Icon name="check" size={26} />}{ready ? t.offlineOn : t.offlineOff}</dd></div>
+            {persisted !== null && <div><dt>{t.persisted}</dt><dd className={persisted ? "good" : ""}>{persisted && <Icon name="check" size={26} />}{persisted ? t.persistedOn : t.persistedOff}</dd></div>}
+            {used !== null && <div><dt>{t.used}</dt><dd>{used > 1e9 ? `${(used / 1e9).toFixed(1)}GB` : `${Math.max(0.1, used / 1e6).toFixed(1)}MB`}</dd></div>}
+          </dl>
+        </section>
+        {(changed > 0 || rulebooks.length > 0) && (
+          <section className="panel erase">
+            <h2>{t.erase}</h2>
+            {rulebooks.length > 0 && (
+              <SettingRow title={ko.rulebook.clear} body={ko.rulebook.clearBody}>
+                <button className="button danger" onClick={() => setAsking(true)}>{ko.rulebook.clearButton}</button>
+              </SettingRow>
+            )}
+            {changed > 0 && (
+              <SettingRow title={t.changed} body={t.changedBody(changed)}>
+                <button className="button danger" onClick={() => void reset()}>{t.changedReset}</button>
+              </SettingRow>
+            )}
           </section>
         )}
-        <section className="panel">
-          <h2>{t.storage}</h2>
-          <ul className="status">
-            <li className={ready ? "good" : ""}>{ready ? t.offline : t.notOffline}</li>
-            {persisted !== null && <li className={persisted ? "good" : ""}>{persisted ? t.persisted : t.notPersisted}</li>}
-            {used !== null && <li>{t.used(used > 1e9 ? `${(used / 1e9).toFixed(1)}GB` : `${Math.max(0.1, used / 1e6).toFixed(1)}MB`)}</li>}
-            <li>{t.version(__APP_VERSION__)}</li>
-          </ul>
-          {waiting && <div className="row"><b>{t.update}</b><button className="button primary" onClick={applyNewVersion}>{t.updateNow}</button></div>}
-        </section>
-        <section className="panel">
-          <h2>{t.credits}</h2>
-          <p>{t.creditsBody}</p>
-        </section>
       </div>
+      {asking && (
+        <Sheet title={ko.rulebook.clearAsk} onClose={() => setAsking(false)}>
+          <p>{ko.rulebook.clearAskBody(rulebooks.length)}</p>
+          <div className="sheet-foot">
+            <button className="button" onClick={() => setAsking(false)}>{ko.rulebook.clearNo}</button>
+            <button className="button danger" onClick={() => void clearBooks()}>{ko.rulebook.clearSure}</button>
+          </div>
+        </Sheet>
+      )}
     </Page>
   );
 }

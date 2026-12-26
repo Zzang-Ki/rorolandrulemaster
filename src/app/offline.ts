@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { canSwitch } from "./switching";
+import { canSwitch, lookForNew, type Found } from "./switching";
 
 interface OfflineState {
   ready: boolean;
@@ -22,6 +22,10 @@ export const useOffline = () =>
 let apply = () => {};
 export const applyNewVersion = () => apply();
 
+let ask = async (): Promise<Found> => "failed";
+/** 설정의 "새 버전 확인". 새 버전이 있으면 다 받을 때까지 기다린다. */
+export const checkNewVersion = () => ask();
+
 const HOUR = 60 * 60 * 1000;
 
 export function startOffline() {
@@ -40,6 +44,13 @@ export function startOffline() {
     // 다른 탭이 먼저 바꿨으면 다시 열기만 하면 된다
     if (replaced || !registration?.waiting) window.location.reload();
     else registration.waiting.postMessage("use-new-version");
+  };
+
+  ask = async () => {
+    if (state.waiting) return "new";
+    checkedAt = Date.now();
+    const found = await lookForNew(registration);
+    return state.waiting ? "new" : found;
   };
 
   const typing = () => document.activeElement instanceof HTMLElement && document.activeElement.matches("input, textarea, select");

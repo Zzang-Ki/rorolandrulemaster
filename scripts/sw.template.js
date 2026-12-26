@@ -34,7 +34,8 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  const opening = request.mode === "navigate";
+  // 재료 목록(credits.txt)은 주소로 바로 열어도 앱이 아니라 그 파일이 나온다
+  const opening = request.mode === "navigate" && !request.url.endsWith(".txt");
   if (opening) event.waitUntil(drop((key) => key.startsWith(OLD)));
   event.respondWith(
     (async () => {

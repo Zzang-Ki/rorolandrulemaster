@@ -1,0 +1,16 @@
+로로랜드 룰마에 쓴 재료
+
+게임 그림
+  game-icons.net의 아이콘 (Lorc, Delapouite 외 여러 작가)
+  https://game-icons.net
+  라이선스: CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+  바꾼 점: 바탕을 넣고 색과 입체감을 입혔어요.
+
+글꼴
+  Pretendard          SIL OFL 1.1  https://github.com/orioncactus/pretendard
+  Bagel Fat One       SIL OFL 1.1  https://fonts.google.com/specimen/Bagel+Fat+One
+
+규칙서 PDF 보기
+  pdf.js              Apache 2.0   https://github.com/mozilla/pdf.js
+
+로고, 앱 아이콘, 배경 그림은 이 앱을 위해 만든 것이에요.

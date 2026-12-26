@@ -3,19 +3,18 @@ import { useStore } from "../app/store";
 import { keepStorage } from "../core/db";
 import { addRulebooks, assignRulebook, removeRulebooks, type AddResult } from "../core/rulebooks";
 import { ko } from "../ko";
-import { Sheet } from "./bits";
+import { SettingRow, Sheet } from "./bits";
 
 const mb = (bytes: number) => `${Math.max(1, Math.round(bytes / 1e6))}MB`;
 
-/** 설정의 "한글 규칙서" 칸: 여러 PDF나 ZIP을 한 번에 넣는다 */
-export function RulebookPanel() {
-  const { games, rulebooks, write, toast } = useStore();
+/** 설정의 "한글 규칙서" 칸: 여러 PDF나 ZIP을 한 번에 넣는다. main이면 버튼이 주황색 */
+export function RulebookPanel({ main }: { main: boolean }) {
+  const { games, rulebooks, write } = useStore();
   const t = ko.rulebook;
   const input = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController>(undefined);
   const [progress, setProgress] = useState<{ done: number; all: number } | null>(null);
   const [result, setResult] = useState<AddResult | null>(null);
-  const [asking, setAsking] = useState(false);
 
   const known = rulebooks.filter((book) => games.some((game) => game.id === book.gameId));
   const lost = rulebooks.filter((book) => !known.includes(book));
@@ -40,26 +39,18 @@ export function RulebookPanel() {
     const game = games.find((one) => one.id === gameId);
     if (game) void write((database) => assignRulebook(database, id, game));
   };
-  const clear = async () => {
-    setAsking(false);
-    if (await write((database) => removeRulebooks(database, rulebooks.map((book) => book.id)))) toast({ text: t.cleared });
-  };
 
   return (
     <section className="panel">
       <h2>{t.title}</h2>
-      <p>{t.body}</p>
-      {rulebooks.length > 0 && <p><b>{t.have(new Set(known.map((book) => book.gameId)).size, rulebooks.length, mb(size))}</b></p>}
-      <div className="row">
-        <button className="button primary" onClick={() => input.current?.click()}>{t.add}</button>
-        {rulebooks.length > 0 && !asking && <button className="button" onClick={() => setAsking(true)}>{t.clear}</button>}
-        {asking && <><button className="button" onClick={() => void clear()}>{t.clearSure}</button><button className="button" onClick={() => setAsking(false)}>{t.clearNo}</button></>}
+      <SettingRow title={rulebooks.length ? t.have(new Set(known.map((book) => book.gameId)).size, rulebooks.length, mb(size)) : t.none} body={t.body}>
+        <button className={`button${main ? " primary" : ""}`} onClick={() => input.current?.click()}>{t.add}</button>
         <input
           ref={input} type="file" multiple hidden accept=".pdf,.zip,application/pdf,application/zip" aria-label={t.add}
           onChange={(event) => { const picked = [...(event.target.files ?? [])]; event.target.value = ""; void add(picked); }}
         />
-      </div>
-      <p className="hint">{t.warning}</p>
+      </SettingRow>
+      <p className="panel-note">{t.warning}</p>
       {lost.length > 0 && <Lost books={lost} games={games} onPick={assign} onRemove={(id) => void write((database) => removeRulebooks(database, [id]))} />}
 
       {progress && (

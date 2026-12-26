@@ -115,6 +115,19 @@ export function Page(props: { title: string; sub?: string; onBack: () => void; a
   );
 }
 
+/** 설정 한 줄: 왼쪽에 이름과 짧은 설명, 오른쪽에 버튼이나 스위치 */
+export function SettingRow({ title, body, children, status }: { title: string; body: string; children: ReactNode; status?: boolean }) {
+  return (
+    <div className="setting">
+      <div className="setting-text">
+        <h3>{title}</h3>
+        <p role={status ? "status" : undefined}>{body}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 /** 그림과 짧은 말로 비어 있음을 알린다 */
 export function Empty({ art, width, title, body, children }: { art?: keyof typeof ART; width?: number; title: string; body?: string; children?: ReactNode }) {
   return (

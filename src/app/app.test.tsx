@@ -538,3 +538,31 @@ it("규칙서를 넣으면 버튼이 앱 안의 한글 규칙서를 열고, 기�
   expect(screen.getByRole("button", { name: "서곡" }).getAttribute("aria-pressed")).toBe("true");
   expect(await records()).toHaveLength(1);
 });
+
+// ───────── 설정 ─────────
+
+it("규칙서를 모두 빼려면 한 번 더 묻고, 기록은 건드리지 않는다", async () => {
+  const database = await db();
+  await database.put("records", { id: "r1", gameId: "the-gang", gameName: "갱스터", kind: "played", playedAt: "2026-12-25", updatedAt: "2026-12-25", players: [], options: [] } as never);
+  await database.put("rulebooks", { id: "b1", gameId: "the-gang", fileName: "갱스터_규칙서.pdf", size: 10, label: "", addedAt: "2026-12-25" } as never);
+  await database.put("rulebookFiles", { id: "b1", bytes: new ArrayBuffer(8) });
+  window.history.replaceState(null, "", "#/settings");
+  render(<App />);
+  await press("모두 빼기");
+  await press("그대로 두기");
+  expect(await database.count("rulebooks")).toBe(1);
+  await press("모두 빼기");
+  await press("모두 지우기");
+  await waitFor(async () => expect(await (await db()).count("rulebookFiles")).toBe(0));
+  await waitFor(() => expect(screen.queryByRole("heading", { name: "지우기" })).toBeNull());
+  expect(await records()).toHaveLength(1);
+});
+
+it("설정에서 새 버전을 바로 확인할 수 있고, 못 하면 그렇다고 알려 준다", async () => {
+  window.history.replaceState(null, "", "#/settings");
+  render(<App />);
+  expect(await screen.findByRole("heading", { name: /^버전 / })).toBeTruthy();
+  await press("새 버전 확인"); // 시험 화면에는 서비스 워커가 없다
+  expect(await screen.findByText(/확인하지 못했어요/)).toBeTruthy();
+  expect(screen.queryByText("만든 재료")).toBeNull();
+});

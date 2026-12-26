@@ -24,3 +24,27 @@ export function canSwitch(moment: Moment, justCameHome = false): boolean {
   if (!moment.hidden || route.page === "settings") return false;
   return route.page === "home" || route.section === "menu" || route.section === "faq" || route.section === "records";
 }
+
+export type Found = "new" | "latest" | "failed";
+type Asked = Pick<ServiceWorkerRegistration, "update" | "installing" | "waiting">;
+
+/** 서버에 새 버전이 있는지 묻고, 있으면 다 받을 때까지 기다린다. */
+export async function lookForNew(registration: Asked | undefined): Promise<Found> {
+  if (!registration) return "failed";
+  try {
+    await registration.update();
+  } catch {
+    return "failed";
+  }
+  const coming = registration.installing;
+  if (!coming) return registration.waiting ? "new" : "latest";
+  return new Promise((resolve) => {
+    const settle = () => {
+      if (coming.state === "installing") return;
+      coming.removeEventListener("statechange", settle);
+      resolve(coming.state === "redundant" ? "failed" : "new");
+    };
+    coming.addEventListener("statechange", settle);
+    settle();
+  });
+}
