@@ -7,8 +7,9 @@
   바꾼 점: 바탕을 넣고 색과 입체감을 입혔어요.
 
 글꼴
-  Pretendard          SIL OFL 1.1  https://github.com/orioncactus/pretendard
-  Bagel Fat One       SIL OFL 1.1  https://fonts.google.com/specimen/Bagel+Fat+One
+  Pretendard   SIL OFL 1.1  https://github.com/orioncactus/pretendard
+  Jua          SIL OFL 1.1  https://fonts.google.com/specimen/Jua
+  라이선스 전문: licenses 폴더의 Pretendard.txt, Jua.txt
 
 규칙서 PDF 보기
   pdf.js              Apache 2.0   https://github.com/mozilla/pdf.js

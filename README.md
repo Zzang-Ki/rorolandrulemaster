@@ -9,7 +9,7 @@
 
 ## 만든 재료
 - 게임 그림(`src/games/*/thumb.webp`)은 [game-icons.net](https://game-icons.net)의 아이콘(Lorc, Delapouite 외, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))에 색과 입체감을 입혀 만들었어요.
-- 글꼴은 [Pretendard](https://github.com/orioncactus/pretendard)와 [Bagel Fat One](https://fonts.google.com/specimen/Bagel+Fat+One)(둘 다 SIL OFL 1.1)이에요.
+- 글꼴은 [Pretendard](https://github.com/orioncactus/pretendard)와 [Jua](https://fonts.google.com/specimen/Jua)(둘 다 SIL OFL 1.1, 전문은 `public/licenses/`)이에요.
 - 규칙서 PDF는 [pdf.js](https://github.com/mozilla/pdf.js)(Apache 2.0)로 보여 줘요.
 - 로고, 앱 아이콘, 배경 그림은 이 앱을 위해 만든 것이에요.
 
