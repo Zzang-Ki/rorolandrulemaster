@@ -6,6 +6,7 @@ import { Lobby } from "../pages/Lobby";
 import { SettingsPage } from "../pages/SettingsPage";
 import { TopBar } from "../ui/TopBar";
 import { go, useHash } from "./nav";
+import { useShelfSync } from "./shelf";
 import { useStage } from "./stage";
 import { StoreProvider } from "./store";
 
@@ -35,6 +36,7 @@ class Guard extends Component<{ children: ReactNode }, { broken: boolean }> {
 }
 
 function Screens() {
+  useShelfSync();
   const route = parseRoute(useHash());
   const [words, setWords] = useState("");
   const lobby = useRef<HTMLElement>(null);

@@ -6,6 +6,7 @@ import { db } from "../core/db";
 import type { Game } from "../core/library";
 import type { OpenPdf } from "../core/pdf";
 import { booksOf } from "../core/rulebooks";
+import { fetchBook, savedShelf } from "../core/shelf";
 import { ko } from "../ko";
 import { Chip, Page, Tile } from "../ui/bits";
 
@@ -22,11 +23,14 @@ export function RulebookView({ game, onBack }: { game: Game; onBack: () => void 
   const book = books.find((one) => one.id === picked) ?? books[0];
   const [pdf, setPdf] = useState<OpenPdf | null>(null);
   const [failed, setFailed] = useState(false);
+  /** 보관함에서 받는 중이면 몇 %인지 */
+  const [got, setGot] = useState<number | null>(null);
   const [zoom, setZoom] = useState(1);
   const [page, setPage] = useState(1);
   const scroller = useRef<HTMLDivElement>(null);
   const t = ko.rulebook;
   const id = book?.id;
+  const shelved = !!book?.shelf;
 
   useEffect(() => {
     if (!id) return;
@@ -34,13 +38,22 @@ export function RulebookView({ game, onBack }: { game: Game; onBack: () => void 
     let opened: OpenPdf | undefined;
     setPdf(null);
     setFailed(false);
+    setGot(null);
     setPage(1);
     void (async () => {
       try {
-        const [{ openPdf }, file] = await Promise.all([import("../core/pdf"), db().then((database) => database.get("rulebookFiles", id))]);
-        if (!file) throw new Error("규칙서 파일이 없다");
+        const database = await db();
+        const [{ openPdf }, file] = await Promise.all([import("../core/pdf"), database.get("rulebookFiles", id)]);
+        let bytes = file?.bytes;
+        const shelf = savedShelf();
+        if (!bytes && book.shelf && shelf) {
+          setGot(0);
+          bytes = await fetchBook(database, shelf, book, (percent) => !left && setGot(percent));
+        }
+        if (!bytes) throw new Error("규칙서 파일이 없다");
         if (left) return;
-        opened = await openPdf(file.bytes);
+        setGot(null);
+        opened = await openPdf(bytes);
         if (left) return opened.close();
         // 접힌 종이를 펼친 것처럼 옆으로 긴 쪽은 처음부터 화면 가득
         setZoom(opened.ratios[0] < 0.8 ? 2 : 1);
@@ -89,7 +102,7 @@ export function RulebookView({ game, onBack }: { game: Game; onBack: () => void 
         <div className="names book-tabs">{books.map((one) => <Chip key={one.id} on={one.id === book.id} onClick={() => setPicked(one.id)}>{one.title}</Chip>)}</div>
       )}
       <div ref={scroller} className="book-scroll" onScroll={() => setPage(pageAt())}>
-        {!book || failed ? <p className="book-message">{t.failed}</p> : !pdf ? <p className="book-message" aria-busy="true">{t.opening}</p> : (
+        {!book || failed ? <p className="book-message">{shelved ? ko.shelf.failed : t.failed}</p> : !pdf ? <p className="book-message" aria-busy="true">{got === null ? t.opening : ko.shelf.getting(got)}</p> : (
           <div className="book-pages" style={{ width: zoom === 0 ? WIDTHS[0] * 2 + GAP : WIDTHS[zoom], gap: GAP }}>
             {pdf.ratios.map((ratio, index) => <PdfPage key={`${book.id}-${index}`} doc={pdf.doc} number={index + 1} width={WIDTHS[zoom]} ratio={ratio} root={scroller} />)}
           </div>

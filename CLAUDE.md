@@ -86,6 +86,7 @@ high/low 점수, winner 이긴 사람(one이면 한 명), team 이긴 편, loser
 - 한글이 있으면 언제나 한글이 먼저다. 순서는 `src/core/rulebooks.ts`의 `pickRulebook` 한 곳에서 정한다: 기기에 넣어 둔 한글 PDF → 한글 주소 → 영문 주소("영문 규칙서"라고 적는다).
 - `info.ts`의 `rulebook`에는 공식 주소만 적는다. 코리아보드게임즈 자료실은 회원만 열 수 있어서 주소를 걸지 않는다.
 - 주인이 설정 > 한글 규칙서에서 PDF 여러 개나 ZIP을 넣는다. 게임은 파일 이름으로 찾는다. 파일은 그 기기의 IndexedDB(`rulebooks`는 목록, `rulebookFiles`는 내용)에만 있고 내보내기 파일에도 안 들어간다.
+- 규칙서 보관함(`src/core/shelf.ts`, `src/app/shelf.ts`): 비공개 저장소에서 배포하는 비밀번호 걸린 주소다. 그 주소에서 비밀번호를 넣으면 `#store=…&key=…`를 달고 돌아와 이 기기에 연결된다. 목록은 앱을 열 때 맞추고 PDF는 처음 펼칠 때 받아 기기에 남긴다. 보관함 주소, 비밀번호, 열쇠는 이 저장소에 적지 않는다.
 - 앱 안에서 보여 주는 화면은 `src/pages/RulebookView.tsx`, PDF 풀기는 pdf.js(`src/core/pdf.ts`, 필요한 파일은 `scripts/pdfFiles.ts`가 담는다).
 
 ## 저장

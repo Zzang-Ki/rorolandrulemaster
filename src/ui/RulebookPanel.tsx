@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useShelf, useShelfActions } from "../app/shelf";
 import { useStore } from "../app/store";
 import { keepStorage } from "../core/db";
 import { addRulebooks, assignRulebook, removeRulebooks, type AddResult } from "../core/rulebooks";
@@ -9,8 +10,10 @@ const mb = (bytes: number) => `${Math.max(1, Math.round(bytes / 1e6))}MB`;
 
 /** 설정의 "한글 규칙서" 칸: 여러 PDF나 ZIP을 한 번에 넣는다. main이면 버튼이 주황색 */
 export function RulebookPanel({ main }: { main: boolean }) {
-  const { games, rulebooks, write } = useStore();
+  const { games, rulebooks: every, write } = useStore();
   const t = ko.rulebook;
+  // 보관함에 있는 것은 위 줄(ShelfRow)에서 따로 센다
+  const rulebooks = every.filter((book) => !book.shelf);
   const input = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController>(undefined);
   const [progress, setProgress] = useState<{ done: number; all: number } | null>(null);
@@ -43,6 +46,7 @@ export function RulebookPanel({ main }: { main: boolean }) {
   return (
     <section className="panel">
       <h2>{t.title}</h2>
+      <ShelfRow />
       <SettingRow title={rulebooks.length ? t.have(new Set(known.map((book) => book.gameId)).size, rulebooks.length, mb(size)) : t.none} body={t.body}>
         <button className={`button${main ? " primary" : ""}`} onClick={() => input.current?.click()}>{t.add}</button>
         <input
@@ -73,6 +77,21 @@ export function RulebookPanel({ main }: { main: boolean }) {
         </Sheet>
       )}
     </section>
+  );
+}
+
+/** 비밀번호 걸린 보관함과의 연결. 주소는 공개 저장소에 적을 수 없어서 연결한 기기에서만 보인다. 끊기는 "지우기" 칸에 있다 */
+function ShelfRow() {
+  const { games, rulebooks } = useStore();
+  const shelf = useShelf();
+  const { sync } = useShelfActions();
+  const t = ko.shelf;
+  if (!shelf) return <SettingRow title={t.off} body={t.how}>{null}</SettingRow>;
+  const opened = new Set(rulebooks.filter((book) => book.shelf && games.some((game) => game.id === book.gameId)).map((book) => book.gameId)).size;
+  return (
+    <SettingRow title={t.have(opened)} body={shelf.state === "ok" ? t.others(shelf.host) : shelf.state === "locked" ? t.locked(shelf.host) : t.offline} status>
+      {shelf.state !== "ok" && <button className="button" onClick={() => void sync()}>{t.again}</button>}
+    </SettingRow>
   );
 }
 

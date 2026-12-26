@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { back, go } from "../app/nav";
+import { useShelf, useShelfActions } from "../app/shelf";
 import { applyNewVersion, checkNewVersion, useOffline } from "../app/offline";
 import { setSoundOn, useSoundOn } from "../app/sound";
 import { useStore } from "../app/store";
@@ -18,6 +19,10 @@ declare const __APP_VERSION__: string;
 
 export function SettingsPage() {
   const { games, customGames, edits, photos, rulebooks, write, toast } = useStore();
+  const shelf = useShelf();
+  const { sync, leave } = useShelfActions();
+  /** 이 기기에 직접 넣은 것. 보관함에 있는 것은 뺀다 */
+  const added = rulebooks.filter((book) => !book.shelf);
   const { ready, waiting } = useOffline();
   const sound = useSoundOn();
   const t = ko.settings;
@@ -87,9 +92,16 @@ export function SettingsPage() {
     setLooked(await checkNewVersion());
   };
   const versionBody = waiting ? t.update : { idle: t.versionBody, checking: t.checking, new: t.update, latest: t.latest, failed: t.checkFailed }[looked];
+  const cut = async () => {
+    const undo = await leave();
+    if (undo) toast({ text: ko.shelf.left, action: { label: ko.common.undo, run: undo } });
+  };
   const clearBooks = async () => {
     setAsking(false);
-    if (await write((database) => removeRulebooks(database, rulebooks.map((book) => book.id)))) toast({ text: ko.rulebook.cleared });
+    if (await write((database) => removeRulebooks(database, added.map((book) => book.id)))) {
+      toast({ text: ko.rulebook.cleared });
+      void sync(); // 같은 이름으로 보관함에 있던 것이 다시 나온다
+    }
   };
 
   return (
@@ -123,7 +135,7 @@ export function SettingsPage() {
           </section>
         </div>
         <div className="settings-column">
-          <RulebookPanel main={!waiting && rulebooks.length === 0} />
+          <RulebookPanel main={!waiting && !shelf && rulebooks.length === 0} />
           <section className="panel">
             <h2>{t.addGame}</h2>
             <p>{t.addGameBody}</p>
@@ -147,10 +159,15 @@ export function SettingsPage() {
             {used !== null && <div><dt>{t.used}</dt><dd>{used > 1e9 ? `${(used / 1e9).toFixed(1)}GB` : `${Math.max(0.1, used / 1e6).toFixed(1)}MB`}</dd></div>}
           </dl>
         </section>
-        {(changed > 0 || rulebooks.length > 0) && (
+        {(changed > 0 || added.length > 0 || shelf) && (
           <section className="panel erase">
             <h2>{t.erase}</h2>
-            {rulebooks.length > 0 && (
+            {shelf && (
+              <SettingRow title={ko.shelf.leave} body={ko.shelf.leaveBody}>
+                <button className="button danger" onClick={() => void cut()}>{ko.shelf.leaveButton}</button>
+              </SettingRow>
+            )}
+            {added.length > 0 && (
               <SettingRow title={ko.rulebook.clear} body={ko.rulebook.clearBody}>
                 <button className="button danger" data-sound="erase" onClick={() => setAsking(true)}>{ko.rulebook.clearButton}</button>
               </SettingRow>
@@ -165,7 +182,7 @@ export function SettingsPage() {
       </div>
       {asking && (
         <Sheet title={ko.rulebook.clearAsk} onClose={() => setAsking(false)}>
-          <p>{ko.rulebook.clearAskBody(rulebooks.length)}</p>
+          <p>{ko.rulebook.clearAskBody(added.length)}</p>
           <div className="sheet-foot">
             <button className="button" onClick={() => setAsking(false)}>{ko.rulebook.clearNo}</button>
             <button className="button danger" data-sound="erase" onClick={() => void clearBooks()}>{ko.rulebook.clearSure}</button>

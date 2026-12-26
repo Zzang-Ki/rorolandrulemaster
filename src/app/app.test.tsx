@@ -578,3 +578,29 @@ it("버튼 소리는 처음에 켜져 있고, 끄면 이 기기에 남는다", a
   await user.click(toggle);
   expect(toggle.getAttribute("aria-checked")).toBe("true");
 });
+
+// ───────── 규칙서 보관함 ─────────
+
+it("보관함에서 돌아오면 연결되고, 규칙서를 펼치고, 연결을 끊을 수 있다", async () => {
+  vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+  const key = "ab".repeat(32);
+  vi.stubGlobal("fetch", async (url: string) => new Response(url.endsWith("list.json") ? JSON.stringify({ format: 1, books: [{ name: "갱스터_규칙서.pdf", size: 6, hash: "a", parts: ["a.pdf"] }] }) : "%PDF-a"));
+  window.history.replaceState(null, "", `#store=books.example.workers.dev&key=${key}`);
+  render(<App />);
+  expect(await screen.findByText("규칙서 보관함과 연결됐어요")).toBeTruthy();
+  expect(window.location.href).not.toContain(key);
+  expect(await screen.findByText("규칙서 보관함, 게임 1종")).toBeTruthy();
+
+  window.location.hash = "#/game/the-gang";
+  await press("규칙서");
+  expect(await screen.findByText("1 / 3쪽")).toBeTruthy();
+  expect(await (await db()).count("rulebookFiles")).toBe(1);
+
+  window.location.hash = "#/settings";
+  expect(screen.queryByRole("button", { name: "모두 빼기" })).toBeNull(); // 직접 넣은 것은 없다
+  await press("연결 끊기");
+  expect(await screen.findByText("규칙서 보관함 연결 안 됨")).toBeTruthy();
+  expect(await (await db()).count("rulebooks")).toBe(0);
+  expect(await (await db()).count("rulebookFiles")).toBe(0);
+  vi.unstubAllGlobals();
+});

@@ -15,6 +15,8 @@ export interface StoredRulebook {
   main: boolean;
   size: number;
   addedAt: string;
+  /** 보관함(shelf.ts)에 있는 규칙서. 내용은 처음 펼칠 때 받아서 rulebookFiles에 남긴다 */
+  shelf?: { hash: string; parts: string[] };
 }
 
 interface Named {
@@ -24,6 +26,8 @@ interface Named {
 
 const bare = (text: string) => text.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const stemOf = (path: string) => path.normalize("NFC").split(/[\\/]/).pop()!.replace(/\.pdf$/i, "");
+/** 파일 이름에서 만든 열쇠 */
+export const idOfFile = (fileName: string) => bare(stemOf(fileName)) || fileName;
 const RULE_WORD = /\s*(규칙서|룰북|설명서|rulebook|rules?)\s*$/i;
 const LANGUAGE = /(한국어|한글|korean|kor|ko|kr)\s*[,판]?\s*/gi;
 
@@ -75,7 +79,7 @@ export type RulebookChoice = { from: "device"; books: StoredRulebook[] } | { fro
 
 /**
  * "규칙서" 버튼이 여는 것. 한글이 있으면 언제나 한글이 먼저다.
- * 1. 이 기기에 넣어 둔 한글 규칙서  2. 한글 규칙서 주소  3. 영문 규칙서 주소
+ * 1. 이 기기에 넣었거나 보관함에 있는 한글 규칙서  2. 한글 규칙서 주소  3. 영문 규칙서 주소
  */
 export function pickRulebook(gameId: string, books: StoredRulebook[], link: Rulebook | undefined): RulebookChoice {
   const mine = booksOf(books, gameId);
@@ -144,7 +148,7 @@ export async function addRulebooks(
       result.broken.push(fileName);
       continue;
     }
-    const id = bare(stemOf(fileName)) || fileName;
+    const id = idOfFile(fileName);
     const before = await db.get("rulebooks", id);
     // 전에 직접 골라 준 게임은 다시 넣어도 그대로 둔다
     const game = gameOfFile(source.path, games) ?? games.find((one) => one.id === before?.gameId) ?? null;
