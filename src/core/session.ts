@@ -21,7 +21,7 @@ export interface PlayRecord {
   id: string;
   gameId: string;
   gameName: string;
-  /** score: 전용 점수판으로 끝낸 게임 / log: 한 판 적기로 직접 적은 것 / played: 날짜만(0.2 버전까지) */
+  /** score: 전용 점수판으로 끝낸 게임 / log: 결과 기록로 직접 적은 것 / played: 날짜만(0.2 버전까지) */
   kind: "score" | "log" | "played";
   playedAt: string;
   updatedAt: string;

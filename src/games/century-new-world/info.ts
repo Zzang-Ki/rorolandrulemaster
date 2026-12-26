@@ -13,6 +13,7 @@ export default {
   infoSource: "https://www.boardgameoracle.com/boardgame/price/byXLJZDjBM/century-a-new-world",
   genres: ["전략"],
   description: "신대륙에 일꾼을 보내 물자를 모으고 바꿔서 점수 카드를 가져오는 센추리 시리즈의 세 번째 게임이에요.",
+  scoring: "tally",
   result: "high",
   resultNote: "승점",
   tieBreak: "동점이면 마지막 차례를 한 쪽",

@@ -4,7 +4,7 @@ import type { Game } from "./library";
 
 const game = (id: string, over: Partial<Game> = {}): Game => ({
   id, name: id, players: { min: 2, max: 4 }, playersSource: { from: "official" }, time: { min: 30, max: 45 },
-  timeSource: { from: "official" }, bestPlayers: [3], difficulty: 2, genres: ["전략"], ready: false, custom: false, ...over,
+  timeSource: { from: "official" }, bestPlayers: [3], difficulty: 2, genres: ["전략"], scoring: "live", ready: false, custom: false, ...over,
 });
 const f = (over: Partial<Filter>): Filter => ({ ...EMPTY_FILTER, ...over });
 const ids = (games: Game[]) => games.map((g) => g.id);

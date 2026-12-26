@@ -13,6 +13,7 @@ export default {
   infoSource: "https://www.boardgameoracle.com/boardgame/price/r4VTir5lkN/century-spice-road",
   genres: ["전략", "카드"],
   description: "상인 카드를 모아 향신료를 더 귀한 향신료로 바꿔 가며 점수 카드를 사는 게임이에요.",
+  scoring: "tally",
   result: "high",
   resultNote: "승점",
   tieBreak: "동점이면 마지막 차례를 한 쪽",

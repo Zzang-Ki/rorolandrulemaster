@@ -98,7 +98,7 @@ it("맞는 게임이 없으면 풀 조건을 알려 주고, 누르면 바로 나
   expect(cards().length).toBeGreaterThan(0);
 });
 
-// ───────── 게임 화면과 한 판 적기 ─────────
+// ───────── 게임 화면과 결과 기록 ─────────
 
 it("게임 화면: 규칙서는 있을 때만, 첫 판 전에는 빈 전적", async () => {
   window.history.replaceState(null, "", "#/game/red-room");
@@ -110,7 +110,7 @@ it("게임 화면: 규칙서는 있을 때만, 첫 판 전에는 빈 전적", as
   expect(screen.getByText("아직 전적이 없어요")).toBeTruthy();
   await press("초기 세팅");
   expect(await screen.findByText("초기 세팅은 준비 중이에요")).toBeTruthy();
-  await press("한 판 적기");
+  await press("결과 기록");
   expect(window.location.hash).toBe("#/game/red-room/log");
 });
 
@@ -315,7 +315,7 @@ it("한 판을 적다가 다른 화면에 다녀와도 이어서 적고, 처음�
   expect(await screen.findByRole("heading", { name: "설정" })).toBeTruthy();
   await press("로로랜드 룰마, 홈으로");
   await press(/^붉은 대성당/);
-  await press("한 판 적기");
+  await press("결과 기록");
   expect((await screen.findByRole("button", { name: "가영 점수" })).textContent).toContain("15");
   await press("나영 점수");
   await press("9");
@@ -325,7 +325,7 @@ it("한 판을 적다가 다른 화면에 다녀와도 이어서 적고, 처음�
   expect(screen.getByRole("button", { name: "가영 점수" }).textContent).toBe("가영");
   await press("7");
   await press("뒤로");
-  await press("한 판 적기");
+  await press("결과 기록");
   await press("처음부터 적기");
   expect(screen.getByRole("button", { name: "가영 점수" }).textContent).toBe("가영");
 });
@@ -353,7 +353,7 @@ it("목록에 없는 게임을 추가하면 바로 한 판을 적을 수 있고,
   await user.type(box, "우리집 게임");
   await press("추가하기");
   expect(await screen.findByRole("heading", { name: "우리집 게임" })).toBeTruthy();
-  await press("한 판 적기");
+  await press("결과 기록");
   await press("이긴 사람만 적기");
   await press("뒤로");
   await press("설정");
@@ -365,7 +365,7 @@ it("목록에 없는 게임을 추가하면 바로 한 판을 적을 수 있고,
 
 const game: Game = {
   id: "fake", name: "가짜 게임", players: { min: 2, max: 4 }, playersSource: { from: "official" }, time: null,
-  timeSource: { from: "unchecked" }, bestPlayers: [], difficulty: 1, genres: ["카드"], ready: true, custom: false,
+  timeSource: { from: "unchecked" }, bestPlayers: [], difficulty: 1, genres: ["카드"], scoring: "live", ready: true, custom: false,
 };
 function Fake() {
   const route = parseRoute(useHash());

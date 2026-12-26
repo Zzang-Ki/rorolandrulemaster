@@ -8,7 +8,7 @@ import type { Sound } from "../core/sounds";
 import type { GameModule } from "../games/types";
 import { ko } from "../ko";
 import { Die, Empty, Thumb, Tile } from "../ui/bits";
-import { Icon, type IconName } from "../ui/Icon";
+import { Icon, SCORING_ICON, type IconName } from "../ui/Icon";
 import { Plays } from "../ui/Plays";
 
 const RECENT = 5;
@@ -18,7 +18,8 @@ export function GameHome({ game, module }: { game: Game; module: GameModule | nu
   const { records, sessions, rulebooks } = useStore();
   const t = ko.game;
   const mine = records.filter((record) => record.gameId === game.id);
-  const resuming = sessions.some((one) => one.gameId === game.id);
+  const { scoring } = game;
+  const resuming = !!module && sessions.some((one) => one.gameId === game.id);
   const book = pickRulebook(game.id, rulebooks, game.rulebook);
   const open = (section: Section) => () => go(gameHash(game.id, section));
 
@@ -44,7 +45,7 @@ export function GameHome({ game, module }: { game: Game; module: GameModule | nu
         </div>
         <nav className="game-actions">
           <Action icon="box" onClick={open("setup")}>{t.setup}</Action>
-          {module ? <Action icon="play" main sound={resuming ? "start" : undefined} onClick={open("play")}>{resuming ? t.resume : t.start}</Action> : <Action icon="plus" main onClick={open("log")}>{t.log}</Action>}
+          <Action icon={SCORING_ICON[scoring]} main sound={resuming && scoring === "live" ? "start" : undefined} onClick={open(module ? "play" : "log")}>{(resuming ? t.resume : t.enter)[scoring]}</Action>
           {book?.from === "device" && <Action icon="book" onClick={open("rulebook")}>{t.rulebook}</Action>}
           {book?.from === "link" && <a className="action" href={book.link.url} target="_blank" rel="noreferrer"><Icon name="book" size={32} />{book.link.lang === "ko" ? t.rulebook : t.rulebookEnglish}</a>}
           <Action icon="ask" onClick={open("faq")}>{t.faq}</Action>

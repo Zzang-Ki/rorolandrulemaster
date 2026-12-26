@@ -14,6 +14,7 @@ export default {
   genres: ["전략", "주사위", "경매·경제"],
   note: "5판 기준이에요.",
   description: "주사위로 나온 자원을 모으고 바꿔 가며 길과 마을을 넓혀, 10점을 먼저 채우는 게임이에요.",
+  scoring: "live",
   result: "high",
   resultNote: "자기 차례에 10점에 먼저 닿은 사람이 승리",
   rulebook: { url: "https://www.catan.com/sites/default/files/2021-06/catan_base_rules_2020_200707.pdf", lang: "en", kind: "pdf", edition: "5판, 2020년" },

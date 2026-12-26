@@ -13,6 +13,7 @@ export default {
   infoSource: "https://www.boardgameoracle.com/boardgame/price/vfnHOKSV1F/liars-dice",
   genres: ["주사위", "추리·심리"],
   description: "컵 속에 숨긴 주사위로 전체 눈의 개수를 부르고, 거짓말 같으면 잡아내는 블러핑 게임이에요.",
+  scoring: "live",
   result: "winner",
   winners: "one",
   resultNote: "점수 없이 끝까지 주사위가 남은 한 사람이 승리",

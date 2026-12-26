@@ -56,6 +56,14 @@ export type Source =
  */
 export type ResultKind = "high" | "low" | "winner" | "loser" | "rank" | "team" | "coop";
 
+/**
+ * 점수를 언제 어떻게 적는지. 게임 화면의 주황 버튼 이름과 아이콘이 이것으로 정해진다.
+ * - live: 게임하면서 라운드나 상황을 그때그때 적는다 → "게임 시작"
+ * - tally: 끝난 뒤 항목별로 적으면 점수가 계산된다 → "점수 계산"
+ * - result: 끝난 뒤 마지막 점수나 이긴 사람만 적는다 → "결과 기록". game.ts가 없으면 늘 이것
+ */
+export type Scoring = "live" | "tally" | "result";
+
 /** 공식 룰북이 있는 곳. 파일은 앱에 넣지 않고 주소만 연다. */
 export interface Rulebook {
   url: string;
@@ -85,6 +93,7 @@ export interface GameInfo {
   note?: string;
   /** 직접 쓴 한두 문장 소개 */
   description?: string;
+  scoring: Scoring;
   result?: ResultKind;
   /** result가 winner일 때. one: 딱 한 명 / any: 여러 명이 이기거나 아무도 못 이길 수 있다 */
   winners?: "one" | "any";

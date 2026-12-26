@@ -135,7 +135,7 @@ function LogForm({ game, old, seats: first, onBack, onSaved, onRestart }: { game
 
   return (
     <Page
-      title={game.name} sub={old ? t.editTitle : t.title} onBack={onBack} className="log"
+      title={game.name} sub={old ? t.editTitle : ko.game.enter.result} onBack={onBack} className="log"
       actions={
         <>
           {kept && <Tile icon="undo" onClick={() => { keepDraft(draftId, null); onRestart(); }}>{t.restart}</Tile>}

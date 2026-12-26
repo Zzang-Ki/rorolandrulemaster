@@ -13,6 +13,7 @@ export default {
   infoSource: "https://www.boardgameoracle.com/boardgame/price/1cF2LLZC_o/wingspan",
   genres: ["전략", "카드"],
   description: "서식지에 새 카드를 모으고 새들의 능력을 이어 가며, 가장 멋진 보호구역을 꾸미는 게임이에요.",
+  scoring: "tally",
   result: "high",
   resultNote: "승점",
   tieBreak: "동점이면 남은 먹이 토큰이 많은 쪽",

@@ -13,6 +13,7 @@ export default {
   infoSource: "https://www.boardgameoracle.com/boardgame/price/H_Bp2e4gDC/carcassonne",
   genres: ["타일 놓기"],
   description: "타일을 이어 붙여 길과 도시를 만들고, 내 사람을 올려 점수를 차지하는 게임이에요.",
+  scoring: "tally",
   result: "high",
   resultNote: "점수판 점수",
   tieBreak: "동점이면 함께 승리",

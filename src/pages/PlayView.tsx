@@ -9,7 +9,7 @@ import { change, finish, startSession, undo, upgrade, type PlayRecord, type Sess
 import type { GameModule, PlayContext, Player } from "../games/types";
 import { ko } from "../ko";
 import { Chip, Page, Tile } from "../ui/bits";
-import { Icon } from "../ui/Icon";
+import { Icon, SCORING_ICON } from "../ui/Icon";
 import { People } from "../ui/People";
 import { ResultScreen } from "../ui/ResultScreen";
 import { useWakeLock } from "../ui/useWakeLock";
@@ -62,18 +62,18 @@ export function PlayView({ game, module, onBack }: { game: Game; module: GameMod
     const current = latest.current!;
     if (!(await write((db) => db.delete("sessions", current.id)))) return;
     setSession(null);
-    toast({ text: t.quitDone, action: { label: ko.common.undo, run: () => keep(current) } });
+    toast({ text: t.quitDone[game.scoring], action: { label: ko.common.undo, run: () => keep(current) } });
   };
 
   return (
     <Page
-      title={game.name} sub={[ko.game.start, module.status?.(session.state)].filter(Boolean).join(", ")} onBack={onBack} className="play"
+      title={game.name} sub={[ko.game.enter[game.scoring], module.status?.(session.state)].filter(Boolean).join(", ")} onBack={onBack} className="play"
       actions={
         <>
           <Tile icon="undo" disabled={!session.past.length} onClick={() => keep(undo(latest.current!, now()))}>{ko.common.undo}</Tile>
           {module.setup && <Tile icon="box" onClick={() => go(gameHash(game.id, "setup"))}>{ko.game.setup}</Tile>}
           {module.faq && <Tile icon="ask" onClick={openFaq}>{ko.game.faq}</Tile>}
-          <Tile icon="stop" onClick={() => void quit()}>{t.quit}</Tile>
+          <Tile icon={game.scoring === "live" ? "stop" : "erase"} onClick={() => void quit()}>{t.quit[game.scoring]}</Tile>
         </>
       }
     >
@@ -101,8 +101,8 @@ function Starter({ game, module, onBack, onStart }: { game: Game; module: GameMo
   };
 
   return (
-    <Page title={game.name} sub={ko.game.start} onBack={onBack} className="starter">
-      <People gameId={game.id} title={t.who} seats={seats} onChange={setSeats} />
+    <Page title={game.name} sub={ko.game.enter[game.scoring]} onBack={onBack} className="starter">
+      <People gameId={game.id} title={t.who[game.scoring]} seats={seats} onChange={setSeats} />
       {!!module.options?.length && (
         <section className="people">
           <h2>{ko.setup.options}</h2>
@@ -115,7 +115,7 @@ function Starter({ game, module, onBack, onStart }: { game: Game; module: GameMo
       )}
       <footer className="log-foot">
         <p className="hint">{seats.length < min ? t.needMore(min) : seats.length > max ? t.tooMany(max) : ko.common.people(seats.length)}</p>
-        <button className="button primary save" data-sound="start" disabled={seats.length < min || seats.length > max} onClick={() => void start()}><Icon name="play" size={32} />{t.start}</button>
+        <button className="button primary save" data-sound={game.scoring === "live" ? "start" : "card"} disabled={seats.length < min || seats.length > max} onClick={() => void start()}><Icon name={SCORING_ICON[game.scoring]} size={32} />{t.start[game.scoring]}</button>
       </footer>
     </Page>
   );

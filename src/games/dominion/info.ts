@@ -14,6 +14,7 @@ export default {
   genres: ["카드", "전략"],
   note: "룰북 9쪽에 5~6명이 하는 방법도 있어요.",
   description: "카드를 사서 내 덱을 강하게 만들고, 마지막에 영토 점수가 가장 많으면 이기는 덱 빌딩 게임이에요.",
+  scoring: "tally",
   result: "high",
   resultNote: "승점 카드 합",
   tieBreak: "동점이면 차례를 적게 한 쪽",

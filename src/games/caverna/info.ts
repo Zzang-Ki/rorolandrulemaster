@@ -13,6 +13,7 @@ export default {
   infoSource: "https://www.boardgameoracle.com/boardgame/price/jceSZ66IWW/caverna-the-cave-farmers",
   genres: ["전략"],
   description: "드워프 가족이 되어 산을 파고 숲을 일구며, 일꾼을 보내 동굴 농장을 키우는 게임이에요.",
+  scoring: "tally",
   result: "high",
   resultNote: "승점",
   tieBreak: "동점이면 함께 승리",

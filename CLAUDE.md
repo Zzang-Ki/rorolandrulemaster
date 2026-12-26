@@ -30,7 +30,7 @@ src/games/<id>/      게임 하나 = 폴더 하나
   game.ts            이 파일이 생기면 전용 점수판이 열린다. 아래 "점수판이 있는 게임" 참고
 src/games/kit/       게임별 점수판이 함께 쓰는 틀
 src/core/            계산과 저장. 화면이 없는 순수한 코드
-src/pages/           로비(Lobby), 게임 첫 화면(GameHome), 한 판 적기(LogView), 점수판(PlayView), 세팅, 기록, 설정
+src/pages/           로비(Lobby), 게임 첫 화면(GameHome), 결과 기록(LogView), 점수판(PlayView), 세팅, 기록, 설정
 src/ui/              함께 쓰는 부품과 styles.css (색은 맨 위 값만 쓴다)
 src/ko.ts            화면 문구 전부
 scripts/             오프라인용 파일 목록(서비스 워커)
@@ -68,7 +68,13 @@ FAQ 버튼, 되돌리기, 화면 꺼짐 방지, 이어하기, 결과 저장은 �
 - 세팅에서만 묻는 것(사보타지 확장판, 테라포밍 마스 대기업시대)은 `setupOptions`에 둔다. 점수판에는 나오지 않는다.
 - 인원별 수는 `src/games/setup.test.ts`에 룰북의 표대로 적어 맞춰 본다.
 
-## 한 판 적기
+## 게임 시작, 점수 계산, 결과 기록
+게임마다 `info.ts`의 `scoring`에 점수를 언제 적는지 꼭 적는다. 화면이 실제로 묻는 것을 보고 고른다. 주황 버튼의 이름과 아이콘(`Icon.tsx`의 `SCORING_ICON`), 이어하기와 그만두기 같은 말(`ko.ts`의 `per`)이 모두 여기서 정해진다.
+- `live` 게임 시작: 게임하면서 라운드나 상황을 그때그때 적는다(스컬킹, 카탄, 뱅!). `rounds`가 있으면 늘 이것이다.
+- `tally` 점수 계산: 끝난 뒤 항목별로 적으면 점수가 계산된다(윙스팬).
+- `result` 결과 기록: 끝난 뒤 마지막 점수나 이긴 사람만 적는다(페어리 링). `game.ts`가 없는 게임과 직접 추가한 게임은 늘 이것이다.
+
+## 결과만 적는 화면 (LogView)
 전용 점수판이 없는 게임은 끝난 뒤 결과만 적는다. 무엇을 묻는지는 `info.ts`의 `result`와 `winners`로 정해진다(`src/core/log.ts`).
 high/low 점수, winner 이긴 사람(one이면 한 명), team 이긴 편, loser 진 사람, rank 순서, coop 다 같이. 기록에는 답만 남고 등수는 `placesOf`가 매긴다.
 

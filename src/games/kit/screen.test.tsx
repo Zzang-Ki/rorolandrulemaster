@@ -22,13 +22,13 @@ const records = async () => (await db()).getAll("records");
 const begin = async (gameId: string, count: number, ...options: string[]) => {
   window.history.replaceState(null, "", `#/game/${gameId}`);
   const view = render(<App />);
-  await press("게임 시작");
+  await press(/^(게임 시작|점수 계산|결과 기록)$/);
   for (const name of ["가영", "나영", "다영", "라영", "마영", "바영", "사영"].slice(0, count)) {
     if (!screen.queryByRole("textbox", { name: "새 이름" })) await press("새 이름");
     await user.type(await screen.findByRole("textbox", { name: "새 이름" }), name);
     await press("추가");
   }
-  await press(...options, "시작하기");
+  await press(...options, /^(시작하기|점수 적기|결과 적기)$/);
   await waitFor(() => expect(document.querySelector(".kit")).toBeTruthy());
   return view;
 };
@@ -126,7 +126,7 @@ it("역할 게임: 다 드러나면 누가 이겼는지 스스로 안다", async
   const [record] = await records();
   expect(record.log).toEqual({ type: "winner", picked: record.players.slice(1, 3).map((player) => player.id) });
   expect(record.summary).toBeUndefined();
-  // 기록에서 다시 열어도 역할이 보이고, 한 판 적기로 고치는 버튼은 없다
+  // 기록에서 다시 열어도 역할이 보이고, 결과 기록으로 고치는 버튼은 없다
   await press("로비로", /^뱅!/);
   await user.click(document.querySelector(".play-row")!);
   expect(screen.getByText(/보안관 가영/)).toBeTruthy();
@@ -152,7 +152,7 @@ it("다 같이 하는 게임: 점수까지 결과에 남는다", async () => {
   expect(screen.getByText("36점")).toBeTruthy();
 });
 
-it("전용 점수판이 생기기 전에 한 판 적기로 적은 기록은 그대로 보이고 고칠 수도 있다", async () => {
+it("전용 점수판이 생기기 전에 결과 기록으로 적은 기록은 그대로 보이고 고칠 수도 있다", async () => {
   const at = "2026-12-25T12:00:00.000Z";
   await (await db()).put("records", {
     id: "old", gameId: "splendor", gameName: "스플렌더", kind: "log", playedAt: at, updatedAt: at, options: [],
@@ -160,9 +160,29 @@ it("전용 점수판이 생기기 전에 한 판 적기로 적은 기록은 그�
   });
   window.history.replaceState(null, "", "#/game/splendor");
   render(<App />);
-  expect(await screen.findByRole("button", { name: "게임 시작" })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "점수 계산" })).toBeTruthy();
   expect([...document.querySelectorAll(".place")].map((one) => one.textContent)).toEqual(["1등가영15점", "2등나영12점"]);
   await user.click(document.querySelector(".play-row")!);
   await press("고치기", "나영 점수", "1", "8", "저장");
   await waitFor(() => expect(document.querySelector(".place")?.textContent).toBe("1등나영18점"));
+});
+
+it("버튼 이름은 적는 때에 따라 다르고, 적다 만 판도 거기에 맞게 부른다", async () => {
+  await begin("wingspan", 2);
+  expect(document.querySelector(".page-head")!.textContent).toContain("점수 계산");
+  await press("뒤로");
+  expect(await screen.findByRole("button", { name: "이어 적기" })).toBeTruthy();
+  await press("로비", "윙스팬 이어 적기", "적던 것 지우기");
+  expect(await screen.findByText("적던 것을 지웠어요")).toBeTruthy();
+  cleanup();
+  await begin("flip-7", 3);
+  expect(document.querySelector(".page-head")!.textContent).toContain("게임 시작, 1라운드");
+  await press("뒤로");
+  expect(await screen.findByRole("button", { name: "이어하기" })).toBeTruthy();
+  cleanup();
+  window.history.replaceState(null, "", "#/game/fairy-ring");
+  render(<App />);
+  await press("결과 기록");
+  expect(await screen.findByText("누가 했어요?")).toBeTruthy();
+  expect(button("결과 적기").disabled).toBe(true);
 });

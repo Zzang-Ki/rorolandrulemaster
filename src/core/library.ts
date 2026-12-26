@@ -64,6 +64,7 @@ export function buildLibrary(
     bestPlayers: [],
     difficulty: null,
     genres: [],
+    scoring: "result",
   }));
   return [
     ...builtIn.map((info) => ({ ...applyEdit(info, byId.get(info.id)), ready: isReady(info.id), custom: false })),

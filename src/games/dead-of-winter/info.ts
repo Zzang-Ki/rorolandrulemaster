@@ -14,6 +14,7 @@ export default {
   genres: ["협력", "테마·모험", "추리·심리"],
   note: "고른 공동 목표에 따라 45분부터 3시간 반까지 걸려요.",
   description: "좀비로 가득한 겨울을 함께 버티면서 저마다 숨긴 목표도 이뤄야 하는 생존 게임이에요. 배신자가 있을 수도 있어요.",
+  scoring: "result",
   result: "winner",
   winners: "any",
   resultNote: "비밀 목표를 이룬 사람만 각자 승리. 여러 명이 이기거나 모두 질 수 있어요",

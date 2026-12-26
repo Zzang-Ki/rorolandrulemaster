@@ -223,7 +223,7 @@ input::placeholder { color: var(--sub); opacity: 1; }
 .people-taken { color: var(--red); font-weight: 600; }
 .plain.strong { color: var(--teal); font-weight: 700; }
 
-/* ── 한 판 적기 ── */
+/* ── 결과 기록 ── */
 .log .page-body, .starter .page-body, .play .page-body { display: flex; flex-direction: column; gap: 28px; overflow: hidden; }
 .date { position: relative; }
 .date input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }

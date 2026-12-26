@@ -13,6 +13,7 @@ export default {
   infoSource: "https://www.boardgameoracle.com/boardgame/price/zFypRlTAI6/7-wonders-second-edition",
   genres: ["전략", "카드"],
   description: "카드를 한 장 고르고 옆으로 넘기기를 되풀이하며, 고대 불가사의 도시를 세 시대에 걸쳐 키우는 게임이에요.",
+  scoring: "tally",
   result: "high",
   resultNote: "승점 합",
   tieBreak: "동점이면 돈이 많은 쪽",

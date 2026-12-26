@@ -6,7 +6,7 @@ import { findByName } from "../core/library";
 import { gameHash, type Route } from "../core/route";
 import { ko } from "../ko";
 import { Logo, Thumb, Tile } from "./bits";
-import { Icon } from "./Icon";
+import { Icon, SCORING_ICON } from "./Icon";
 
 const SHOWN = 6;
 
@@ -25,6 +25,8 @@ export function TopBar({ route, words, onWords, onHome }: { route: Route; words:
   const typed = home ? words : quick;
   const found = home || !quick.trim() ? [] : findByName(games, quick);
   const resume = sessions.find((one) => !(route.page === "game" && route.gameId === one.gameId));
+
+  const resumeScoring = games.find((one) => one.id === resume?.gameId)?.scoring ?? "live";
 
   useEffect(() => {
     if (!open) return;
@@ -80,8 +82,8 @@ export function TopBar({ route, words, onWords, onHome }: { route: Route; words:
       </div>
       <div className="topbar-right">
         {resume && (
-          <button className="tile resume" data-sound="start" onClick={() => go(gameHash(resume.gameId, "play"))}>
-            <Icon name="play" /><span>{t.resume(resume.gameName)}</span>
+          <button className="tile resume" data-sound={resumeScoring === "live" ? "start" : "card"} onClick={() => go(gameHash(resume.gameId, "play"))}>
+            <Icon name={SCORING_ICON[resumeScoring]} /><span>{t.resume(resume.gameName, resumeScoring)}</span>
           </button>
         )}
         <Tile icon="cog" dot={!!waiting} label={waiting ? t.settingsNew : undefined} onClick={() => { leave(); go("#/settings"); }}>{t.settings}</Tile>

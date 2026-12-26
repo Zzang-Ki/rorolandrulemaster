@@ -103,7 +103,7 @@ export function SetupView({ game, module, onBack }: { game: Game; module: GameMo
           <footer className="setup-foot">
             <p className="hint">{ko.faq.basis(module.setupRulebook ?? module.rulebook)}</p>
             <p className="setup-left" role="status">{left > 0 && t.left(left)}</p>
-            <button className={`button${left ? "" : " primary"}`} onClick={play}>{left ? t.play : t.done}</button>
+            <button className={`button${left ? "" : " primary"}`} onClick={play}>{(left ? t.play : t.done)[game.scoring]}</button>
           </footer>
         </>
       )}

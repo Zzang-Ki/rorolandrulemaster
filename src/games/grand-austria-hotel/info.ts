@@ -13,6 +13,7 @@ export default {
   infoSource: "https://www.boardgameoracle.com/boardgame/price/Vy-DxIDI67/grand-austria-hotel",
   genres: ["전략", "주사위"],
   description: "주사위를 골라 쓰며 손님을 대접하고 객실을 채워, 빈 최고의 호텔을 만드는 게임이에요.",
+  scoring: "tally",
   result: "high",
   resultNote: "승점",
   rulebook: { url: "https://www.lookout-spiele.de/upload/en_grandaustriahotel.html_GAH_Retail21_Rules_152_EN_WEB.pdf", lang: "en", kind: "pdf", edition: "2022년판" },

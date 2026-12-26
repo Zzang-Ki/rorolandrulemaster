@@ -13,6 +13,7 @@ export default {
   infoSource: "https://www.boardgameoracle.com/boardgame/price/yKEg3oOK67/ark-nova",
   genres: ["전략", "카드"],
   description: "카드로 동물과 우리를 마련해 현대적인 동물원을 만들고, 보호 활동까지 챙기는 묵직한 전략 게임이에요.",
+  scoring: "tally",
   result: "high",
   resultNote: "승점. 0점 아래로도 내려가요",
   tieBreak: "동점이면 지원한 보호 프로젝트가 많은 쪽",

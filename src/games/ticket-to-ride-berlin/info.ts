@@ -13,6 +13,7 @@ export default {
   infoSource: "https://www.boardgameoracle.com/boardgame/price/JFk6WZ7FNH/ticket-to-ride-berlin",
   genres: ["전략"],
   description: "베를린의 전차와 지하철 노선을 이어 목적지 티켓을 이루는, 짧게 즐기는 티켓 투 라이드예요.",
+  scoring: "tally",
   result: "high",
   resultNote: "노선과 목적지 점수",
   tieBreak: "동점이면 이룬 목적지 티켓이 많은 쪽",

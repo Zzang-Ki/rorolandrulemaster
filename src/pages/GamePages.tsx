@@ -8,7 +8,7 @@ import type { GameModule } from "../games/types";
 import { ko } from "../ko";
 import { Empty, Page } from "../ui/bits";
 import { FaqView } from "../ui/FaqView";
-import { Icon } from "../ui/Icon";
+import { Icon, SCORING_ICON } from "../ui/Icon";
 import { GameHome } from "./GameHome";
 import { LogView } from "./LogView";
 import { PlayView } from "./PlayView";
@@ -63,9 +63,7 @@ function Soon({ game, ready, section, onBack }: { game: Game; ready: boolean; se
   return (
     <Page title={game.name} sub={t[section]} onBack={onBack}>
       <Empty art="soon" width={520} title={t.soon[section]} body={t.soonBody}>
-        {ready
-          ? <button className="button primary" data-sound="card" onClick={() => go(gameHash(game.id, "play"))}><Icon name="play" size={32} />{t.start}</button>
-          : <button className="button primary" data-sound="card" onClick={() => go(gameHash(game.id, "log"))}><Icon name="plus" size={32} />{t.log}</button>}
+        <button className="button primary" data-sound="card" onClick={() => go(gameHash(game.id, ready ? "play" : "log"))}><Icon name={SCORING_ICON[game.scoring]} size={32} />{t.enter[game.scoring]}</button>
       </Empty>
     </Page>
   );

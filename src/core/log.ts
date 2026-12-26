@@ -1,7 +1,7 @@
 import type { Player, ResultKind } from "../games/types";
 import type { PlayRecord } from "./session";
 
-/** 한 판 적기에서 묻는 방식. winner는 이긴 사람, loser는 진 사람을 고른다. */
+/** 결과 기록에서 묻는 방식. winner는 이긴 사람, loser는 진 사람을 고른다. */
 export type LogType = "high" | "low" | "winner" | "loser" | "rank" | "coop";
 
 /** 직접 적은 한 판. 무엇을 물어봤는지(type)와 답만 담는다. 등수는 placesOf가 매긴다. */

@@ -43,7 +43,7 @@ export function Thumb({ gameId, size }: { gameId: string; size: number }) {
 }
 
 /** 아이콘이 하는 일에 맞는 버튼 소리 */
-const TILE_SOUND: Partial<Record<IconName, Sound>> = { back: "back", x: "back", undo: "back", stop: "erase", box: "card", ask: "card", cog: "card", minus: "down", plus: "up" };
+const TILE_SOUND: Partial<Record<IconName, Sound>> = { back: "back", x: "back", undo: "back", stop: "erase", erase: "erase", box: "card", ask: "card", cog: "card", minus: "down", plus: "up" };
 
 /** 아이콘과 이름이 함께 있는 버튼. 머리말과 이름 줄에 쓴다. */
 export function Tile({ icon, children, onClick, disabled, label, dot }: { icon?: IconName; children?: ReactNode; onClick: () => void; disabled?: boolean; label?: string; dot?: boolean }) {

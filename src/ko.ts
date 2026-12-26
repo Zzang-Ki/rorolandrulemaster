@@ -1,3 +1,8 @@
+import type { Scoring } from "./games/types";
+
+/** 게임하면서 적는 게임 / 끝나고 점수를 계산하는 게임 / 결과만 적는 게임마다 다른 말 */
+const per = <T>(live: T, tally: T, result: T): Record<Scoring, T> => ({ live, tally, result });
+
 /** "라운드로", "시즌으로" */
 const toward = (word: string) => {
   const end = (word.charCodeAt(word.length - 1) - 0xac00) % 28;
@@ -29,7 +34,7 @@ export const ko = {
     logo: "로로랜드 룰마, 홈으로",
     settings: "설정",
     settingsNew: "설정, 새 버전이 있어요",
-    resume: (name: string) => `${name} 이어하기`,
+    resume: (name: string, scoring: Scoring) => `${name} ${scoring === "live" ? "이어하기" : "이어 적기"}`,
     search: "게임 찾기",
     clearSearch: "찾는 말 지우기",
     showAll: (n: number) => `찾은 게임 ${n}개 모두 보기`,
@@ -59,9 +64,8 @@ export const ko = {
   game: {
     lobby: "로비",
     setup: "초기 세팅",
-    start: "게임 시작",
-    resume: "이어하기",
-    log: "한 판 적기",
+    enter: per("게임 시작", "점수 계산", "결과 기록"),
+    resume: per("이어하기", "이어 적기", "이어 적기"),
     rulebook: "규칙서",
     rulebookEnglish: "영문 규칙서",
     faq: "FAQ",
@@ -76,7 +80,6 @@ export const ko = {
     missing: "이 게임을 찾을 수 없어요",
   },
   log: {
-    title: "한 판 적기",
     editTitle: "적은 판 고치기",
     who: "누가 했어요?",
     newName: "새 이름",
@@ -125,17 +128,17 @@ export const ko = {
     seat: (n: number) => (n === 1 ? "선" : `${n}번째`),
     varies: "인원마다 달라요",
     left: (n: number) => `${n}개 남았어요`,
-    play: "게임 시작하기",
-    done: "세팅 끝! 게임 시작하기",
+    play: per("게임 시작하기", "점수 계산 열기", "결과 기록 열기"),
+    done: per("세팅 끝! 게임 시작하기", "세팅 끝! 점수 계산 열기", "세팅 끝! 결과 기록 열기"),
   },
   play: {
-    who: "누가 해요?",
-    start: "시작하기",
+    who: per("누가 해요?", "누가 했어요?", "누가 했어요?"),
+    start: per("시작하기", "점수 적기", "결과 적기"),
     again: "한 판 더",
     home: "로비로",
     table: "점수표",
-    quit: "이 판 그만두기",
-    quitDone: "진행하던 판을 지웠어요",
+    quit: per("이 판 그만두기", "적던 것 지우기", "적던 것 지우기"),
+    quitDone: per("진행하던 판을 지웠어요", "적던 것을 지웠어요", "적던 것을 지웠어요"),
     needMore: (min: number) => `${min}명부터 할 수 있어요`,
     tooMany: (max: number) => `${max}명까지 할 수 있어요`,
   },
@@ -247,7 +250,7 @@ export const ko = {
     importButton: "불러오기",
     imported: (added: number, updated: number, kept: number) => `새로 ${added}개, 바뀐 것 ${updated}개를 합쳤어요. 그대로 둔 것은 ${kept}개예요.`,
     addGame: "게임 추가",
-    addGameBody: "목록에 없는 게임을 넣고 한 판 적기를 써요",
+    addGameBody: "목록에 없는 게임을 넣고 결과 기록을 써요",
     gameName: "게임 이름",
     add: "추가하기",
     duplicate: "이미 있는 게임이에요",

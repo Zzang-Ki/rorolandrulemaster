@@ -13,6 +13,7 @@ export default {
   infoSource: "https://www.boardgameoracle.com/boardgame/price/_OiJ6a2KXj/marco-polo-ii-im-auftrag-des-khan",
   genres: ["전략", "주사위"],
   description: "주사위를 일꾼처럼 써서 상품을 모으고, 동방 곳곳을 여행하며 계약을 이루는 게임이에요.",
+  scoring: "tally",
   result: "high",
   resultNote: "승점",
   tieBreak: "동점이면 낙타가 많은 쪽",

@@ -10,7 +10,7 @@ it("게임 메뉴와 화면", () => {
   expect(parseRoute(gameHash("skull-king"))).toEqual({ page: "game", gameId: "skull-king", section: "menu", faqOver: false });
   expect(parseRoute(gameHash("새 게임/1", "setup"))).toMatchObject({ gameId: "새 게임/1", section: "setup" });
 });
-it("한 판 적기, 그리고 적은 판 고치기", () => {
+it("결과 기록, 그리고 적은 판 고치기", () => {
   expect(parseRoute("#/game/x/log")).toEqual({ page: "game", gameId: "x", section: "log", faqOver: false });
   expect(parseRoute("#/game/x/log/r1")).toMatchObject({ section: "log", recordId: "r1" });
 });

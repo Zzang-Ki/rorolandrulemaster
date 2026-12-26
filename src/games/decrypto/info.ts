@@ -14,6 +14,7 @@ export default {
   genres: ["단어·연상", "추리·심리", "파티"],
   note: "3명이 하는 규칙은 룰북 12쪽에 있어요.",
   description: "우리 팀만 알아듣게 암호 힌트를 주고, 상대 팀의 암호는 가로채는 단어 추리 게임이에요.",
+  scoring: "live",
   result: "team",
   resultNote: "이긴 팀",
   rulebook: { url: "https://www.scorpionmasque.com/sites/scorpionmasque.com/files/decrypto_rules_kr.pdf", lang: "ko", kind: "pdf", edition: "2017년판" },

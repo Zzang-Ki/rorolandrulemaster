@@ -13,6 +13,7 @@ export default {
   infoSource: "https://www.boardgameoracle.com/boardgame/price/bFaB5lOc4C/the-red-cathedral",
   genres: ["전략", "주사위"],
   description: "주사위로 자재를 모아 모스크바의 성 바실리 대성당을 경쟁하며 지어 올리는 게임이에요.",
+  scoring: "result",
   result: "high",
   resultNote: "승점",
 } satisfies GameInfo;

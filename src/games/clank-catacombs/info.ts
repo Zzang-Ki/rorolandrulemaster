@@ -13,6 +13,7 @@ export default {
   infoSource: "https://www.boardgameoracle.com/boardgame/price/riDpYrS7rp/clank-catacombs",
   genres: ["테마·모험", "카드"],
   description: "덱을 키우며 지하묘지를 넓혀 가다가, 소리를 듣고 깨어난 용에게 당하기 전에 보물을 들고 나오는 게임이에요.",
+  scoring: "tally",
   result: "high",
   resultNote: "점수. 지하에서 쓰러지면 점수 없이 탈락할 수 있어요",
   tieBreak: "동점이면 유물 값이 큰 쪽",
