@@ -152,12 +152,12 @@ export function SettingsPage() {
             <h2>{t.erase}</h2>
             {rulebooks.length > 0 && (
               <SettingRow title={ko.rulebook.clear} body={ko.rulebook.clearBody}>
-                <button className="button danger" onClick={() => setAsking(true)}>{ko.rulebook.clearButton}</button>
+                <button className="button danger" data-sound="erase" onClick={() => setAsking(true)}>{ko.rulebook.clearButton}</button>
               </SettingRow>
             )}
             {changed > 0 && (
               <SettingRow title={t.changed} body={t.changedBody(changed)}>
-                <button className="button danger" onClick={() => void reset()}>{t.changedReset}</button>
+                <button className="button danger" data-sound="erase" onClick={() => void reset()}>{t.changedReset}</button>
               </SettingRow>
             )}
           </section>
@@ -168,7 +168,7 @@ export function SettingsPage() {
           <p>{ko.rulebook.clearAskBody(rulebooks.length)}</p>
           <div className="sheet-foot">
             <button className="button" onClick={() => setAsking(false)}>{ko.rulebook.clearNo}</button>
-            <button className="button danger" onClick={() => void clearBooks()}>{ko.rulebook.clearSure}</button>
+            <button className="button danger" data-sound="erase" onClick={() => void clearBooks()}>{ko.rulebook.clearSure}</button>
           </div>
         </Sheet>
       )}
