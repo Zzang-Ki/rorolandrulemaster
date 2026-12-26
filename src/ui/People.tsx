@@ -82,7 +82,7 @@ export function People({ gameId, title, seats, onChange }: { gameId: string; tit
                   className="field" value={target.name} maxLength={LONGEST_NAME} aria-label={t.nameOf(one.name)} autoFocus
                   onFocus={(event) => event.target.select()} onChange={(event) => setTarget({ ...one, name: event.target.value })}
                 />
-                <button className="chip" disabled={!fixed || taken}>{ko.common.save}</button>
+                <button className="chip" data-sound="save" disabled={!fixed || taken}>{ko.common.save}</button>
                 {taken && <span className="people-taken" role="status">{t.nameTaken}</span>}
               </form>
             );
@@ -90,7 +90,7 @@ export function People({ gameId, title, seats, onChange }: { gameId: string; tit
           return (
             <span key={one.id} className="person" role="group" aria-label={one.name}>
               <button type="button" className="chip" aria-label={t.fixName(one.name)} onClick={() => { rename(); setTarget(one); }}>{one.name}<Icon name="pen" size={24} /></button>
-              <button type="button" className="chip" aria-label={t.removeName(one.name)} onClick={() => void remove(one)}><Icon name="x" size={26} /></button>
+              <button type="button" className="chip" data-sound="erase" aria-label={t.removeName(one.name)} onClick={() => void remove(one)}><Icon name="x" size={26} /></button>
             </span>
           );
         })}
@@ -99,7 +99,7 @@ export function People({ gameId, title, seats, onChange }: { gameId: string; tit
         ) : adding || !people.length ? (
           <form onSubmit={(event) => { event.preventDefault(); add(); }}>
             <input className="field" value={name} maxLength={LONGEST_NAME} placeholder={t.newName} aria-label={t.newName} autoFocus={adding} onChange={(event) => setName(event.target.value)} />
-            <button className="chip" disabled={!name.trim()}>{t.add}</button>
+            <button className="chip" data-sound="save" disabled={!name.trim()}>{t.add}</button>
           </form>
         ) : (
           <button type="button" className="plain" onClick={() => setAdding(true)}><Icon name="plus" size={24} />{t.newName}</button>

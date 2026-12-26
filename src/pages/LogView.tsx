@@ -292,7 +292,7 @@ function Scores(props: {
       <div className="scores-right">
         <div className="keypad">
           {["1", "2", "3", "4", "5", "6", "7", "8", "9", "-", "0", "erase"].map((key) => (
-            <button key={key} aria-label={key === "-" ? t.keys.minus : key === "erase" ? t.keys.erase : undefined} onClick={() => press(key)}>
+            <button key={key} data-sound={key === "erase" ? "down" : undefined} aria-label={key === "-" ? t.keys.minus : key === "erase" ? t.keys.erase : undefined} onClick={() => press(key)}>
               {key === "erase" ? <Icon name="erase" size={42} /> : key === "-" ? <Icon name="minus" size={42} /> : key}
             </button>
           ))}

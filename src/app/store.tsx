@@ -133,6 +133,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             {toast.action && (
               <button
                 className="toast-action"
+                data-sound="back"
                 onClick={() => {
                   setToast(null);
                   toast.action?.run();

@@ -16,7 +16,7 @@ export const GENRES = [
   "테마·모험",
 ] as const;
 export type Genre = (typeof GENRES)[number];
-/** 난이도는 주사위 눈 1(아주 쉬움)~6(아주 어려움) */
+/** 난이도는 주사위 눈 1(가장 쉬움)~6(가장 어려움). 부르는 이름은 ko.ts의 difficultyNames */
 export const DIFFICULTIES = [1, 2, 3, 4, 5, 6] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 

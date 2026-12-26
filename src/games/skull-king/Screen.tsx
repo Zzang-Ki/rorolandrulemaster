@@ -88,9 +88,9 @@ export function Screen({ state, context, summary, onChange, onFinish }: GameScre
                   <span className="sk-bid">예측 <b>{entry.bid}</b>{entry.cannonball && <small>대포알</small>}</span>
                   <span className="sk-label">딴 수</span>
                   <div className="sk-won" role="group" aria-label={`${player.name} 딴 수`}>
-                    <button className="round" aria-label={`${player.name} 딴 수 줄이기`} disabled={entry.won <= 0} onClick={() => set(player.id, { won: entry.won - 1 })}><Icon name="minus" /></button>
+                    <button className="round" data-sound="down" aria-label={`${player.name} 딴 수 줄이기`} disabled={entry.won <= 0} onClick={() => set(player.id, { won: entry.won - 1 })}><Icon name="minus" /></button>
                     <output className={entry.won === entry.bid ? "hit" : "miss"}>{entry.won}</output>
-                    <button className="round" aria-label={`${player.name} 딴 수 늘리기`} disabled={entry.won >= round.cards} onClick={() => set(player.id, { won: entry.won + 1 })}><Icon name="plus" /></button>
+                    <button className="round" data-sound="up" aria-label={`${player.name} 딴 수 늘리기`} disabled={entry.won >= round.cards} onClick={() => set(player.id, { won: entry.won + 1 })}><Icon name="plus" /></button>
                   </div>
                   <button
                     className={`button sk-bonus${bonus || extras ? " has" : ""}${bonus && !score.bonus ? " lost" : ""}`}

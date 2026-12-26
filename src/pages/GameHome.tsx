@@ -4,6 +4,7 @@ import { useStore } from "../app/store";
 import { playersText, timeText, type Game } from "../core/library";
 import { pickRulebook } from "../core/rulebooks";
 import { gameHash, type Section } from "../core/route";
+import type { Sound } from "../core/sounds";
 import type { GameModule } from "../games/types";
 import { ko } from "../ko";
 import { Die, Empty, Thumb, Tile } from "../ui/bits";
@@ -43,7 +44,7 @@ export function GameHome({ game, module }: { game: Game; module: GameModule | nu
         </div>
         <nav className="game-actions">
           <Action icon="box" onClick={open("setup")}>{t.setup}</Action>
-          {module ? <Action icon="play" main onClick={open("play")}>{resuming ? t.resume : t.start}</Action> : <Action icon="plus" main onClick={open("log")}>{t.log}</Action>}
+          {module ? <Action icon="play" main sound={resuming ? "start" : undefined} onClick={open("play")}>{resuming ? t.resume : t.start}</Action> : <Action icon="plus" main onClick={open("log")}>{t.log}</Action>}
           {book?.from === "device" && <Action icon="book" onClick={open("rulebook")}>{t.rulebook}</Action>}
           {book?.from === "link" && <a className="action" href={book.link.url} target="_blank" rel="noreferrer"><Icon name="book" size={32} />{book.link.lang === "ko" ? t.rulebook : t.rulebookEnglish}</a>}
           <Action icon="ask" onClick={open("faq")}>{t.faq}</Action>
@@ -61,6 +62,6 @@ export function GameHome({ game, module }: { game: Game; module: GameModule | nu
 
 const Fact = ({ name, children }: { name: string; children: ReactNode }) => <div><dt>{name}</dt><dd>{children}</dd></div>;
 
-const Action = ({ icon, main, onClick, children }: { icon: IconName; main?: boolean; onClick: () => void; children: ReactNode }) => (
-  <button className={`action${main ? " main" : ""}`} onClick={onClick}><Icon name={icon} size={32} />{children}</button>
+const Action = ({ icon, main, sound, onClick, children }: { icon: IconName; main?: boolean; sound?: Sound; onClick: () => void; children: ReactNode }) => (
+  <button className={`action${main ? " main" : ""}`} data-sound={sound} onClick={onClick}><Icon name={icon} size={32} />{children}</button>
 );

@@ -72,9 +72,9 @@ function Control({ field, view, unit, value, onChange }: { field: Field; view: V
       const max = maxOf(field, view);
       return (
         <span className="kit-step">
-          <button className="round" aria-label={t.less(who)} disabled={now <= (field.min ?? 0)} onClick={() => onChange(now - 1)}><Icon name="minus" /></button>
+          <button className="round" data-sound="down" aria-label={t.less(who)} disabled={now <= (field.min ?? 0)} onClick={() => onChange(now - 1)}><Icon name="minus" /></button>
           <output>{minus(now)}</output>
-          <button className="round" aria-label={t.more(who)} disabled={now >= max} onClick={() => onChange(now + 1)}><Icon name="plus" /></button>
+          <button className="round" data-sound="up" aria-label={t.more(who)} disabled={now >= max} onClick={() => onChange(now + 1)}><Icon name="plus" /></button>
         </span>
       );
     }
@@ -86,9 +86,9 @@ function Control({ field, view, unit, value, onChange }: { field: Field; view: V
       return field.parts!.map((one) => (
         <span key={one.id} className="kit-step named">
           <span>{one.label}</span>
-          <button className="round" aria-label={t.less(`${who} ${one.label}`)} disabled={!parts[one.id]} onClick={() => onChange({ ...parts, [one.id]: parts[one.id] - 1 })}><Icon name="minus" /></button>
+          <button className="round" data-sound="down" aria-label={t.less(`${who} ${one.label}`)} disabled={!parts[one.id]} onClick={() => onChange({ ...parts, [one.id]: parts[one.id] - 1 })}><Icon name="minus" /></button>
           <output>{parts[one.id] ?? 0}</output>
-          <button className="round" aria-label={t.more(`${who} ${one.label}`)} disabled={(parts[one.id] ?? 0) >= (one.max ?? 99)} onClick={() => onChange({ ...parts, [one.id]: (parts[one.id] ?? 0) + 1 })}><Icon name="plus" /></button>
+          <button className="round" data-sound="up" aria-label={t.more(`${who} ${one.label}`)} disabled={(parts[one.id] ?? 0) >= (one.max ?? 99)} onClick={() => onChange({ ...parts, [one.id]: (parts[one.id] ?? 0) + 1 })}><Icon name="plus" /></button>
         </span>
       ));
     }

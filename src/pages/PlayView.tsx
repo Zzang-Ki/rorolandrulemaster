@@ -115,7 +115,7 @@ function Starter({ game, module, onBack, onStart }: { game: Game; module: GameMo
       )}
       <footer className="log-foot">
         <p className="hint">{seats.length < min ? t.needMore(min) : seats.length > max ? t.tooMany(max) : ko.common.people(seats.length)}</p>
-        <button className="button primary save" disabled={seats.length < min || seats.length > max} onClick={() => void start()}><Icon name="play" size={32} />{t.start}</button>
+        <button className="button primary save" data-sound="start" disabled={seats.length < min || seats.length > max} onClick={() => void start()}><Icon name="play" size={32} />{t.start}</button>
       </footer>
     </Page>
   );

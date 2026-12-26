@@ -56,8 +56,8 @@ it("플레이 타임, 난이도, 장르는 펼쳐서 고른다", async () => {
   await press(/^30분 이하/);
   expect(screen.queryByRole("button", { name: /^45분 이하/ })).toBeNull(); // 하나 고르면 닫힌다
   await press("난이도");
-  await press("난이도 1, 아주 쉬움");
-  await press("난이도 2, 쉬움");
+  await press("난이도 1, 식은 죽 먹기");
+  await press("난이도 2, 가벼운 몸풀기");
   expect(screen.getByRole("button", { name: "난이도 1, 2" })).toBeTruthy();
   await press("장르");
   await press(/^파티/);
@@ -89,7 +89,7 @@ it("맞는 게임이 없으면 풀 조건을 알려 주고, 누르면 바로 나
   render(<App />);
   await press("9명 이상");
   await press("난이도");
-  await press("난이도 1, 아주 쉬움");
+  await press("난이도 1, 식은 죽 먹기");
   await press("장르");
   await press(/^파티/);
   await press("1명");
@@ -565,4 +565,16 @@ it("설정에서 새 버전을 바로 확인할 수 있고, 못 하면 그렇다
   await press("새 버전 확인"); // 시험 화면에는 서비스 워커가 없다
   expect(await screen.findByText(/확인하지 못했어요/)).toBeTruthy();
   expect(screen.queryByText("만든 재료")).toBeNull();
+});
+
+it("버튼 소리는 처음에 켜져 있고, 끄면 이 기기에 남는다", async () => {
+  window.history.replaceState(null, "", "#/settings");
+  render(<App />);
+  const toggle = await screen.findByRole("switch", { name: "버튼 소리" });
+  expect(toggle.getAttribute("aria-checked")).toBe("true");
+  await user.click(toggle);
+  expect(toggle.getAttribute("aria-checked")).toBe("false");
+  expect(localStorage.getItem("rulma-sound")).toBe("off");
+  await user.click(toggle);
+  expect(toggle.getAttribute("aria-checked")).toBe("true");
 });

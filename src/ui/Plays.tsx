@@ -62,7 +62,7 @@ export function Plays({ records }: { records: PlayRecord[] }) {
           {open.summary && <ScoreTable record={open} />}
           {open.details && <Details of={open.details} />}
           <footer className="sheet-foot">
-            <button className="button quiet" onClick={() => void remove(open)}>{t.delete}</button>
+            <button className="button quiet" data-sound="erase" onClick={() => void remove(open)}>{t.delete}</button>
             {open.kind === "log" && <button className="button" onClick={() => go(`${gameHash(open.gameId, "log")}/${open.id}`)}>{t.edit}</button>}
           </footer>
         </Sheet>

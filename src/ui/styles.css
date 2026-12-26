@@ -366,6 +366,12 @@ tbody tr:last-child > * { border-bottom: 0; }
 .panel .button { flex: none; min-width: 200px; height: 68px; padding: 0 28px; font-size: 25px; background-color: var(--chip); }
 .panel .button.primary { background: var(--orange-face); }
 .panel .button.danger, .sheet .button.danger { background: var(--red-soft); box-shadow: 0 4px 0 #eec4b8; color: var(--red); }
+.switch { flex: none; height: 68px; min-width: 200px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; font-weight: 700; font-size: 25px; color: var(--sub); }
+.switch i { position: relative; width: 104px; height: 60px; border-radius: 30px; background: var(--line); transition: background 0.15s; }
+.switch i::after { content: ""; position: absolute; left: 6px; top: 6px; width: 48px; height: 48px; border-radius: 50%; background: #fff; box-shadow: 0 3px 0 rgb(21 56 63 / 0.18); transition: transform 0.15s; }
+.switch[aria-checked="true"] { color: var(--teal); }
+.switch[aria-checked="true"] i { background: var(--teal); }
+.switch[aria-checked="true"] i::after { transform: translateX(44px); }
 .row { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .panel .field { flex: 1; height: 68px; background: var(--cream); }
 .device, .erase { grid-column: 1 / -1; }

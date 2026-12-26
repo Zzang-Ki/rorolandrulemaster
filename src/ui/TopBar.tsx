@@ -66,7 +66,7 @@ export function TopBar({ route, words, onWords, onHome }: { route: Route; words:
             onChange={(event) => { setOpen(true); (home ? onWords : setQuick)(event.target.value); }}
             onKeyDown={(event) => { if (event.key === "Escape") (home ? onWords : setQuick)(""); }}
           />
-          {typed && <button type="button" aria-label={t.clearSearch} onClick={() => (home ? onWords : setQuick)("")}><Icon name="x" size={24} /></button>}
+          {typed && <button type="button" data-sound="off" aria-label={t.clearSearch} onClick={() => (home ? onWords : setQuick)("")}><Icon name="x" size={24} /></button>}
         </form>
         {open && !home && quick.trim() && (
           <div className="finder-panel">
@@ -80,7 +80,7 @@ export function TopBar({ route, words, onWords, onHome }: { route: Route; words:
       </div>
       <div className="topbar-right">
         {resume && (
-          <button className="tile resume" onClick={() => go(gameHash(resume.gameId, "play"))}>
+          <button className="tile resume" data-sound="start" onClick={() => go(gameHash(resume.gameId, "play"))}>
             <Icon name="play" /><span>{t.resume(resume.gameName)}</span>
           </button>
         )}

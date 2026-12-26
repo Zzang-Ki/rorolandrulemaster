@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { back, go } from "../app/nav";
 import { applyNewVersion, checkNewVersion, useOffline } from "../app/offline";
+import { setSoundOn, useSoundOn } from "../app/sound";
 import { useStore } from "../app/store";
 import type { Found } from "../app/switching";
 import { BackupError, exportBackup, importBackup, parseBackup } from "../core/backup";
@@ -9,7 +10,7 @@ import type { CustomGame } from "../core/library";
 import { gameHash } from "../core/route";
 import { removeRulebooks } from "../core/rulebooks";
 import { ko } from "../ko";
-import { Page, SettingRow, Sheet } from "../ui/bits";
+import { Page, SettingRow, Sheet, Switch } from "../ui/bits";
 import { Icon } from "../ui/Icon";
 import { RulebookPanel } from "../ui/RulebookPanel";
 
@@ -18,6 +19,7 @@ declare const __APP_VERSION__: string;
 export function SettingsPage() {
   const { games, customGames, edits, photos, rulebooks, write, toast } = useStore();
   const { ready, waiting } = useOffline();
+  const sound = useSoundOn();
   const t = ko.settings;
   const file = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
@@ -102,6 +104,9 @@ export function SettingsPage() {
                 ? <button className="button primary" onClick={applyNewVersion}>{t.updateNow}</button>
                 : <button className="button" disabled={looked === "checking"} onClick={() => void look()}>{t.check}</button>}
             </SettingRow>
+            <SettingRow title={t.sound} body={t.soundBody}>
+              <Switch label={t.sound} on={sound} onChange={setSoundOn} />
+            </SettingRow>
           </section>
           <section className="panel">
             <h2>{t.backup}</h2>
@@ -129,7 +134,7 @@ export function SettingsPage() {
             {clean && duplicate && <p>{t.duplicate}</p>}
             {customGames.length > 0 && (
               <div className="names">
-                {customGames.map((custom) => <button key={custom.id} className="chip with-icon" aria-label={t.remove(custom.name)} onClick={() => void remove(custom)}>{custom.name}<Icon name="x" size={22} /></button>)}
+                {customGames.map((custom) => <button key={custom.id} className="chip with-icon" data-sound="erase" aria-label={t.remove(custom.name)} onClick={() => void remove(custom)}>{custom.name}<Icon name="x" size={22} /></button>)}
               </div>
             )}
           </section>

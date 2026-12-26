@@ -145,7 +145,7 @@ function Keypad({ field, value, onChange }: Props) {
       </output>
       <div className="kit-keys">
         <div>{["7", "8", "9", "4", "5", "6", "1", "2", "3", "0"].map((key) => <button key={key} onClick={() => press(key)}>{key}</button>)}</div>
-        <div>{signs.map(({ key, label, icon }) => <button key={key} aria-label={label} onClick={() => press(key)}><Icon name={icon} size={40} /></button>)}</div>
+        <div>{signs.map(({ key, label, icon }) => <button key={key} aria-label={label} data-sound={key === "erase" ? "down" : undefined} onClick={() => press(key)}><Icon name={icon} size={40} /></button>)}</div>
       </div>
     </>
   );

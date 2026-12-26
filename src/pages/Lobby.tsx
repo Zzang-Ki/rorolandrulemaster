@@ -110,7 +110,7 @@ function Filters({ games, filter, onFilter }: { games: Game[]; filter: Filter; o
             </div>
           )}
         </Popover>
-        <button className="plain reset" disabled={!active} onClick={() => onFilter(EMPTY_FILTER)}>{ko.home.reset}</button>
+        <button className="plain reset" data-sound="erase" disabled={!active} onClick={() => onFilter(EMPTY_FILTER)}>{ko.home.reset}</button>
       </div>
     </section>
   );
@@ -151,9 +151,9 @@ function Nothing({ games, filter, onFilter, onClear }: { games: Game[]; filter: 
   const relax = ko.filter;
   return (
     <Empty art="nores" width={360} title={t.emptyTitle} body={hint ? t.emptyRelax : pair ? t.emptyPair : games.length ? undefined : t.emptySearch}>
-      {hint && <button className="button primary" onClick={() => onFilter(hint.filter)}>{relax.relax[hint.label]}</button>}
-      {pair && <button className="button primary" onClick={() => onFilter(pair.filter)}>{relax.relaxPair(relax[pair.pair[0]], relax[pair.pair[1]])}</button>}
-      <button className="button" onClick={onClear}>{t.reset}</button>
+      {hint && <button className="button primary" data-sound="off" onClick={() => onFilter(hint.filter)}>{relax.relax[hint.label]}</button>}
+      {pair && <button className="button primary" data-sound="off" onClick={() => onFilter(pair.filter)}>{relax.relaxPair(relax[pair.pair[0]], relax[pair.pair[1]])}</button>}
+      <button className="button" data-sound="erase" onClick={onClear}>{t.reset}</button>
     </Empty>
   );
 }

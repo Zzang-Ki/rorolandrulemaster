@@ -3,6 +3,7 @@ import { useStore } from "../app/store";
 import { ko } from "../ko";
 import { ART, thumbOf } from "./art";
 import { Icon, type IconName } from "./Icon";
+import type { Sound } from "../core/sounds";
 
 const [L, M, R] = [7.6, 12, 16.4];
 const PIPS = [
@@ -41,10 +42,13 @@ export function Thumb({ gameId, size }: { gameId: string; size: number }) {
   return <img className={`thumb${photo ? " photo" : ""}`} src={photo ?? thumbOf(gameId)} alt="" style={{ width: size, height: size }} />;
 }
 
+/** 아이콘이 하는 일에 맞는 버튼 소리 */
+const TILE_SOUND: Partial<Record<IconName, Sound>> = { back: "back", x: "back", undo: "back", stop: "erase", box: "card", ask: "card", cog: "card", minus: "down", plus: "up" };
+
 /** 아이콘과 이름이 함께 있는 버튼. 머리말과 이름 줄에 쓴다. */
 export function Tile({ icon, children, onClick, disabled, label, dot }: { icon?: IconName; children?: ReactNode; onClick: () => void; disabled?: boolean; label?: string; dot?: boolean }) {
   return (
-    <button type="button" className={`tile${children ? "" : " only-icon"}`} onClick={onClick} disabled={disabled} aria-label={label}>
+    <button type="button" className={`tile${children ? "" : " only-icon"}`} onClick={onClick} disabled={disabled} aria-label={label} data-sound={icon && TILE_SOUND[icon]}>
       {icon && <Icon name={icon} />}
       {children}
       {dot && <span className="new-dot" />}
@@ -66,9 +70,9 @@ export function Stepper(props: { label: string; value: number; min: number; max:
   return (
     <div className="stepper" role="group" aria-label={label}>
       <span className="stepper-label">{label}</span>
-      <button type="button" className="round" aria-label={`${label} 줄이기`} disabled={value <= min} onClick={() => to(value - step)}><Icon name="minus" /></button>
+      <button type="button" className="round" data-sound="down" aria-label={`${label} 줄이기`} disabled={value <= min} onClick={() => to(value - step)}><Icon name="minus" /></button>
       <output className="stepper-value">{text ?? value}</output>
-      <button type="button" className="round" aria-label={`${label} 늘리기`} disabled={value >= max} onClick={() => to(value + step)}><Icon name="plus" /></button>
+      <button type="button" className="round" data-sound="up" aria-label={`${label} 늘리기`} disabled={value >= max} onClick={() => to(value + step)}><Icon name="plus" /></button>
     </div>
   );
 }
@@ -125,6 +129,15 @@ export function SettingRow({ title, body, children, status }: { title: string; b
       </div>
       {children}
     </div>
+  );
+}
+
+/** 켜고 끄는 스위치. 설정 줄의 오른쪽에 둔다. */
+export function Switch({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button type="button" className="switch" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}>
+      <span>{on ? ko.common.on : ko.common.off}</span><i />
+    </button>
   );
 }
 

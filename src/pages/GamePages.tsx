@@ -64,8 +64,8 @@ function Soon({ game, ready, section, onBack }: { game: Game; ready: boolean; se
     <Page title={game.name} sub={t[section]} onBack={onBack}>
       <Empty art="soon" width={520} title={t.soon[section]} body={t.soonBody}>
         {ready
-          ? <button className="button primary" onClick={() => go(gameHash(game.id, "play"))}><Icon name="play" size={32} />{t.start}</button>
-          : <button className="button primary" onClick={() => go(gameHash(game.id, "log"))}><Icon name="plus" size={32} />{t.log}</button>}
+          ? <button className="button primary" data-sound="card" onClick={() => go(gameHash(game.id, "play"))}><Icon name="play" size={32} />{t.start}</button>
+          : <button className="button primary" data-sound="card" onClick={() => go(gameHash(game.id, "log"))}><Icon name="plus" size={32} />{t.log}</button>}
       </Empty>
     </Page>
   );
