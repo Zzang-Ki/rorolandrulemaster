@@ -57,7 +57,7 @@ export const ko = {
     time: "플레이 타임",
     genres: "장르",
     more: (first: string, n: number) => (n ? `${first} 외 ${n}` : first),
-    difficultyNames: ["식은 죽 먹기", "가벼운 몸풀기", "머리 예열 중", "머리 풀가동", "머리 과열 주의", "뇌 정지"],
+    difficultyNames: ["뉴비", "즐겜러", "숙련자", "고수", "고인물", "썩은물"],
     relax: { players: "인원 풀기", difficulty: "난이도 풀기", time: "플레이 타임 풀기", genres: "장르 풀기" },
     relaxPair: (a: string, b: string) => `${a}, ${b} 풀기`,
   },

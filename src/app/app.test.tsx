@@ -56,8 +56,8 @@ it("플레이 타임, 난이도, 장르는 펼쳐서 고른다", async () => {
   await press(/^30분 이하/);
   expect(screen.queryByRole("button", { name: /^45분 이하/ })).toBeNull(); // 하나 고르면 닫힌다
   await press("난이도");
-  await press("난이도 1, 식은 죽 먹기");
-  await press("난이도 2, 가벼운 몸풀기");
+  await press("난이도 1, 뉴비");
+  await press("난이도 2, 즐겜러");
   expect(screen.getByRole("button", { name: "난이도 1, 2" })).toBeTruthy();
   await press("장르");
   await press(/^파티/);
@@ -89,7 +89,7 @@ it("맞는 게임이 없으면 풀 조건을 알려 주고, 누르면 바로 나
   render(<App />);
   await press("9명 이상");
   await press("난이도");
-  await press("난이도 1, 식은 죽 먹기");
+  await press("난이도 1, 뉴비");
   await press("장르");
   await press(/^파티/);
   await press("1명");
