@@ -23,3 +23,12 @@ it("같은 소리는 늘 똑같이 만들어지고, 소리마다 다르다", () 
   expect(makeSound("start")).toEqual(makeSound("start"));
   expect(new Set(SOUNDS.map((name) => makeSound(name).slice(0, 2000).join())).size).toBe(SOUNDS.length);
 });
+
+it("자주 누르는 소리는 길게 울리지 않는다(오락실의 삑 소리가 되지 않게)", () => {
+  for (const name of ["tap", "on", "off", "up", "down", "key"] as const) {
+    const loud = makeSound(name).map(Math.abs);
+    const top = Math.max(...loud);
+    const last = loud.findLastIndex((value) => value > top / 10);
+    expect((last - loud.indexOf(top)) / SOUND_RATE, name).toBeLessThan(0.035);
+  }
+});
