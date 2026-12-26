@@ -53,7 +53,7 @@
 .kit-line .rank { align-self: center; }
 
 .kit-panel { min-height: 0; padding: 22px 26px 26px; border-radius: 30px; background: var(--soft); display: flex; flex-direction: column; gap: 16px; }
-.kit-panel h2 span { color: var(--teal); }
+.kit-panel h2 span { color: var(--teal); font-weight: 700; }
 .kit-panel .hint { margin-top: 4px; font-size: 22px; line-height: 1.35; }
 .kit-panel > footer { margin-top: auto; display: flex; align-items: center; justify-content: flex-end; gap: 18px; }
 .kit-panel > footer .button { height: 72px; padding: 0 22px 0 30px; font-size: 26px; }
