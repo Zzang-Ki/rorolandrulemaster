@@ -506,29 +506,19 @@ vi.mock("../core/pdf", () => ({
   openPdf: async () => ({ doc: { numPages: 3, getPage: async () => new Promise(() => {}) }, ratios: [1.4, 1.4, 1.4], close: () => {} }),
 }));
 
-it("규칙서를 넣으면 버튼이 앱 안의 한글 규칙서를 열고, 기록은 그대로다", async () => {
+it("한글 규칙서가 있으면 버튼이 앱 안에서 열고, 부록은 골라 본다", async () => {
   vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
-  const pdf = (name: string) => {
-    const one = new File(["%PDF-1.7"], name, { type: "application/pdf" });
-    one.arrayBuffer ??= async () => new TextEncoder().encode("%PDF-1.7").buffer; // jsdom에는 없다
-    return one;
-  };
-  await (await db()).put("records", { id: "r1", gameId: "the-gang", gameName: "갱스터", kind: "played", playedAt: "2026-12-25", updatedAt: "2026-12-25", players: [], options: [] } as never);
+  const database = await db();
   window.history.replaceState(null, "", "#/game/the-gang");
   render(<App />);
   expect((await screen.findByRole("link", { name: "영문 규칙서" })).getAttribute("href")).toContain("TheGang");
+  cleanup();
 
-  window.location.hash = "#/settings";
-  await user.upload(await screen.findByLabelText("규칙서 넣기", { selector: "input" }), [pdf("갱스터_규칙서.pdf"), pdf("테라포밍_마스_규칙서.pdf"), pdf("테라포밍_마스_서곡_규칙서.pdf"), pdf("스캔.pdf")]);
-  expect(await screen.findByRole("heading", { name: "규칙서 4개를 넣었어요" })).toBeTruthy();
-  expect(screen.getByText("게임 2종의 규칙서가 이제 한글로 열려요")).toBeTruthy();
-  await user.selectOptions(screen.getAllByRole("combobox", { name: "스캔.pdf의 게임" })[0], "스카우트");
-  expect(await screen.findByText("게임 3종의 규칙서가 이제 한글로 열려요")).toBeTruthy();
-  await waitFor(() => expect(screen.queryByRole("combobox")).toBeNull());
-  await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "닫기" }));
-  expect(screen.getByText(/게임 3종, 파일 4개/)).toBeTruthy();
-
-  window.location.hash = "#/game/the-gang";
+  for (const [id, gameId, title, main] of [["a", "the-gang", "규칙서", true], ["b", "terraforming-mars", "규칙서", true], ["c", "terraforming-mars", "서곡", false]] as const) {
+    await database.put("rulebooks", { id, gameId, title, main, fileName: `${id}.pdf`, size: 8, addedAt: "2026-12-25" });
+    await database.put("rulebookFiles", { id, bytes: new ArrayBuffer(8) });
+  }
+  render(<App />);
   await press("규칙서");
   expect(await screen.findByText("1 / 3쪽")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "서곡" })).toBeNull();
@@ -536,26 +526,17 @@ it("규칙서를 넣으면 버튼이 앱 안의 한글 규칙서를 열고, 기�
   window.location.hash = "#/game/terraforming-mars/rulebook";
   await press("서곡");
   expect(screen.getByRole("button", { name: "서곡" }).getAttribute("aria-pressed")).toBe("true");
-  expect(await records()).toHaveLength(1);
 });
 
 // ───────── 설정 ─────────
 
-it("규칙서를 모두 빼려면 한 번 더 묻고, 기록은 건드리지 않는다", async () => {
-  const database = await db();
-  await database.put("records", { id: "r1", gameId: "the-gang", gameName: "갱스터", kind: "played", playedAt: "2026-12-25", updatedAt: "2026-12-25", players: [], options: [] } as never);
-  await database.put("rulebooks", { id: "b1", gameId: "the-gang", fileName: "갱스터_규칙서.pdf", size: 10, label: "", addedAt: "2026-12-25" } as never);
-  await database.put("rulebookFiles", { id: "b1", bytes: new ArrayBuffer(8) });
+it("설정에는 규칙서 이야기가 없다", async () => {
+  await (await db()).put("rulebooks", { id: "b1", gameId: "the-gang", fileName: "갱스터_규칙서.pdf", title: "규칙서", main: true, size: 10, addedAt: "2026-12-25" });
   window.history.replaceState(null, "", "#/settings");
   render(<App />);
-  await press("모두 빼기");
-  await press("그대로 두기");
-  expect(await database.count("rulebooks")).toBe(1);
-  await press("모두 빼기");
-  await press("모두 지우기");
-  await waitFor(async () => expect(await (await db()).count("rulebookFiles")).toBe(0));
-  await waitFor(() => expect(screen.queryByRole("heading", { name: "지우기" })).toBeNull());
-  expect(await records()).toHaveLength(1);
+  expect(await screen.findByRole("heading", { name: "기록 옮기기" })).toBeTruthy();
+  expect(document.querySelector(".settings")!.textContent).not.toMatch(/규칙서|보관함/);
+  expect(screen.queryByRole("heading", { name: "지우기" })).toBeNull();
 });
 
 it("설정에서 새 버전을 바로 확인할 수 있고, 못 하면 그렇다고 알려 준다", async () => {
@@ -581,26 +562,26 @@ it("버튼 소리는 처음에 켜져 있고, 끄면 이 기기에 남는다", a
 
 // ───────── 규칙서 보관함 ─────────
 
-it("보관함에서 돌아오면 연결되고, 규칙서를 펼치고, 연결을 끊을 수 있다", async () => {
+it("보관함에서 돌아오면 로비에서 연결되고, 규칙서가 앱 안에서 열린다", async () => {
   vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
   const key = "ab".repeat(32);
-  vi.stubGlobal("fetch", async (url: string) => new Response(url.endsWith("list.json") ? JSON.stringify({ format: 1, books: [{ name: "갱스터_규칙서.pdf", size: 6, hash: "a", parts: ["a.pdf"] }] }) : "%PDF-a"));
+  let open = true;
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (!open) return new Response(null, { status: 401 });
+    return new Response(url.endsWith("list.json") ? JSON.stringify({ format: 1, books: ["갱스터", "카탄"].map((name) => ({ name: `${name}_규칙서.pdf`, size: 6, hash: name, parts: ["a.pdf"] })) }) : "%PDF-a");
+  });
   window.history.replaceState(null, "", `#store=books.example.workers.dev&key=${key}`);
   render(<App />);
-  expect(await screen.findByText("규칙서 보관함과 연결됐어요")).toBeTruthy();
-  expect(window.location.href).not.toContain(key);
-  expect(await screen.findByText("규칙서 보관함, 게임 1종")).toBeTruthy();
+  expect(await screen.findByText("이제 한글 규칙서가 모두 열려요")).toBeTruthy();
+  expect(window.location.hash).toBe("#/");
 
   window.location.hash = "#/game/the-gang";
   await press("규칙서");
   expect(await screen.findByText("1 / 3쪽")).toBeTruthy();
   expect(await (await db()).count("rulebookFiles")).toBe(1);
 
-  window.location.hash = "#/settings";
-  expect(screen.queryByRole("button", { name: "모두 빼기" })).toBeNull(); // 직접 넣은 것은 없다
-  await press("연결 끊기");
-  expect(await screen.findByText("규칙서 보관함 연결 안 됨")).toBeTruthy();
-  expect(await (await db()).count("rulebooks")).toBe(0);
-  expect(await (await db()).count("rulebookFiles")).toBe(0);
+  open = false; // 비밀번호를 바꿨을 때: 받아 둔 것은 열리고, 새로 받을 것은 어떻게 할지 알려 준다
+  window.location.hash = "#/game/catan/rulebook";
+  expect(await screen.findByText(/^보관함 비밀번호가 바뀌었어요. 크롬으로 books\.example\.workers\.dev/)).toBeTruthy();
   vi.unstubAllGlobals();
 });

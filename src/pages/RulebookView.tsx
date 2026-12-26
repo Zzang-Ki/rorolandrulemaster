@@ -6,7 +6,7 @@ import { db } from "../core/db";
 import type { Game } from "../core/library";
 import type { OpenPdf } from "../core/pdf";
 import { booksOf } from "../core/rulebooks";
-import { fetchBook, savedShelf } from "../core/shelf";
+import { fetchBook, savedShelf, ShelfLocked } from "../core/shelf";
 import { ko } from "../ko";
 import { Chip, Page, Tile } from "../ui/bits";
 
@@ -22,7 +22,7 @@ export function RulebookView({ game, onBack }: { game: Game; onBack: () => void 
   const [picked, setPicked] = useState<string | null>(null);
   const book = books.find((one) => one.id === picked) ?? books[0];
   const [pdf, setPdf] = useState<OpenPdf | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
   /** 보관함에서 받는 중이면 몇 %인지 */
   const [got, setGot] = useState<number | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -37,7 +37,7 @@ export function RulebookView({ game, onBack }: { game: Game; onBack: () => void 
     let left = false;
     let opened: OpenPdf | undefined;
     setPdf(null);
-    setFailed(false);
+    setFailed("");
     setGot(null);
     setPage(1);
     void (async () => {
@@ -60,7 +60,7 @@ export function RulebookView({ game, onBack }: { game: Game; onBack: () => void 
         setPdf(opened);
       } catch (error) {
         console.error(error);
-        if (!left) setFailed(true);
+        if (!left) setFailed(error instanceof ShelfLocked ? ko.shelf.locked(savedShelf()?.host ?? "") : shelved ? ko.shelf.failed : t.failed);
       }
     })();
     return () => {
@@ -102,7 +102,7 @@ export function RulebookView({ game, onBack }: { game: Game; onBack: () => void 
         <div className="names book-tabs">{books.map((one) => <Chip key={one.id} on={one.id === book.id} onClick={() => setPicked(one.id)}>{one.title}</Chip>)}</div>
       )}
       <div ref={scroller} className="book-scroll" onScroll={() => setPage(pageAt())}>
-        {!book || failed ? <p className="book-message">{shelved ? ko.shelf.failed : t.failed}</p> : !pdf ? <p className="book-message" aria-busy="true">{got === null ? t.opening : ko.shelf.getting(got)}</p> : (
+        {!book || failed ? <p className="book-message">{failed || t.failed}</p> : !pdf ? <p className="book-message" aria-busy="true">{got === null ? t.opening : ko.shelf.getting(got)}</p> : (
           <div className="book-pages" style={{ width: zoom === 0 ? WIDTHS[0] * 2 + GAP : WIDTHS[zoom], gap: GAP }}>
             {pdf.ratios.map((ratio, index) => <PdfPage key={`${book.id}-${index}`} doc={pdf.doc} number={index + 1} width={WIDTHS[zoom]} ratio={ratio} root={scroller} />)}
           </div>

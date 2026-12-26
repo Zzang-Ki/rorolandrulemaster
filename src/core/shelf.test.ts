@@ -60,7 +60,7 @@ it("목록만 먼저 맞추고, 펼칠 때 조각을 붙여 받아 기기에 남
   expect(new TextDecoder().decode((await db.get("rulebookFiles", island.id))!.bytes)).toBe("%PDF-bb");
 });
 
-it("바뀐 것은 새로 받고, 빠진 것은 지우고, 직접 넣은 것은 그대로 둔다", async () => {
+it("바뀐 것은 새로 받고, 빠진 것은 지우고, 보관함에 없는 직접 넣은 것은 그대로 둔다", async () => {
   await sync();
   const [island, gang] = ["spirit-island", "the-gang"].map((id) => async () => (await db.getAll("rulebooks")).find((book) => book.gameId === id));
   await fetchBook(db, shelf, (await island())!);
@@ -87,4 +87,16 @@ it("비밀번호가 바뀌었거나 덜 받으면 알리고, 있던 목록은 �
   const gang = (await db.getAll("rulebooks")).find((book) => book.gameId === "the-gang")!;
   await expect(fetchBook(db, shelf, { ...gang, size: 100 })).rejects.toThrow();
   expect(await db.count("rulebookFiles")).toBe(0);
+});
+
+it("예전에 직접 넣은 같은 규칙서는 다시 받지 않고, 다른 판이면 보관함 것으로 바꾼다", async () => {
+  await sync();
+  for (const book of await db.getAll("rulebooks")) {
+    await db.put("rulebooks", { ...book, shelf: undefined, size: book.gameId === "the-gang" ? book.size : 99 });
+    await db.put("rulebookFiles", { id: book.id, bytes: encode("%PDF-old").buffer as ArrayBuffer });
+  }
+  await sync();
+  const list = await db.getAll("rulebooks");
+  expect(list.every((book) => book.shelf)).toBe(true);
+  expect((await db.getAll("rulebookFiles")).map((file) => file.id)).toEqual([list.find((book) => book.gameId === "the-gang")!.id]);
 });

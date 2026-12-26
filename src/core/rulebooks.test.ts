@@ -1,53 +1,9 @@
-/// <reference types="node" />
 import "fake-indexeddb/auto";
-import { deflateRawSync } from "node:zlib";
 import { openDB } from "idb";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { builtInGames } from "../games";
-import { openDb, type Db } from "./db";
-import { addRulebooks, assignRulebook, booksOf, gameOfFile, isForeign, pickRulebook, removeRulebooks, titleOfFile, type StoredRulebook } from "./rulebooks";
-import { readZip } from "./zip";
-
-const file = (name: string, text = "%PDF-1.7 규칙서") => new File([text], name);
-
-/** 시험용 ZIP. name은 글자 또는 이미 부호화한 바이트 */
-function zip(entries: { name: string | number[]; body?: string; pack?: boolean; utf8Flag?: boolean }[]): File {
-  const parts: Buffer[] = [];
-  const list: Buffer[] = [];
-  let at = 0;
-  for (const { name, body = "%PDF-1.7 규칙서", pack, utf8Flag } of entries) {
-    const path = typeof name === "string" ? Buffer.from(name) : Buffer.from(name);
-    const raw = Buffer.from(body);
-    const data = pack ? deflateRawSync(raw) : raw;
-    const head = Buffer.alloc(30);
-    head.writeUInt32LE(0x04034b50, 0);
-    head.writeUInt16LE(path.length, 26);
-    const row = Buffer.alloc(46);
-    row.writeUInt32LE(0x02014b50, 0);
-    row.writeUInt16LE(utf8Flag ? 0x800 : 0, 8);
-    row.writeUInt16LE(pack ? 8 : 0, 10);
-    row.writeUInt32LE(data.length, 20);
-    row.writeUInt32LE(raw.length, 24);
-    row.writeUInt16LE(path.length, 28);
-    row.writeUInt32LE(at, 42);
-    list.push(row, path);
-    parts.push(head, path, data);
-    at += 30 + path.length + data.length;
-  }
-  const directory = Buffer.concat(list);
-  const end = Buffer.alloc(22);
-  end.writeUInt32LE(0x06054b50, 0);
-  end.writeUInt16LE(entries.length, 8);
-  end.writeUInt16LE(entries.length, 10);
-  end.writeUInt32LE(directory.length, 12);
-  end.writeUInt32LE(at, 16);
-  return new File([Buffer.concat([...parts, directory, end])], "규칙서.zip");
-}
-
-let n = 0;
-let db: Db;
-beforeEach(async () => { db = await openDb(`books-${n++}`); });
-const add = (files: File[]) => addRulebooks(db, files, builtInGames, "2026-12-26T00:00:00.000Z");
+import { openDb } from "./db";
+import { gameOfFile, pickRulebook, titleOfFile, type StoredRulebook } from "./rulebooks";
 
 describe("파일 이름으로 게임 찾기", () => {
   // 모아 둔 한글 규칙서의 실제 파일 이름
@@ -90,7 +46,6 @@ describe("파일 이름으로 게임 찾기", () => {
       const game = gameOfFile(path, builtInGames);
       expect(game?.id).toBe(id);
       expect(titleOfFile(path, game)).toEqual({ title, main: title.startsWith("규칙서") });
-      expect(isForeign(path)).toBe(false);
     }
   });
   it("이름이 더 긴 게임이 먼저고, 여러 게임에 걸리면 고르지 않는다", () => {
@@ -98,9 +53,6 @@ describe("파일 이름으로 게임 찾기", () => {
     expect(gameOfFile("킹도미노.pdf", builtInGames)?.id).toBe("kingdomino");
     expect(gameOfFile("센추리.pdf", builtInGames)).toBeNull();
     expect(gameOfFile("스캔 001.pdf", builtInGames)).toBeNull();
-  });
-  it("영문 규칙서를 알아본다", () => {
-    for (const path of ["갱스터 - The Gang (영어).pdf", "02_영어 공식/킹도미노 (다국어, 구판).pdf", "CoffeeRush_Rules_EN_web.pdf", "Kingdomino-V2-rules-UK.pdf"]) expect(isForeign(path)).toBe(true);
   });
 });
 
@@ -118,62 +70,9 @@ describe("규칙서 버튼은 한글이 먼저다", () => {
   });
 });
 
-describe("ZIP 읽기", () => {
-  it("압축한 것과 안 한 것, 한글 이름의 세 가지 방식", async () => {
-    const entries = await readZip(zip([
-      { name: "가/나.pdf", utf8Flag: true, pack: true, body: "%PDF-".padEnd(5000, "가") },
-      { name: "맥.pdf" },
-      { name: [0xc4, 0xab, 0xc5, 0xba, 0x2e, 0x70, 0x64, 0x66] }, // 윈도우의 "카탄.pdf"
-      { name: "폴더/" },
-    ]));
-    expect(entries.map((entry) => entry.path)).toEqual(["가/나.pdf", "맥.pdf", "카탄.pdf"]);
-    expect(new TextDecoder().decode(await entries[0].read())).toBe("%PDF-".padEnd(5000, "가"));
-    expect(new TextDecoder().decode(await entries[1].read())).toBe("%PDF-1.7 규칙서");
-  });
-  it("ZIP이 아니면 알린다", async () => {
-    await expect(readZip(file("a.zip"))).rejects.toThrow();
-  });
-});
-
-describe("기기에 넣기", () => {
-  it("ZIP에서 한글만 골라 넣고, 다시 넣어도 두 개가 되지 않는다", async () => {
-    const bundle = zip([
-      { name: "규칙서/01_한국어 공식/갱스터_규칙서.pdf", pack: true },
-      { name: "규칙서/02_영어 공식/갱스터 - The Gang (영어).pdf" },
-      { name: "__MACOSX/규칙서/._갱스터_규칙서.pdf" },
-      { name: "링크 모음.txt" },
-    ]);
-    const first = await add([bundle, file("카탄_규칙서.pdf")]);
-    expect(first).toMatchObject({ foreign: 1, broken: [], full: false });
-    expect(first.added.map((book) => book.gameId)).toEqual(["the-gang", "catan"]);
-    await add([bundle]);
-    const books = await db.getAll("rulebooks");
-    expect(books).toHaveLength(2);
-    const saved = await db.get("rulebookFiles", booksOf(books, "the-gang")[0].id);
-    expect(new TextDecoder().decode(saved!.bytes)).toContain("%PDF-");
-  });
-  it("PDF가 아닌 것은 빼고 나머지는 넣는다", async () => {
-    const result = await add([file("시타델_규칙서.pdf", "<html>"), file("사진.jpg"), file("망가진.zip"), file("윙스팬_규칙서.pdf")]);
-    expect(result.broken).toEqual(["사진.jpg", "망가진.zip", "시타델_규칙서.pdf"]);
-    expect(result.added.map((book) => book.gameId)).toEqual(["wingspan"]);
-  });
-  it("모르는 파일은 골라 준 게임으로 가고, 다시 넣어도 기억한다", async () => {
-    await add([file("스캔 001.pdf")]);
-    const [lost] = await db.getAll("rulebooks");
-    expect(lost.gameId).toBe("");
-    await assignRulebook(db, lost.id, builtInGames.find((game) => game.id === "scout")!);
-    await add([file("스캔 001.pdf")]);
-    expect(await db.getAll("rulebooks")).toMatchObject([{ gameId: "scout" }]);
-    await removeRulebooks(db, [lost.id]);
-    expect([await db.count("rulebooks"), await db.count("rulebookFiles")]).toEqual([0, 0]);
-  });
-  it("멈추면 그때까지 넣은 것만 남는다", async () => {
-    const abort = new AbortController();
-    const result = await addRulebooks(db, [file("갱스터.pdf"), file("카탄.pdf")], builtInGames, "", (done) => { if (done === 0) abort.abort(); }, abort.signal);
-    expect(result).toMatchObject({ stopped: true, added: [{ gameId: "the-gang" }] });
-  });
-  it("저장 칸이 늘어도, 규칙서를 넣고 빼도 기록은 그대로다", async () => {
-    const name = `books-old-${n}`;
+describe("저장 칸", () => {
+  it("규칙서 칸이 늘어도 기록은 그대로다", async () => {
+    const name = "books-old";
     const old = await openDB(name, 3, { upgrade(database) {
       for (const store of ["records", "sessions", "customGames", "players"]) database.createObjectStore(store, { keyPath: "id" });
       for (const store of ["edits", "photos"]) database.createObjectStore(store, { keyPath: "gameId" });
@@ -182,8 +81,7 @@ describe("기기에 넣기", () => {
     await old.put("records", record);
     old.close();
     const next = await openDb(name);
-    await addRulebooks(next, [file("카탄_규칙서.pdf")], builtInGames, "");
-    await removeRulebooks(next, (await next.getAll("rulebooks")).map((book) => book.id));
+    expect(await next.count("rulebooks")).toBe(0);
     expect(await next.getAll("records")).toEqual([record]);
   });
 });

@@ -33,7 +33,6 @@ export function savedShelf(): Shelf | null {
   }
 }
 export const saveShelf = (shelf: Shelf) => localStorage.setItem(SAVED, JSON.stringify(shelf));
-export const forgetShelf = () => localStorage.removeItem(SAVED);
 
 /** 비밀번호가 바뀌어서 열쇠를 다시 받아야 한다 */
 export class ShelfLocked extends Error {}
@@ -54,7 +53,7 @@ interface ShelfBook {
 
 /**
  * 보관함의 목록을 이 기기의 규칙서 목록에 맞춘다. PDF는 받지 않고, 처음 펼칠 때 받는다.
- * 이 기기에 직접 넣은 같은 이름의 규칙서는 건드리지 않는다.
+ * 예전에 이 기기에 직접 넣은 것도 이름이 같으면 보관함 것으로 바꾼다. 크기가 같으면 넣어 둔 파일을 그대로 쓴다.
  */
 export async function syncShelf(db: Db, shelf: Shelf, games: { id: string; name: string }[], now: string): Promise<void> {
   const { books } = (await (await ask(shelf, "list.json")).json()) as { books: ShelfBook[] };
@@ -65,10 +64,9 @@ export async function syncShelf(db: Db, shelf: Shelf, games: { id: string; name:
     const id = idOfFile(name);
     gone.delete(id);
     const before = await list.get(id);
-    if (before && !before.shelf) continue;
     const game = gameOfFile(name, games);
     // 내용이 바뀐 규칙서는 다음에 펼칠 때 새로 받는다
-    if (before && before.shelf!.hash !== hash) await files.delete(id);
+    if (before && (before.shelf ? before.shelf.hash !== hash : before.size !== size)) await files.delete(id);
     await list.put({ id, gameId: game?.id ?? "", fileName: name, ...titleOfFile(name, game), size, addedAt: before?.addedAt ?? now, shelf: { hash, parts } });
   }
   for (const id of gone) {
