@@ -42,5 +42,5 @@
 
 .sk-sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 40px; }
 .sk-sheet section { display: grid; gap: 18px; align-content: start; }
-.sk-sheet h3 { font-size: 26px; }
+.sk-sheet h3 { font-size: 29px; }
 .sk-bonus-row .hint { font-size: 21px; }
