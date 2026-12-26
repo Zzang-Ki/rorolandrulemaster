@@ -128,8 +128,6 @@ export function play(name: Sound, wait = 0) {
     const start = () => {
       const source = audio.createBufferSource();
       source.buffer = ready;
-      // 똑같은 소리만 되풀이되면 기계 같아서 높이를 아주 조금씩 흔든다
-      if (name !== "win" && name !== "end") source.playbackRate.value = 0.975 + Math.random() * 0.05;
       const gain = audio.createGain();
       gain.gain.value = level;
       source.connect(gain).connect(output!);
