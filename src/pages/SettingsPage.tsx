@@ -8,6 +8,7 @@ import { BackupError, exportBackup, importBackup, parseBackup } from "../core/ba
 import { db, keepStorage, newId } from "../core/db";
 import type { CustomGame } from "../core/library";
 import { gameHash } from "../core/route";
+import { SHELF_URL } from "../core/shelf";
 import { ko } from "../ko";
 import { Page, SettingRow, Switch } from "../ui/bits";
 import { Icon } from "../ui/Icon";
@@ -18,6 +19,7 @@ export function SettingsPage() {
   const { games, customGames, edits, photos, rulebooks, write, toast } = useStore();
   const { ready, waiting } = useOffline();
   const sound = useSoundOn();
+  const shelved = rulebooks.some((book) => book.shelf);
   const t = ko.settings;
   const file = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
@@ -133,7 +135,10 @@ export function SettingsPage() {
             <div><dt>{t.offline}</dt><dd className={ready ? "good" : ""}>{ready && <Icon name="check" size={26} />}{ready ? t.offlineOn : t.offlineOff}</dd></div>
             {persisted !== null && <div><dt>{t.persisted}</dt><dd className={persisted ? "good" : ""}>{persisted && <Icon name="check" size={26} />}{persisted ? t.persistedOn : t.persistedOff}</dd></div>}
             {used !== null && <div><dt>{t.used}</dt><dd>{used > 1e9 ? `${(used / 1e9).toFixed(1)}GB` : `${Math.max(0.1, used / 1e6).toFixed(1)}MB`}</dd></div>}
+            <div><dt>{t.shelf}</dt><dd className={shelved ? "good" : ""}>{shelved && <Icon name="check" size={26} />}{shelved ? t.shelfOn : t.shelfOff}</dd></div>
           </dl>
+          {/* 같은 창에서 연다. 비밀번호를 넣으면 이 앱으로 돌아온다 */}
+          <a className="button" href={SHELF_URL}>{shelved ? t.shelfOpen : t.shelfConnect}</a>
         </section>
         {changed > 0 && (
           <section className="panel erase">

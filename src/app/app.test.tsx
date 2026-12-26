@@ -530,11 +530,15 @@ it("한글 규칙서가 있으면 버튼이 앱 안에서 열고, 부록은 골�
 
 // ───────── 설정 ─────────
 
-it("설정에는 규칙서 이야기가 없다", async () => {
+it("설정의 규칙서 이야기는 이 기기 칸의 보관함 단추뿐이다", async () => {
   await (await db()).put("rulebooks", { id: "b1", gameId: "the-gang", fileName: "갱스터_규칙서.pdf", title: "규칙서", main: true, size: 10, addedAt: "2026-12-25" });
   window.history.replaceState(null, "", "#/settings");
   render(<App />);
   expect(await screen.findByRole("heading", { name: "기록 옮기기" })).toBeTruthy();
+  const device = document.querySelector<HTMLElement>(".device")!;
+  expect(within(device).getByText("아직 연결 안 됨")).toBeTruthy(); // 직접 넣어 둔 것은 연결이 아니다
+  expect(within(device).getByRole("link", { name: "연결하기" }).getAttribute("href")).toMatch(/^https:\/\/rulma-books\.[a-z0-9-]+\.workers\.dev\/$/);
+  device.remove();
   expect(document.querySelector(".settings")!.textContent).not.toMatch(/규칙서|보관함/);
   expect(screen.queryByRole("heading", { name: "지우기" })).toBeNull();
 });

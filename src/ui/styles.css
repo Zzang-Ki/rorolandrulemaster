@@ -391,8 +391,8 @@ tbody tr:last-child > * { border-bottom: 0; }
 .row { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .panel .field { flex: 1; height: 68px; background: var(--cream); }
 .wide, .device, .erase { grid-column: 1 / -1; }
-.device { grid-template-columns: auto 1fr; align-items: center; gap: 48px; }
-.device dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.device { grid-template-columns: auto 1fr auto; align-items: center; gap: 48px; }
+.device dl { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 32px; }
 .device dt { font-size: 22px; color: var(--sub); }
 .device dd { display: flex; align-items: center; gap: 8px; font-size: 25px; font-weight: 600; }
 .device .good .icon { color: var(--teal); }

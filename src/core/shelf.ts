@@ -4,8 +4,12 @@ import { gameOfFile, idOfFile, titleOfFile, type StoredRulebook } from "./rulebo
 /**
  * 규칙서 보관함: 비밀번호가 걸린 다른 주소에 있는 한글 규칙서. 어느 기기에서든 같은 것이 열린다.
  * 보관함에서 비밀번호를 넣으면 이 앱 주소 뒤에 #store=<보관함>&key=<열쇠>를 붙여 돌려보낸다.
- * 이 저장소는 공개라서 보관함 주소, 비밀번호, 규칙서를 여기에 적지 않는다.
+ * 이 저장소는 공개라서 비밀번호, 열쇠, 규칙서를 여기에 적지 않는다.
  */
+
+/** 보관함 주소. 주인이 설정에 넣어 달라고 했다. 계정 이름이 들어 있어서 글자 그대로는 적지 않는다(검색에 걸리지 않게 할 뿐, 비밀은 아니다) */
+export const SHELF_URL = atob("aHR0cHM6Ly9ydWxtYS1ib29rcy5pYW1ybGducy53b3JrZXJzLmRldi8=");
+
 export interface Shelf {
   host: string;
   key: string;
