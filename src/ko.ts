@@ -250,7 +250,7 @@ export const ko = {
     importButton: "불러오기",
     imported: (added: number, updated: number, kept: number) => `새로 ${added}개, 바뀐 것 ${updated}개를 합쳤어요. 그대로 둔 것은 ${kept}개예요.`,
     addGame: "게임 추가",
-    addGameBody: "목록에 없는 게임을 넣고 결과 기록을 써요",
+    addGameBody: "목록에 없는 게임을 넣고 결과를 적어요",
     gameName: "게임 이름",
     add: "추가하기",
     duplicate: "이미 있는 게임이에요",
