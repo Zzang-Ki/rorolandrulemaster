@@ -585,3 +585,14 @@ it("보관함에서 돌아오면 로비에서 연결되고, 규칙서가 앱 안
   expect(await screen.findByText(/^보관함 비밀번호가 바뀌었어요. 크롬으로 books\.example\.workers\.dev/)).toBeTruthy();
   vi.unstubAllGlobals();
 });
+
+it("앱이 켜져 있는 동안 크롬에서 연결해도, 돌아오면 한글 규칙서로 바뀐다", async () => {
+  vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ format: 1, books: [{ name: "갱스터_규칙서.pdf", size: 6, hash: "a", parts: ["a.pdf"] }] })));
+  window.history.replaceState(null, "", "#/game/the-gang");
+  render(<App />);
+  expect(await screen.findByRole("link", { name: "영문 규칙서" })).toBeTruthy();
+  localStorage.setItem("rulma.shelf", JSON.stringify({ host: "books.example.workers.dev", key: "ab".repeat(32) }));
+  document.dispatchEvent(new Event("visibilitychange"));
+  expect(await screen.findByRole("button", { name: "규칙서" })).toBeTruthy();
+  vi.unstubAllGlobals();
+});
