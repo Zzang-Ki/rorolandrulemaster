@@ -28,8 +28,8 @@
 .sk-won output { width: 92px; height: 72px; border-radius: 24px; display: grid; place-items: center; font-weight: 700; font-size: 46px; line-height: 1; }
 .sk-won .hit { background: var(--teal-soft); color: var(--teal); }
 .sk-won .miss { background: var(--red-soft); color: var(--red); }
-.sk-bonus { height: 66px; padding: 0 26px; border-radius: 22px; background: var(--chip); font-size: 25px; color: var(--sub); }
-.sk-bonus.has { background: var(--soft); color: var(--ink); }
+.button.sk-bonus { height: 66px; padding: 0 26px; border-radius: 22px; font-size: 25px; }
+.button.sk-bonus.has { background: var(--soft); box-shadow: 0 4px 0 #e3c878; color: var(--ink); }
 .sk-bonus.lost { opacity: 0.6; text-decoration: line-through; }
 .sk-gain { margin-left: auto; font-size: 30px; font-weight: 700; color: var(--teal); }
 .sk-gain.minus { color: var(--red); }

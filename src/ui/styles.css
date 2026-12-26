@@ -28,6 +28,12 @@
   --orange-edge: 0 6px 0 #d97400, inset 0 4px 0 rgb(255 255 255 / 0.38);
   --teal-face: linear-gradient(180deg, #11929a, #067680);
   --teal-edge: 0 5px 0 #045761, inset 0 3px 0 rgb(255 255 255 / 0.28);
+  --button-face: linear-gradient(180deg, #0c7f87, #06676f);
+  --button-edge: 0 5px 0 #044a52, inset 0 3px 0 rgb(255 255 255 / 0.24);
+  --red-face: linear-gradient(180deg, #c04a31, #a83a23);
+  --red-edge: 0 5px 0 #8a2d1a, inset 0 3px 0 rgb(255 255 255 / 0.24);
+  --off: #e2e6e1;
+  --off-ink: #55696c;
   --bar: #0e464d;
   --bar-chip: #1d5c64;
   --band: #cfe9e4;
@@ -76,18 +82,23 @@ small { font-weight: 500; }
 .tile, .chip, .round {
   height: 60px; border-radius: 24px; background: var(--chip); box-shadow: var(--edge); font-weight: 600; font-size: 23px; white-space: nowrap;
 }
-.tile { display: flex; align-items: center; gap: 10px; padding: 0 22px 0 18px; background: var(--paper); position: relative; }
+.tile { display: flex; align-items: center; gap: 10px; padding: 0 22px 0 18px; position: relative; }
 .chip { min-width: 60px; padding: 0 26px; }
 .round { width: 60px; flex: none; display: grid; place-items: center; }
 .button, .action {
-  height: 88px; padding: 0 36px; border-radius: 26px; background: var(--paper); box-shadow: var(--edge);
+  height: 88px; padding: 0 36px; border-radius: 26px;
   display: inline-flex; align-items: center; justify-content: center; gap: 14px; font-weight: 700; font-size: 29px; white-space: nowrap;
 }
-.button.primary, .action.main { background: var(--orange-face); box-shadow: var(--orange-edge); }
+/* 하는 일이 있는 버튼은 크림이나 흰 바탕에서 바로 보이게 청록에 흰 글씨, 그중 제일 중요한 하나만 주황 */
+.button, .action, .tile { background: var(--button-face); box-shadow: var(--button-edge); color: #fff; }
+.button.primary, .action.main { background: var(--orange-face); box-shadow: var(--orange-edge); color: var(--ink); }
+.button.danger { background: var(--red-face); box-shadow: var(--red-edge); }
 .button.quiet { background: none; box-shadow: none; color: var(--sub); font-size: 25px; }
 .chip.on { background: var(--teal-face); box-shadow: var(--teal-edge); color: #fff; }
 .tile:active:not(:disabled), .chip:active:not(:disabled), .round:active:not(:disabled), .button:active:not(:disabled), .action:active, .card:active, .pick:active, .keypad button:active { transform: translateY(4px); box-shadow: none; }
-.tile:disabled, .round:disabled, .button:disabled, .chip:disabled { opacity: 0.42; box-shadow: none; }
+.button:active:not(:disabled, .quiet), .action:active, .tile:active:not(:disabled) { filter: brightness(0.88); }
+.round:disabled, .chip:disabled, .button.quiet:disabled { opacity: 0.42; box-shadow: none; }
+.button:disabled:not(.quiet), .tile:disabled { background: var(--off); box-shadow: none; color: var(--off-ink); }
 .plain { height: 60px; display: inline-flex; align-items: center; gap: 8px; padding: 0 18px; font-weight: 600; font-size: 23px; color: var(--sub); white-space: nowrap; }
 .search, .field { height: 60px; border-radius: 24px; background: var(--paper); border: 2px solid var(--line); font-size: 23px; user-select: text; }
 .search { border: 0; display: flex; align-items: center; gap: 14px; padding: 0 22px; color: var(--sub); }
@@ -188,7 +199,7 @@ input::placeholder { color: var(--sub); opacity: 1; }
 .game-about dt { font-size: 22px; color: var(--sub); line-height: 1.2; }
 .game-about dd small { color: var(--sub); font-size: 22px; }
 .game-actions { display: flex; gap: 16px; }
-.action { flex: 1; padding: 0; border-radius: 24px; background: var(--chip); font-size: 28px; }
+.action { flex: 1; padding: 0; border-radius: 24px; font-size: 28px; }
 .recent { padding: 0 56px 28px; }
 .recent > h2 { height: 68px; display: flex; align-items: center; font-size: 31px; }
 
@@ -370,11 +381,9 @@ tbody tr:last-child > * { border-bottom: 0; }
 .setting-text h3 { font-size: 26px; line-height: 1.3; }
 .setting-text { display: grid; gap: 4px; }
 .setting-text p { font-size: 22px; line-height: 1.35; }
-.panel .button { flex: none; min-width: 200px; height: 68px; padding: 0 28px; font-size: 25px; background-color: var(--chip); }
-.panel .button.primary { background: var(--orange-face); }
-.panel .button.danger, .sheet .button.danger { background: var(--red-soft); box-shadow: 0 4px 0 #eec4b8; color: var(--red); }
+.panel .button { flex: none; min-width: 200px; height: 68px; padding: 0 28px; font-size: 25px; }
 .switch { flex: none; height: 68px; min-width: 200px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; font-weight: 700; font-size: 25px; color: var(--sub); }
-.switch i { position: relative; width: 104px; height: 60px; border-radius: 30px; background: var(--line); transition: background 0.15s; }
+.switch i { position: relative; width: 104px; height: 60px; border-radius: 30px; background: #7f908e; transition: background 0.15s; }
 .switch i::after { content: ""; position: absolute; left: 6px; top: 6px; width: 48px; height: 48px; border-radius: 50%; background: #fff; box-shadow: 0 3px 0 rgb(21 56 63 / 0.18); transition: transform 0.15s; }
 .switch[aria-checked="true"] { color: var(--teal); }
 .switch[aria-checked="true"] i { background: var(--teal); }
