@@ -1,4 +1,5 @@
 import { sheetGame, type View } from "../kit";
+import { faq } from "./faq";
 import { setup } from "./setup";
 
 const ROLES = [{ id: "sheriff", label: "보안관", only: true }, { id: "deputy", label: "부관" }, { id: "outlaw", label: "무법자" }, { id: "renegade", label: "배신자", only: true }];
@@ -21,6 +22,7 @@ function wrong(view: View): string | null {
 export default sheetGame({
   rulebook: "영어 룰북(4판)",
   setup,
+  faq,
   layout: "rows",
   fields: [
     { id: "dead", label: "탈락", kind: "toggle", page: 4 },

@@ -1,4 +1,5 @@
 import { sheetGame } from "../kit";
+import { faq } from "./faq";
 import { setup } from "./setup";
 
 
@@ -8,6 +9,7 @@ export const target = (conservation: number) => 114 - 2 * Math.min(conservation,
 export default sheetGame({
   rulebook: "한국어 룰북(1.2판)",
   setup,
+  faq,
   fields: [
     { id: "appeal", label: "매력", kind: "number", page: 19, hint: "마지막 점수 카드까지 받은 다음의 칸이에요." },
     {

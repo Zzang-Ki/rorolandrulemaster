@@ -1,4 +1,5 @@
 import { sheetGame, type View } from "../kit";
+import { faq } from "./faq";
 import { setup } from "./setup";
 
 /** 왼쪽에 있는 화가가 먼저다. 같은 수가 나오면 왼쪽이 이긴다. */
@@ -22,6 +23,7 @@ export function values(seasons: number[][]): number[] {
 export default sheetGame({
   rulebook: "한국어 룰북",
   setup,
+  faq,
   rounds: {
     count: 4,
     name: "시즌",

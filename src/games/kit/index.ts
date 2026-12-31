@@ -14,6 +14,7 @@ export const sheetGame = (game: SheetGame): GameModule<State> & { sheet: SheetGa
   setup: game.setup,
   setupOptions: game.setupOptions,
   setupRulebook: game.setupRulebook,
+  faq: game.faq,
   start: (context) => start(game, context),
   summarize: (state, context) => summarize(game, state, context),
   ...(game.outcome && {

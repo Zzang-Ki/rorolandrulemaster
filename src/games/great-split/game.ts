@@ -1,10 +1,12 @@
 import { sheetGame } from "../kit";
+import { faq } from "./faq";
 import { setup } from "./setup";
 
 
 export default sheetGame({
   rulebook: "영어 룰북(2022년)",
   setup,
+  faq,
   fields: [
     { id: "track", label: "명성 트랙", kind: "number", page: 9, hint: "마지막 계산을 하기 전의 점수예요." },
     { id: "tomes", label: "고서", kind: "number", page: 9 },

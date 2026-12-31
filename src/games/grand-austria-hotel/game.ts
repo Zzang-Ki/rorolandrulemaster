@@ -1,4 +1,5 @@
 import { sheetGame } from "../kit";
+import { faq } from "./faq";
 import { setup } from "./setup";
 
 
@@ -7,6 +8,7 @@ const FLOORS = ["f1", "f2", "f3", "f4"];
 export default sheetGame({
   rulebook: "한국어 룰북(2022년)",
   setup,
+  faq,
   fields: [
     { id: "board", label: "점수판", kind: "number", minus: true, page: 12, hint: "게임하는 동안 받은 점수예요." },
     { id: "staff", label: "직원 카드", kind: "number", page: 12, hint: "끝날 때 점수를 주는 직원만 더해요." },

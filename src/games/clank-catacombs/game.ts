@@ -1,4 +1,5 @@
 import { sheetGame, type Look } from "../kit";
+import { faq } from "./faq";
 import { setup } from "./setup";
 
 const counted = (id: string) => (me: Look) => (me.pick("end") === "none" ? 0 : me.n(id));
@@ -6,6 +7,7 @@ const counted = (id: string) => (me: Look) => (me.pick("end") === "none" ? 0 : m
 export default sheetGame({
   rulebook: "한국어 룰북",
   setup,
+  faq,
   fields: [
     {
       id: "end", label: "어떻게 끝났는지", kind: "choice", page: 14, hint: "나온 사람은 임무 완수 토큰 20점을 받아요.",

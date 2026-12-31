@@ -1,4 +1,5 @@
 import { sheetGame, type View } from "../kit";
+import { faq } from "./faq";
 import { setup } from "./setup";
 
 const how = (view: View) => view.shared.pick("how");
@@ -29,6 +30,7 @@ export function spyScore(view: View, id: string): number {
 export default sheetGame({
   rulebook: "영어 룰북",
   setup,
+  faq,
   rounds: {
     layout: "rows",
     fields: [

@@ -1,4 +1,5 @@
 import { sheetGame, type View } from "../kit";
+import { faq } from "./faq";
 import { setup } from "./setup";
 
 /** 손을 턴 순간에 아직 남아 있던 사람 수가 점수다 */
@@ -10,6 +11,7 @@ export function outScore(view: View, id: string): number {
 export default sheetGame({
   rulebook: "영어 룰북(1995년)",
   setup,
+  faq,
   options: [{ id: "kind", name: "자선 점수", kind: "variant" }],
   rounds: {
     name: "판",

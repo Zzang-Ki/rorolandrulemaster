@@ -179,7 +179,8 @@ export const ko = {
     example: "예시",
     page: (page: number) => `룰북 ${page}쪽`,
     basis: (rulebook: string) => `쪽수는 ${rulebook} 기준이에요`,
-    source: (source: string) => `룰북 밖의 내용 · 출처: ${source}`,
+    /** 확장 룰북이나 용어 해설처럼 다른 책이면 책 이름만, 책에 없는 내용이면 그렇다고 적는다 */
+    source: (source: string) => (/룰북|용어 해설/.test(source) ? `출처: ${source}` : `룰북 밖의 내용 · 출처: ${source}`),
   },
   rulebook: {
     opening: "규칙서를 펼치고 있어요",

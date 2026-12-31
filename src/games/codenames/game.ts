@@ -1,4 +1,5 @@
 import { sheetGame, type View } from "../kit";
+import { faq } from "./faq";
 import { setup } from "./setup";
 
 const TEAMS: [string, string] = ["빨간 팀", "파란 팀"];
@@ -11,6 +12,7 @@ export const agents = (view: View, team: string) => (view.shared.pick("first") =
 export default sheetGame({
   rulebook: "한국어 룰북(2015년 구판)",
   setup,
+  faq,
   units: (count) => (count <= 3 ? "together" : { teams: TEAMS }),
   layout: "rows",
   fields: [

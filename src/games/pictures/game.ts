@@ -1,4 +1,5 @@
 import { sheetGame, type View } from "../kit";
+import { faq } from "./faq";
 import { setup } from "./setup";
 
 /** 내가 맞힌 사진 한 장에 1점, 내 사진을 맞힌 사람 한 명에 1점 */
@@ -8,6 +9,7 @@ export const pictureScore = (view: View, id: string) =>
 export default sheetGame({
   rulebook: "영어 룰북",
   setup,
+  faq,
   rounds: {
     count: 5,
     layout: "rows",

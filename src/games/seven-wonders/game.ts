@@ -1,4 +1,5 @@
 import { sheetGame } from "../kit";
+import { faq } from "./faq";
 import { setup } from "./setup";
 
 
@@ -8,6 +9,7 @@ export const science = (counts: number[]) => counts.reduce((sum, n) => sum + n *
 export default sheetGame({
   rulebook: "영어 룰북(2020년 2판)",
   setup,
+  faq,
   fields: [
     { id: "military", label: "군사", kind: "number", minus: true, page: 8, hint: "승리 표식에서 패배 표식을 빼요." },
     { id: "coins", label: "돈", kind: "number", page: 8, hint: "남은 돈 3마다 1점이에요.", points: (me) => Math.floor(me.n("coins") / 3) },

@@ -1,4 +1,5 @@
 import { sheetGame } from "../kit";
+import { faq } from "./faq";
 import { setup } from "./setup";
 
 
@@ -8,6 +9,7 @@ export const loot = (saboteurs: number) => (saboteurs === 0 ? 0 : saboteurs === 
 export default sheetGame({
   rulebook: "영어 룰북(20주년판)",
   setup,
+  faq,
   setupOptions: [{ id: "expansion", name: "확장판 넣기", kind: "expansion" }],
   rounds: {
     count: 3,
