@@ -81,7 +81,7 @@ export function People({ gameId, title, seats, onChange }: { gameId: string; tit
   };
 
   return (
-    <section className="people">
+    <section className={`people${fixing ? " fixing" : ""}`}>
       <h2>{title}</h2>
       <div className="people-names">
         {people.map((one) => {

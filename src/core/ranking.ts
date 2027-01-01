@@ -120,7 +120,7 @@ export function rankingsOf(records: PlayRecord[], games: Rules[]): Rankings {
     },
     games: [...wonBy].flatMap(([gameId, game]) => {
       const wins = Math.max(0, ...game.wins.values());
-      const names = [...game.wins].filter(([, count]) => count === wins).map(([name]) => name);
+      const names = [...game.wins].filter(([, count]) => count === wins).map(([name]) => name).sort((a, b) => a.localeCompare(b, "ko"));
       return wins ? [{ gameId, gameName: game.gameName, plays: game.plays, wins, names }] : [];
     }).sort((a, b) => b.plays - a.plays || a.gameName.localeCompare(b.gameName, "ko")),
   };

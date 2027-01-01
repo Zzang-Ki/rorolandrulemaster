@@ -9,6 +9,8 @@ import { Empty, Page, Thumb } from "../ui/bits";
 
 const KINDS: RankingKind[] = ["rate", "wins", "solo", "team", "coop", "streak", "plays", "games"];
 const t = ko.ranking;
+/** 게임 기록을 보고 돌아와도 보던 랭킹이 그대로 나온다 */
+let lastKind: RankingKind = "rate";
 
 /** 순위를 정한 값: "62%", "14승", "5연승", "32판" */
 function valueText(kind: RankingKind, row: Row): string {
@@ -37,7 +39,7 @@ const nameList = (names: string[]) => (names.length > 2 ? t.others(names[0], nam
 export function RankingPage() {
   const { records, games } = useStore();
   const rankings = useMemo(() => rankingsOf(records, games), [records, games]);
-  const [kind, setKind] = useState<RankingKind>("rate");
+  const [kind, setKind] = useState<RankingKind>(lastKind);
   const leave = () => back("#/");
 
   if (!rankings.rows.wins.length && !rankings.rows.coop.length) {
@@ -55,7 +57,7 @@ export function RankingPage() {
         {KINDS.map((one) => {
           const king = kingOf(one, rankings);
           return (
-            <button key={one} className={`ranking-kind${one === kind ? " on" : ""}`} aria-pressed={one === kind} onClick={() => setKind(one)}>
+            <button key={one} className={`ranking-kind${one === kind ? " on" : ""}`} aria-pressed={one === kind} onClick={() => { lastKind = one; setKind(one); }}>
               <h2>{t.names[one]}</h2>
               {king ? <p><span>{king.who}</span> <b>{king.value}</b></p> : <p className="none">{t.none}</p>}
             </button>
