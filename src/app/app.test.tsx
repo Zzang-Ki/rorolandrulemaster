@@ -274,7 +274,7 @@ it("옛 판을 고칠 때 이름표와 id가 달라도 적어 둔 점수가 그�
 
 // ───────── 랭킹 ─────────
 
-it("랭킹: 기록이 없으면 그렇다고 알려 주고, 있으면 고른 랭킹의 순위를 보여 준다", async () => {
+it("랭킹: 기록이 없으면 그렇다고 알려 주고, 있으면 카드마다 3등까지 보여 준다", async () => {
   const view = render(<App />);
   await press("랭킹");
   expect(window.location.hash).toBe("#/ranking");
@@ -294,14 +294,15 @@ it("랭킹: 기록이 없으면 그렇다고 알려 주고, 있으면 고른 랭
   }
   window.history.replaceState(null, "", "#/ranking");
   render(<App />);
-  expect(await screen.findByText(/3판부터 순위에 올라요/)).toBeTruthy();
-  const rows = () => [...document.querySelectorAll(".ranking-list li")].map((one) => one.textContent);
-  expect(rows()).toEqual(["1등가영4판 중 2승50%", "2등나영3판 중 1승33%", "다영1판 중 1승2판 더 하면 올라와요"]);
-  await press(/^다승 왕/);
-  expect(rows()).toEqual(["1등가영4판2승", "2등나영3판1승", "2등다영1판1승"]);
-  await press(/^팀전 왕/);
-  expect(screen.getByText(/아직 팀전 3판을 채우고/)).toBeTruthy();
-  await press(/^게임별 왕/);
+  expect(await screen.findByText("승률은 3판부터 순위에 올라요")).toBeTruthy();
+  const card = (name: string) => screen.getByRole("region", { name });
+  const rows = (name: string) => within(card(name)).getAllByRole("listitem").map((one) => one.textContent);
+  expect(screen.getAllByRole("region")).toHaveLength(8);
+  expect(rows("승률 왕")).toEqual(["1등50%가영", "2등나영33%"]); // 한 판만 한 다영은 안 나온다
+  expect(rows("다승 왕")).toEqual(["1등2승가영", "2등나영, 다영1승"]);
+  expect(rows("연승 왕")).toEqual(["1등2연승가영"]);
+  expect(card("팀전 왕").textContent).toContain("팀전 3판을 채우면 나와요");
+  expect(rows("게임별 왕")).toEqual(["스카우트가영2승"]);
   await press(/^스카우트/);
   expect(window.location.hash).toBe("#/game/scout/records");
 });

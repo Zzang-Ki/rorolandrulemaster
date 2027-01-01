@@ -45,8 +45,6 @@ export interface Row {
   rank: number | null;
   plays: number;
   wins: number;
-  /** 연승 랭킹에서 지금 이어지는 연승 */
-  now: number;
 }
 
 /** 게임 하나에서 가장 많이 이긴 사람들 */
@@ -75,6 +73,11 @@ function ranked(rows: (Omit<Row, "rank"> & { keys: number[]; ready: boolean })[]
   }));
 }
 
+/** 3등까지를 같은 등수끼리 묶는다. 1등이 둘이면 다음은 3등이라 두 묶음, 1등이 셋이면 한 묶음이다. */
+export function topThree(rows: Row[]): Row[][] {
+  return [1, 2, 3].map((rank) => rows.filter((row) => row.rank === rank)).filter((group) => group.length > 0);
+}
+
 /** 저장된 기록만 보고 모든 랭킹을 매긴다. records는 최근 것이 앞이고, 사람은 이름으로 잇는다. */
 export function rankingsOf(records: PlayRecord[], games: Rules[]): Rankings {
   const byId = new Map(games.map((game) => [game.id, game]));
@@ -88,7 +91,7 @@ export function rankingsOf(records: PlayRecord[], games: Rules[]): Rankings {
   // 승률이 같으면 더 많이 이긴 사람이 앞
   const byRate = (modes: Mode[]) => ranked(tally(modes).map(({ results: _, ...one }) => {
     const value = one.wins / one.plays;
-    return { ...one, value, now: 0, keys: [value, one.wins], ready: one.plays >= MIN_PLAYS };
+    return { ...one, value, keys: [value, one.wins], ready: one.plays >= MIN_PLAYS };
   }));
   const versus = tally(["solo", "team"]);
 
@@ -107,15 +110,15 @@ export function rankingsOf(records: PlayRecord[], games: Rules[]): Rankings {
       solo: byRate(["solo"]),
       team: byRate(["team"]),
       coop: byRate(["coop"]),
-      wins: ranked(versus.map(({ results: _, ...one }) => ({ ...one, value: one.wins, now: 0, keys: [one.wins], ready: true }))),
+      wins: ranked(versus.map(({ results: _, ...one }) => ({ ...one, value: one.wins, keys: [one.wins], ready: true }))),
       streak: ranked(versus.map(({ results, ...one }) => {
         let [best, now] = [0, 0];
         for (const won of results) best = Math.max(best, (now = won ? now + 1 : 0));
-        return { ...one, value: best, now, keys: [best], ready: best > 1 }; // 한 판 이긴 것은 연승이 아니다
+        return { ...one, value: best, keys: [best], ready: best > 1 }; // 한 판 이긴 것은 연승이 아니다
       })),
       plays: ranked(people.map((name) => {
         const mine = plays.filter((play) => play.names.includes(name)).length;
-        return { name, value: mine, plays: mine, wins: 0, now: 0, keys: [mine], ready: true };
+        return { name, value: mine, plays: mine, wins: 0, keys: [mine], ready: true };
       })),
     },
     games: [...wonBy].flatMap(([gameId, game]) => {

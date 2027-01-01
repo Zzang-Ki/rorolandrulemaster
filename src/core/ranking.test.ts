@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { builtInGames } from "../games";
 import type { Log } from "./log";
-import { rankingsOf, type Row } from "./ranking";
+import { rankingsOf, topThree, type Row } from "./ranking";
 import type { PlayRecord } from "./session";
 
 let n = 0;
@@ -67,7 +67,16 @@ it("혼자 한 판, 진 사람만 적는 게임, 날짜만 적은 기록은 승�
 it("연승은 날짜 순서로 가장 긴 것을 세고, 한 판 이긴 것은 연승이 아니다", () => {
   const two = ["가영", "나영"];
   const { rows } = rank(...["가영", "가영", "가영", "나영", "가영", "가영"].map((name) => won("scout", two, name)));
-  expect(rows.streak).toMatchObject([{ name: "가영", value: 3, now: 2, rank: 1 }, { name: "나영", value: 1, rank: null }]);
+  expect(rows.streak).toMatchObject([{ name: "가영", value: 3, rank: 1 }, { name: "나영", value: 1, rank: null }]);
+});
+
+it("3등까지만 같은 등수끼리 묶는다", () => {
+  const names = (ranks: (number | null)[]) => topThree(ranks.map((rank, i) => ({ name: `${i}`, rank, value: 1, plays: 3, wins: 1 }))).map((group) => group.map((row) => row.name).join(""));
+  expect(names([1, 2, 3, 4, null])).toEqual(["0", "1", "2"]);
+  expect(names([1, 1, 3, 4])).toEqual(["01", "2"]);
+  expect(names([1, 2, 2, 2, 5])).toEqual(["0", "123"]);
+  expect(names([1, 1, 1, 4])).toEqual(["012"]);
+  expect(names([null, null])).toEqual([]);
 });
 
 it("아무도 못 이겼으면 1등도 없다", () => {
