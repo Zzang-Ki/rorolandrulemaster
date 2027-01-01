@@ -11,7 +11,7 @@ import { Icon, SCORING_ICON } from "./Icon";
 const SHOWN = 6;
 
 /**
- * 어느 화면에서든 맨 위에 있는 줄: 로고(홈으로), 가운데 게임 찾기, 하던 게임 이어하기, 설정.
+ * 어느 화면에서든 맨 위에 있는 줄: 로고(홈으로), 가운데 게임 찾기, 하던 게임 이어하기, 랭킹, 설정.
  * 로비에서는 찾는 말이 목록을 바로 거르고, 다른 화면에서는 아래로 찾은 게임이 뜬다.
  */
 export function TopBar({ route, words, onWords, onHome }: { route: Route; words: string; onWords: (words: string) => void; onHome: () => void }) {
@@ -86,6 +86,7 @@ export function TopBar({ route, words, onWords, onHome }: { route: Route; words:
             <Icon name={SCORING_ICON[resumeScoring]} /><span>{t.resume(resume.gameName, resumeScoring)}</span>
           </button>
         )}
+        <Tile icon="trophy" onClick={() => { leave(); go("#/ranking"); }}>{t.ranking}</Tile>
         <Tile icon="cog" dot={!!waiting} label={waiting ? t.settingsNew : undefined} onClick={() => { leave(); go("#/settings"); }}>{t.settings}</Tile>
       </div>
     </header>

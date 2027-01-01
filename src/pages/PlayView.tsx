@@ -3,7 +3,7 @@ import { go, handedOptions, openFaq } from "../app/nav";
 import { useStore } from "../app/store";
 import { newId } from "../core/db";
 import type { Game } from "../core/library";
-import { changeRoster, peopleOf, playedNow } from "../core/roster";
+import { keepPeople } from "../core/people";
 import { gameHash } from "../core/route";
 import { change, finish, startSession, undo, upgrade, type PlayRecord, type Session } from "../core/session";
 import type { GameModule, PlayContext, Player } from "../games/types";
@@ -89,14 +89,14 @@ export function PlayView({ game, module, onBack }: { game: Game; module: GameMod
 }
 
 function Starter({ game, module, onBack, onStart }: { game: Game; module: GameModule; onBack: () => void; onStart: (context: PlayContext) => void }) {
-  const { rosters, records, write } = useStore();
+  const { write } = useStore();
   const t = ko.play;
   const [seats, setSeats] = useState<Player[]>([]);
   const [options, setOptions] = useState<string[]>(handedOptions);
   const min = game.players?.min ?? 1;
   const max = game.players?.max ?? Infinity;
   const start = async () => {
-    await write((db) => changeRoster(db, game.id, peopleOf(game.id, rosters, records), playedNow(seats), now()));
+    await write((db) => keepPeople(db, seats, now()));
     onStart({ players: seats, options });
   };
 

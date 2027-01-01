@@ -22,7 +22,7 @@ export function canSwitch(moment: Moment, justCameHome = false): boolean {
   const route = parseRoute(moment.hash);
   if (justCameHome && route.page === "home") return true;
   if (!moment.hidden || route.page === "settings") return false;
-  return route.page === "home" || route.section === "menu" || route.section === "faq" || route.section === "records";
+  return route.page === "home" || route.page === "ranking" || route.section === "menu" || route.section === "faq" || route.section === "records";
 }
 
 export type Found = "new" | "latest" | "failed";

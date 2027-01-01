@@ -3,6 +3,7 @@ import { parseRoute } from "../core/route";
 import { ko } from "../ko";
 import { GamePages } from "../pages/GamePages";
 import { Lobby } from "../pages/Lobby";
+import { RankingPage } from "../pages/RankingPage";
 import { SettingsPage } from "../pages/SettingsPage";
 import { TopBar } from "../ui/TopBar";
 import { go, useHash } from "./nav";
@@ -56,6 +57,7 @@ function Screens() {
           <Lobby ref={lobby} words={words} onWords={setWords} />
         </div>
         {route.page === "game" && <GamePages key={route.gameId} route={route} />}
+        {route.page === "ranking" && <RankingPage />}
         {route.page === "settings" && <SettingsPage />}
       </div>
     </>

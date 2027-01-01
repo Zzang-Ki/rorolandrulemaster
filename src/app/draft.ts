@@ -12,6 +12,20 @@ export function readDraft<T>(id: string): T | null {
   return null;
 }
 
+/** 이름을 고치면 적다 만 판 속의 이름도 모두 바꾼다 */
+export function renameInDrafts(before: string, after: string) {
+  try {
+    for (const key of Object.keys(localStorage).filter((one) => one.startsWith(KEY))) {
+      const saved = JSON.parse(localStorage.getItem(key)!) as { at: number; value: { seats?: { name: string }[] } };
+      if (!saved.value.seats?.some((seat) => seat.name === before)) continue;
+      const seats = saved.value.seats.map((seat) => (seat.name === before ? { ...seat, name: after } : seat));
+      localStorage.setItem(key, JSON.stringify({ ...saved, value: { ...saved.value, seats } }));
+    }
+  } catch {
+    // 못 읽으면 그대로 둔다
+  }
+}
+
 export function keepDraft(id: string, value: unknown) {
   try {
     if (value === null) localStorage.removeItem(KEY + id);

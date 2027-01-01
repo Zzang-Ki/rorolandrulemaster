@@ -97,6 +97,8 @@ export interface GameInfo {
   result?: ResultKind;
   /** result가 winner일 때. one: 딱 한 명 / any: 여러 명이 이기거나 아무도 못 이길 수 있다 */
   winners?: "one" | "any";
+  /** 결과를 편으로 묻지 않아도 이 인원부터는 편을 지어 하는 게임. 랭킹에서 팀전으로 센다 */
+  teamsFrom?: number;
   /** 무엇을 적으면 되는지, 동점이면 어떻게 하는지 */
   resultNote?: string;
   tieBreak?: string;

@@ -6,7 +6,7 @@ import { BackupError, exportBackup, importBackup, parseBackup } from "./backup";
 import { openDB } from "idb";
 import { openDb, type Db } from "./db";
 import { placesOf } from "./log";
-import { peopleOf } from "./roster";
+import { gatherPeople, inOrder, keepPeople, nameInUse, renamePerson } from "./people";
 import { change, finish, lastPlayedMap, startSession, undo, UNDO_LIMIT, upgrade } from "./session";
 
 const module = fakeGame as unknown as GameModule;
@@ -124,11 +124,104 @@ describe("0.2.1 버전에서 쓰던 기록", () => {
   });
   it("그때 내보낸 파일도 그대로 읽는다", async () => {
     const file = { app: "rulma", format: 1, exportedAt: at(5), records: [record, played], sessions: [], edits: [], customGames: [], players: [saved] };
-    expect(await importBackup(db, parseBackup(JSON.stringify(file)))).toEqual({ added: 2, updated: 0, kept: 0 });
-    // 함께 쓰던 이름은 그 게임의 전적에서 찾는다
-    expect(peopleOf("fake", await db.getAll("rosters"), await db.getAll("records")).map((one) => one.name)).toEqual(["가영", "나영"]);
-    expect(peopleOf("scout", await db.getAll("rosters"), await db.getAll("records"))).toEqual([]);
+    expect(await importBackup(db, parseBackup(JSON.stringify(file)))).toEqual({ added: 4, updated: 0, kept: 0 });
+    // 이름표가 없던 때의 이름은 기록에서 찾는다
+    expect((await db.getAll("people")).map((one) => one.name)).toEqual(["가영", "나영"]);
     expect(await db.get("records", "s9")).toEqual(record);
+  });
+});
+
+/** 0.14.0 버전이 만들던 저장소 모양 그대로 */
+async function open014(name: string) {
+  return openDB(name, 5, {
+    upgrade(db) {
+      const records = db.createObjectStore("records", { keyPath: "id" });
+      records.createIndex("gameId", "gameId");
+      records.createIndex("playedAt", "playedAt");
+      for (const store of ["sessions", "customGames", "players", "rulebooks", "rulebookFiles"]) db.createObjectStore(store, { keyPath: "id" });
+      for (const store of ["edits", "photos", "rosters"]) db.createObjectStore(store, { keyPath: "gameId" });
+    },
+  });
+}
+
+describe("게임마다 이름이 따로 있던 0.14.0에서 올라올 때", () => {
+  const won = (id: string, gameId: string, minute: number, names: [string, string][]) => ({
+    id, gameId, gameName: gameId, kind: "log" as const, playedAt: at(minute), updatedAt: at(minute), options: [],
+    players: names.map(([pid, name]) => ({ id: pid, name })), log: { type: "winner" as const, picked: [names[0][0]] },
+  });
+  // 같은 사람이 게임마다 다른 id로 있다. 다영은 스카우트 이름표에서 뺀 사람
+  const records = [won("r1", "scout", 1, [["s1", "가영"], ["s2", "다영"]]), won("r2", "red-room", 2, [["r1", "나영"], ["r2", "가영"]]), won("r3", "catan", 3, [["c1", "라영"], ["c2", "가영"]])];
+  const rosters = [
+    { gameId: "scout", people: [{ id: "s1", name: "가영" }], updatedAt: at(4) },
+    { gameId: "red-room", people: [{ id: "r1", name: "나영" }, { id: "r2", name: "가영" }, { id: "r3", name: "마영" }], updatedAt: at(5) },
+  ];
+  const session = { ...begin("s1"), players: [{ id: "x1", name: "가영" }, { id: "x2", name: "바영" }], updatedAt: at(6) };
+
+  it("같은 이름은 한 사람으로 모이고, 기록과 하던 판과 옛 이름표는 한 글자도 바뀌지 않는다", async () => {
+    const name = `v014-${n++}`;
+    const old = await open014(name);
+    for (const record of records) await old.put("records", record);
+    for (const roster of rosters) await old.put("rosters", roster);
+    await old.put("sessions", session);
+    old.close();
+    const now = await openDb(name);
+    expect((await now.getAll("people")).map((one) => one.name).sort()).toEqual(["가영", "나영", "라영", "마영", "바영"]);
+    expect(await now.getAll("records")).toEqual(records);
+    expect(await now.getAll("sessions")).toEqual([session]);
+    expect((await now.getAll("rosters")).sort((a, b) => b.gameId.localeCompare(a.gameId))).toEqual(rosters);
+    // 다시 열어도 그대로이고, 뺀 사람이 되살아나지 않는다
+    await now.delete("people", "마영");
+    now.close();
+    expect((await (await openDb(name)).getAll("people"))).toHaveLength(4);
+  });
+  it("아무것도 없어도 열린다", async () => {
+    const name = `v014-${n++}`;
+    (await open014(name)).close();
+    expect(await (await openDb(name)).getAll("people")).toEqual([]);
+  });
+  it("그때 내보낸 파일도 이름을 하나로 모아 읽는다", async () => {
+    const file = { app: "rulma", format: 4, exportedAt: at(9), records, sessions: [], edits: [], customGames: [], photos: [], rosters };
+    await importBackup(db, parseBackup(JSON.stringify(file)));
+    expect((await db.getAll("people")).map((one) => one.name).sort()).toEqual(["가영", "나영", "라영", "마영"]);
+    expect(await db.count("rosters")).toBe(0);
+  });
+  it("이 게임을 최근에 한 사람이 앞에 온다", () => {
+    const people = gatherPeople(rosters, records, [session]);
+    const recent = [...records].reverse();
+    expect(inOrder(people, recent, "scout").map((one) => one.name)).toEqual(["가영", "라영", "나영", "마영", "바영"]);
+    expect(inOrder(people, recent, "red-room")[0].name).toBe("나영");
+  });
+
+  const fill = async () => {
+    for (const record of records) await db.put("records", record);
+    await db.put("sessions", session);
+    await keepPeople(db, [{ id: "a", name: "가영" }, { id: "b", name: "나영" }], at(7));
+    await keepPeople(db, [{ id: "z", name: "가영" }], at(8)); // 이미 있으면 그대로 둔다
+  };
+  const names = async () => (await db.getAll("records")).map((one) => one.players.map((player) => player.name).join());
+  it("이름을 고치면 모든 게임의 기록과 하던 판에서 바뀌고, 되돌릴 수 있다", async () => {
+    await fill();
+    const undo = await renamePerson(db, "가영", "하영", at(9));
+    expect(await names()).toEqual(["하영,다영", "나영,하영", "라영,하영"]);
+    expect((await db.get("sessions", "s1"))!.players[0]).toEqual({ id: "x1", name: "하영" });
+    expect(await db.getAll("people")).toMatchObject([{ id: "b", name: "나영" }, { id: "a", name: "하영" }]);
+    await undo(db);
+    expect(await db.getAll("records")).toEqual(records);
+    expect(await db.getAll("sessions")).toEqual([session]);
+    expect(await db.getAll("people")).toMatchObject([{ id: "a", name: "가영" }, { id: "b", name: "나영" }]);
+  });
+  it("같이 한 적이 없으면 한 사람으로 합칠 수 있고, 되돌릴 수 있다", async () => {
+    await fill();
+    const [people, games] = [await db.getAll("people"), await db.getAll("records")];
+    expect(nameInUse("가영", "나영", people, games)).toBe("together");
+    expect(nameInUse("다영", "나영", people, games)).toBe("same"); // 이름표에는 없어도 기록에 있다
+    expect(nameInUse("하영", "나영", people, games)).toBe("free");
+    const undo = await renamePerson(db, "나영", "다영", at(9));
+    expect(await names()).toEqual(["가영,다영", "다영,가영", "라영,가영"]);
+    await db.delete("records", "r2"); // 되돌리기 전에 지운 판은 되살아나지 않는다
+    await undo(db);
+    expect(await names()).toEqual(["가영,다영", "라영,가영"]);
+    expect((await db.getAll("people")).map((one) => one.name)).toEqual(["가영", "나영"]);
   });
 });
 
@@ -140,7 +233,7 @@ describe("내보내기와 불러오기", () => {
     await db.put("sessions", change(begin("s2"), { p1: 2, p2: 2 }, at(2)));
     await db.put("edits", { gameId: "red-room", difficulty: 3, updatedAt: at(1) });
     await db.put("customGames", { id: "c1", name: "새 게임", createdAt: at(1), updatedAt: at(1) });
-    await db.put("rosters", { gameId: "fake", people: [{ id: "p1", name: "가영" }], updatedAt: at(1) });
+    await db.put("people", { id: "p1", name: "가영", updatedAt: at(1) });
     await db.put("photos", { gameId: "catan", data: "data:image/jpeg;base64,AAAA", updatedAt: at(1) });
     const text = JSON.stringify(await exportBackup(db, at(3)));
     const other = await openDb(`other-${n++}`);
@@ -184,7 +277,8 @@ describe("내보내기와 불러오기", () => {
     ["다른 앱 파일", JSON.stringify({ app: "futsal" })],
     ["망가진 기록", JSON.stringify({ app: "rulma", format: 1, records: [{ id: "x" }], sessions: [], edits: [], customGames: [], players: [] })],
     ["빠진 칸", JSON.stringify({ app: "rulma", format: 1, records: [] })],
-    ["더 새로운 형식", JSON.stringify({ app: "rulma", format: 5 })],
+    ["더 새로운 형식", JSON.stringify({ app: "rulma", format: 6 })],
+    ["망가진 이름표", JSON.stringify({ app: "rulma", format: 4, records: [], sessions: [], edits: [], customGames: [], photos: [], rosters: [{ gameId: "x", people: [{ id: 1 }], updatedAt: "2026-12-25" }] })],
     ["사진이 아닌 것", JSON.stringify({ app: "rulma", format: 3, records: [], sessions: [], edits: [], customGames: [], players: [], photos: [{ gameId: "x", data: "https://example.com", updatedAt: "2026-12-25" }] })],
   ])("%s은 받지 않는다", (_, text) => expect(() => parseBackup(text)).toThrow(BackupError));
 });

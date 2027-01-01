@@ -1,48 +1,50 @@
 import { editFromFiveLevels, type CustomGame, type GameEdit } from "./library";
 import type { Db, Photo } from "./db";
-import type { Roster } from "./roster";
+import { gatherPeople, type Person, type Roster } from "./people";
 import type { PlayRecord, Session } from "./session";
 
 export interface Backup {
   app: "rulma";
-  format: 4;
+  format: 5;
   exportedAt: string;
   records: PlayRecord[];
   sessions: Session[];
   edits: GameEdit[];
   customGames: CustomGame[];
-  rosters: Roster[];
+  people: Person[];
   photos: Photo[];
 }
 
-const STORES = ["records", "sessions", "edits", "customGames", "rosters", "photos"] as const;
+const STORES = ["records", "sessions", "edits", "customGames", "people", "photos"] as const;
 type StoreName = (typeof STORES)[number];
-const KEY: Record<StoreName, string> = { records: "id", sessions: "id", edits: "gameId", customGames: "id", rosters: "gameId", photos: "gameId" };
+const KEY: Record<StoreName, string> = { records: "id", sessions: "id", edits: "gameId", customGames: "id", people: "name", photos: "gameId" };
 
 export class BackupError extends Error {}
 
 export async function exportBackup(db: Db, now: string): Promise<Backup> {
   const tx = db.transaction(STORES, "readonly");
-  const [records, sessions, edits, customGames, rosters, photos] = await Promise.all([
+  const [records, sessions, edits, customGames, people, photos] = await Promise.all([
     tx.objectStore("records").getAll(),
     tx.objectStore("sessions").getAll(),
     tx.objectStore("edits").getAll(),
     tx.objectStore("customGames").getAll(),
-    tx.objectStore("rosters").getAll(),
+    tx.objectStore("people").getAll(),
     tx.objectStore("photos").getAll(),
   ]);
-  return { app: "rulma", format: 4, exportedAt: now, records, sessions, edits, customGames, rosters, photos };
+  return { app: "rulma", format: 5, exportedAt: now, records, sessions, edits, customGames, people, photos };
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const isDate = (value: unknown) => typeof value === "string" && !Number.isNaN(Date.parse(value));
 
+const isPlayers = (players: unknown) =>
+  Array.isArray(players) && players.every((p) => isObject(p) && typeof p.id === "string" && typeof p.name === "string");
+const BROKEN = "파일이 망가져 있어서 불러오지 않았어요. 지금 기록은 그대로예요.";
+
 function validRow(store: StoreName, row: unknown): boolean {
   if (!isObject(row) || typeof row[KEY[store]] !== "string" || !row[KEY[store]] || !isDate(row.updatedAt)) return false;
-  const hasPlayers = (players = row.players) =>
-    Array.isArray(players) &&
-    players.every((p) => isObject(p) && typeof p.id === "string" && typeof p.name === "string");
+  const hasPlayers = () => isPlayers(row.players);
   const text = (...keys: string[]) => keys.every((key) => typeof row[key] === "string");
   switch (store) {
     case "records":
@@ -54,8 +56,8 @@ function validRow(store: StoreName, row: unknown): boolean {
         Array.isArray(row.options) && typeof row.moduleVersion === "number";
     case "customGames":
       return text("name");
-    case "rosters":
-      return hasPlayers(row.people);
+    case "people":
+      return text("id");
     case "photos":
       return text("data") && (row.data as string).startsWith("data:image/");
     case "edits":
@@ -72,22 +74,26 @@ export function parseBackup(text: string): Backup {
     throw new BackupError("룰마 기록 파일이 아니에요.");
   }
   if (!isObject(data) || data.app !== "rulma") throw new BackupError("룰마 기록 파일이 아니에요.");
-  if (typeof data.format !== "number" || data.format > 4) {
+  if (typeof data.format !== "number" || data.format > 5) {
     throw new BackupError("더 새로운 룰마에서 만든 파일이에요. 앱을 새 버전으로 바꾼 뒤 다시 불러와 주세요.");
   }
   if (data.format < 3) data.photos = []; // 사진은 format 3부터 있다
-  if (data.format < 4) data.rosters = []; // 그 전에는 모든 게임이 이름을 함께 썼다. 게임별 이름은 기록에서 찾는다
+  // 이름표(people)는 format 5부터 있다. 4에는 게임마다 따로(rosters), 그 전에는 없어서 기록에서 찾는다
+  const rosters = data.format === 4 ? data.rosters : [];
+  if (data.format < 5) data.people = [];
   for (const store of STORES) {
     const rows = data[store];
     if (!Array.isArray(rows) || !rows.every((row) => validRow(store, row))) {
-      throw new BackupError("파일이 망가져 있어서 불러오지 않았어요. 지금 기록은 그대로예요.");
+      throw new BackupError(BROKEN);
     }
   }
+  if (!Array.isArray(rosters) || !rosters.every((row) => isObject(row) && typeof row.gameId === "string" && isDate(row.updatedAt) && isPlayers(row.people))) throw new BackupError(BROKEN);
   const backup = data as unknown as Backup;
+  if (data.format < 5) backup.people = gatherPeople(rosters as unknown as Roster[], backup.records, backup.sessions);
   // format 1은 난이도가 다섯 단계였다
   if (data.format === 1) backup.edits = backup.edits.map(editFromFiveLevels);
-  const { records, sessions, edits, customGames, rosters, photos, exportedAt } = backup;
-  return { app: "rulma", format: 4, exportedAt, records, sessions, edits, customGames, rosters, photos };
+  const { records, sessions, edits, customGames, people, photos, exportedAt } = backup;
+  return { app: "rulma", format: 5, exportedAt, records, sessions, edits, customGames, people, photos };
 }
 
 export interface ImportResult {

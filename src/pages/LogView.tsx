@@ -4,7 +4,7 @@ import { useStore } from "../app/store";
 import { newId } from "../core/db";
 import type { Game } from "../core/library";
 import { logTypeOf, manyWinners, rankScores, topTie, type Log, type LogType } from "../core/log";
-import { changeRoster, peopleOf, playedNow } from "../core/roster";
+import { keepPeople } from "../core/people";
 import type { PlayRecord } from "../core/session";
 import type { Player } from "../games/types";
 import { ko } from "../ko";
@@ -71,7 +71,7 @@ export function LogView({ game, recordId, onBack }: { game: Game; recordId?: str
 }
 
 function LogForm({ game, old, seats: first, onBack, onSaved, onRestart }: { game: Game; old?: PlayRecord; seats: Player[]; onBack: () => void; onSaved: (record: PlayRecord) => void; onRestart: () => void }) {
-  const { rosters, records, write, toast } = useStore();
+  const { write, toast } = useStore();
   const t = ko.log;
   const draftId = old?.id ?? game.id;
   const [clean] = useState(() => blank(game, first, old));
@@ -121,7 +121,7 @@ function LogForm({ game, old, seats: first, onBack, onSaved, onRestart }: { game
     const saved = await write(async (db) => {
       await db.put("records", record);
       // 옛 판을 고칠 때는 그 사이에 뺀 이름을 되살리지 않는다
-      if (!old) await changeRoster(db, game.id, peopleOf(game.id, rosters, records), playedNow(seats), at.toISOString());
+      if (!old) await keepPeople(db, seats, at.toISOString());
     });
     if (!saved) return;
     keepDraft(draftId, null);

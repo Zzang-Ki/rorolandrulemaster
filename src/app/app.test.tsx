@@ -191,13 +191,10 @@ it("순서를 적는 게임은 마지막 한 명이 저절로 채워지고, 다 
   const [first] = await records();
   expect(first.log?.order?.map((id) => first.players.find((one) => one.id === id)!.name)).toEqual(["나영", "가영", "다영"]);
   view.unmount();
-  // 다른 게임에서 한 사람은 나오지 않는다
+  // 다른 게임에서 저장한 사람도 바로 고른다
   window.history.replaceState(null, "", "#/game/spirit-island/log");
   render(<App />);
-  await screen.findByRole("textbox", { name: "새 이름" });
-  expect(screen.queryByRole("button", { name: "가영" })).toBeNull();
-  await addPlayer("가영");
-  expect(screen.getByRole("textbox", { name: "새 이름" })).toBeTruthy(); // 여러 명을 이어서 적는다
+  await press("가영");
   await addPlayer("라영");
   await press("졌어요");
   await press("저장");
@@ -205,43 +202,108 @@ it("순서를 적는 게임은 마지막 한 명이 저절로 채워지고, 다 
   expect((await records()).find((one) => one.gameId === "spirit-island")?.players).toHaveLength(2);
 });
 
-it("이름은 게임마다 따로 있고, 고치면 그 게임의 전적도 바뀌고, 빼도 전적은 남는다", async () => {
-  const at = "2026-11-01T03:00:00.000Z";
-  const old = (id: string, gameId: string, names: string[]) => ({
-    id, gameId, gameName: gameId, kind: "log" as const, playedAt: at, updatedAt: at, options: [],
-    players: names.map((name) => ({ id: `id-${name}`, name })), log: { type: "winner" as const, picked: [`id-${names[0]}`] },
+it("이름은 모든 게임이 함께 쓰고, 고치면 모든 기록이 바뀌고, 빼도 기록은 남는다", async () => {
+  const at = (day: number) => `2026-11-0${day}T03:00:00.000Z`;
+  // 0.14까지는 같은 사람도 게임마다 id가 달랐다
+  const old = (id: string, gameId: string, day: number, names: string[]) => ({
+    id, gameId, gameName: gameId, kind: "log" as const, playedAt: at(day), updatedAt: at(day), options: [],
+    players: names.map((name) => ({ id: `${gameId}-${name}`, name })), log: { type: "winner" as const, picked: [`${gameId}-${names[0]}`] },
   });
   const database = await db();
-  await database.put("records", { ...old("r1", "red-room", ["가영", "나영"]), details: [{ label: "역할", text: "보안관 가영 / 무법자 나영" }] });
-  await database.put("records", old("r2", "scout", ["가영", "다영"]));
+  await database.put("records", { ...old("r1", "red-room", 2, ["가영", "나영"]), details: [{ label: "역할", text: "보안관 가영 / 무법자 나영" }] });
+  await database.put("records", old("r2", "scout", 1, ["가영", "다영"]));
+  for (const name of ["다영", "가영", "나영"]) await database.put("people", { id: `scout-${name}`, name, updatedAt: at(1) });
   window.history.replaceState(null, "", "#/game/red-room/log");
   render(<App />);
   const names = () => [...document.querySelectorAll(".people-names .chip")].map((one) => one.textContent);
   await screen.findByRole("button", { name: "가영" });
-  expect(names()).toEqual(["가영", "나영"]);
+  expect(names()).toEqual(["가영", "나영", "다영"]); // 이 게임을 한 사람이 앞
   await press("가영");
   await press("이름 고치기·빼기");
-  // 이미 있는 이름으로는 못 바꾼다
+  // 한 판에 같이 있던 사람의 이름으로는 못 바꾼다
   await press("가영 이름 고치기");
   const box = () => screen.getByRole("textbox", { name: "가영의 새 이름" });
   await user.clear(box());
   await user.type(box(), "나영{Enter}");
-  expect(screen.getByText("이미 있는 이름이에요")).toBeTruthy();
+  expect(screen.getByText(/이미 있는 이름이에요. 한 판에 같이/)).toBeTruthy();
   await user.clear(box());
   await user.type(box(), "라영{Enter}");
   await waitFor(async () => expect((await database.get("records", "r1"))!.players[0].name).toBe("라영"));
   expect((await database.get("records", "r1"))!.details![0].text).toBe("보안관 라영 / 무법자 나영");
-  expect((await database.get("records", "r2"))!.players[0].name).toBe("가영");
-  // 빼기와 되돌리기
-  await press("나영 빼기");
-  await waitFor(async () => expect((await database.get("rosters", "red-room"))!.people.map((one) => one.name)).toEqual(["라영"]));
+  expect((await database.get("records", "r2"))!.players[0].name).toBe("라영");
+  // 다르게 적은 같은 사람은 합치고, 되돌릴 수 있다
+  await press("나영 이름 고치기");
+  await user.clear(screen.getByRole("textbox", { name: "나영의 새 이름" }));
+  await user.type(screen.getByRole("textbox", { name: "나영의 새 이름" }), "다영{Enter}");
+  expect((await database.get("records", "r1"))!.players[1].name).toBe("나영"); // Enter만으로는 합치지 않는다
+  await press("같은 사람이라면 합치기");
+  await waitFor(async () => expect((await database.get("records", "r1"))!.players[1].name).toBe("다영"));
   await press("되돌리기");
-  await waitFor(async () => expect((await database.get("rosters", "red-room"))!.people.map((one) => one.name)).toEqual(["라영", "나영"]));
+  await waitFor(async () => expect((await database.get("records", "r1"))!.players[1].name).toBe("나영"));
+  // 빼기와 되돌리기
+  const list = async () => (await database.getAll("people")).map((one) => one.name);
+  await press("나영 빼기");
+  await waitFor(async () => expect(await list()).toEqual(["다영", "라영"]));
+  await press("되돌리기");
+  await waitFor(async () => expect(await list()).toEqual(["나영", "다영", "라영"]));
   await press("나영 빼기");
   await press("다 고쳤어요");
-  expect(names()).toEqual(["라영"]);
+  await waitFor(() => expect(names()).toEqual(["라영", "다영"]));
   expect((await screen.findAllByRole("button", { name: "라영" }))[0].getAttribute("aria-pressed")).toBe("true"); // 고르던 것은 그대로
   expect((await database.get("records", "r1"))!.players).toHaveLength(2);
+});
+
+it("옛 판을 고칠 때 이름표와 id가 달라도 적어 둔 점수가 그대로 있다", async () => {
+  const at = "2026-11-01T03:00:00.000Z";
+  const database = await db();
+  await database.put("records", { id: "r1", gameId: "splendor", gameName: "스플렌더", kind: "log", playedAt: at, updatedAt: at, options: [], players: [{ id: "old1", name: "가영" }, { id: "old2", name: "나영" }], log: { type: "high", scores: { old1: 15, old2: 9 } } });
+  for (const [id, name] of [["new1", "가영"], ["old1", "나영"], ["old2", "다영"]]) await database.put("people", { id, name, updatedAt: at });
+  window.history.replaceState(null, "", "#/game/splendor/log/r1");
+  render(<App />);
+  expect((await screen.findByRole("button", { name: "가영 점수" })).textContent).toContain("15");
+  await press("나영");
+  await press("나영");
+  expect(screen.getByRole("button", { name: "나영 점수" }).textContent).toContain("9");
+  await press("다영"); // 이름표의 id가 이 판의 다른 사람과 겹친다
+  await press("저장");
+  await waitFor(async () => expect((await database.get("records", "r1"))!.players.map((one) => one.name)).toEqual(["가영", "나영", "다영"]));
+  const { players, log } = (await database.get("records", "r1"))!;
+  expect(new Set(players.map((one) => one.id)).size).toBe(3);
+  expect(log!.scores).toEqual({ old1: 15, old2: 9 });
+});
+
+// ───────── 랭킹 ─────────
+
+it("랭킹: 기록이 없으면 그렇다고 알려 주고, 있으면 고른 랭킹의 순위를 보여 준다", async () => {
+  const view = render(<App />);
+  await press("랭킹");
+  expect(window.location.hash).toBe("#/ranking");
+  expect(await screen.findByText("아직 랭킹이 없어요")).toBeTruthy();
+  await press("게임 고르러 가기");
+  expect(window.location.hash).toBe("#/");
+  view.unmount();
+
+  const database = await db();
+  for (let day = 1; day <= 4; day++) {
+    const at = `2026-11-0${day}T03:00:00.000Z`;
+    const names = day === 4 ? ["다영", "가영"] : ["가영", "나영"];
+    await database.put("records", {
+      id: `r${day}`, gameId: "scout", gameName: "스카우트", kind: "log", playedAt: at, updatedAt: at, options: [],
+      players: names.map((name) => ({ id: `${day}-${name}`, name })), log: { type: "winner", picked: [`${day}-${day === 3 ? "나영" : names[0]}`] },
+    });
+  }
+  window.history.replaceState(null, "", "#/ranking");
+  render(<App />);
+  expect(await screen.findByText(/3판부터 순위에 올라요/)).toBeTruthy();
+  const rows = () => [...document.querySelectorAll(".ranking-list li")].map((one) => one.textContent);
+  expect(rows()).toEqual(["1등가영4판 중 2승50%", "2등나영3판 중 1승33%", "다영1판 중 1승2판 더 하면 올라와요"]);
+  await press(/^다승 왕/);
+  expect(rows()).toEqual(["1등가영4판2승", "2등나영3판1승", "2등다영1판1승"]);
+  await press(/^팀전 왕/);
+  expect(screen.getByText(/아직 팀전 3판을 채우고/)).toBeTruthy();
+  await press(/^게임별 왕/);
+  await press(/^스카우트/);
+  expect(window.location.hash).toBe("#/game/scout/records");
 });
 
 it("예전 버전의 기록도 최근 전적에 나오고, 5판까지만 보인다", async () => {

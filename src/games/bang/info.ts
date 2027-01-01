@@ -16,6 +16,7 @@ export default {
   scoring: "live",
   result: "winner",
   winners: "any",
+  teamsFrom: 4,
   resultNote: "점수 없이 역할마다 승리 조건이 달라요. 이긴 사람을 여러 명 고를 수 있어야 해요",
   rulebook: { url: "https://www.dvgiochi.com/giochi/bang/download/Bang_rules_ENG.pdf", lang: "en", kind: "pdf", edition: "4판" },
 } satisfies GameInfo;
