@@ -302,7 +302,7 @@ it("랭킹: 기록이 없으면 그렇다고 알려 주고, 있으면 카드마�
   expect(rows("다승 왕")).toEqual(["1등가영2승", "2등나영, 다영1승"]);
   expect(rows("연승 왕")).toEqual(["1등가영2연승"]);
   expect(card("팀전 왕").textContent).toContain("팀전 3판을 채우면 나와요");
-  expect(screen.getByText("게임별 왕")).toBeTruthy();
+  expect([screen.getByText("부문별 왕"), screen.getByText("게임별 왕")]).toHaveLength(2);
   expect(rows("스카우트")).toEqual(["1등가영2승", "2등나영, 다영1승"]);
   await press("스카우트 기록 보기");
   expect(window.location.hash).toBe("#/game/scout/records");

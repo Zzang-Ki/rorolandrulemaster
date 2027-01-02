@@ -42,14 +42,16 @@ export function RankingPage() {
     );
   }
   return (
-    <Page title={t.title} sub={t.rule(MIN_PLAYS)} onBack={leave} className="ranking">
-      <div className="ranking-cards">
-        {KINDS.map((kind) => <KindCard key={kind} kind={kind} rows={rankings.rows[kind]} />)}
+    <Page title={t.title} onBack={leave} className="ranking">
+      <div className="ranking-part">
+        <header><h2>{t.kinds}</h2><p>{t.rule(MIN_PLAYS)}</p></header>
+        <div className="ranking-cards">
+          {KINDS.map((kind) => <KindCard key={kind} kind={kind} rows={rankings.rows[kind]} />)}
+        </div>
       </div>
       {rankings.games.length > 0 && (
-        <div className="ranking-games">
-          <h2>{t.games}</h2>
-          <p>{t.gamesHint}</p>
+        <div className="ranking-part">
+          <header><h2>{t.games}</h2><p>{t.gamesHint}</p></header>
           <div className="ranking-cards">
             {rankings.games.map((game) => <GameCard key={game.gameId} game={game} />)}
           </div>
@@ -63,7 +65,7 @@ function KindCard({ kind, rows }: { kind: RankingKind; rows: Row[] }) {
   const top = topThree(rows);
   return (
     <section className="ranking-card" aria-label={t.names[kind]}>
-      <h2>{t.names[kind]}</h2>
+      <h3>{t.names[kind]}</h3>
       <p className="ranking-hint">{t.hints[kind]}</p>
       {top.length ? <TopThree groups={top} text={(row) => valueText(kind, row)} /> : <p className="ranking-none">{t.empty[kind](MIN_PLAYS)}</p>}
     </section>

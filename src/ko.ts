@@ -219,7 +219,8 @@ export const ko = {
     pick: "게임 고르러 가기",
     others: (first: string, n: number) => `${first} 외 ${n}명`,
     rank: (n: number) => `${n}등`,
-    /** 화면 제목 옆에 한 번만 적는다 */
+    kinds: "부문별 왕",
+    /** 부문별 왕 옆에 한 번만 적는다 */
     rule: (min: number) => `승률은 ${min}판부터 순위에 올라요`,
     names: { rate: "승률 왕", wins: "다승 왕", solo: "개인전 왕", team: "팀전 왕", coop: "협동전 왕", streak: "연승 왕" },
     /** 무엇을 세었는지 */
