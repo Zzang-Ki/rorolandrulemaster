@@ -297,13 +297,14 @@ it("랭킹: 기록이 없으면 그렇다고 알려 주고, 있으면 카드마�
   expect(await screen.findByText("승률은 3판부터 순위에 올라요")).toBeTruthy();
   const card = (name: string) => screen.getByRole("region", { name });
   const rows = (name: string) => within(card(name)).getAllByRole("listitem").map((one) => one.textContent);
-  expect(screen.getAllByRole("region")).toHaveLength(8);
+  expect(screen.getAllByRole("region")).toHaveLength(7); // 랭킹 여섯 장과 게임 한 장
   expect(rows("승률 왕")).toEqual(["1등가영50%", "2등나영33%"]); // 한 판만 한 다영은 안 나온다
   expect(rows("다승 왕")).toEqual(["1등가영2승", "2등나영, 다영1승"]);
   expect(rows("연승 왕")).toEqual(["1등가영2연승"]);
   expect(card("팀전 왕").textContent).toContain("팀전 3판을 채우면 나와요");
-  expect(rows("게임별 왕")).toEqual(["스카우트가영2승"]);
-  await press(/^스카우트/);
+  expect(screen.getByText("게임별 왕")).toBeTruthy();
+  expect(rows("스카우트")).toEqual(["1등가영2승", "2등나영, 다영1승"]);
+  await press("스카우트 기록 보기");
   expect(window.location.hash).toBe("#/game/scout/records");
 });
 

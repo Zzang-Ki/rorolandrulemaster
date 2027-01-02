@@ -1,21 +1,19 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import { back, go } from "../app/nav";
 import { useStore } from "../app/store";
-import { MIN_PLAYS, rankingsOf, topThree, type GameKing, type RankingKind, type Row } from "../core/ranking";
+import { MIN_PLAYS, rankingsOf, topThree, type GameRanking, type RankingKind, type Row } from "../core/ranking";
 import { gameHash } from "../core/route";
 import { ko } from "../ko";
 import { ART } from "../ui/art";
 import { Empty, Page, Thumb } from "../ui/bits";
 
-type PeopleKind = Exclude<RankingKind, "games">;
-const KINDS: PeopleKind[] = ["rate", "wins", "solo", "team", "coop", "streak", "plays"];
+const KINDS: RankingKind[] = ["rate", "wins", "solo", "team", "coop", "streak"];
 const t = ko.ranking;
 
-/** 순위를 정한 값: "62%", "14승", "5연승", "32판" */
-function valueText(kind: PeopleKind, row: Row): string {
+/** 순위를 정한 값: "62%", "14승", "5연승" */
+function valueText(kind: RankingKind, row: Row): string {
   if (kind === "wins") return t.winsOf(row.value);
   if (kind === "streak") return t.streakOf(row.value);
-  if (kind === "plays") return t.playsOf(row.value);
   return t.percent(row.value);
 }
 
@@ -28,7 +26,7 @@ function nameList(names: string[], room: number): string {
 /** 긴 이름은 글씨를 줄인다. 그래도 길면 1등만 두 줄로 넘긴다. */
 const sized = (text: string, large: number, middle: number) => (text.length <= large ? "" : text.length <= middle ? " long" : " longer");
 
-/** 랭킹마다 카드 한 장. 모든 등수가 "등수 이름 값" 순서이고 1등만 크다. 3등까지만 보여 준다. 모두 저장된 기록으로 그때그때 센다. */
+/** 모두 저장된 기록으로 그때그때 센다. 위에는 랭킹 여섯 장, 점선 아래에는 게임마다 한 장. */
 export function RankingPage() {
   const { records, games } = useStore();
   const rankings = useMemo(() => rankingsOf(records, games), [records, games]);
@@ -45,71 +43,69 @@ export function RankingPage() {
   }
   return (
     <Page title={t.title} sub={t.rule(MIN_PLAYS)} onBack={leave} className="ranking">
-      {KINDS.map((kind) => <People key={kind} kind={kind} rows={rankings.rows[kind]} />)}
-      <Games games={rankings.games.slice(0, 3)} />
+      <div className="ranking-cards">
+        {KINDS.map((kind) => <KindCard key={kind} kind={kind} rows={rankings.rows[kind]} />)}
+      </div>
+      {rankings.games.length > 0 && (
+        <div className="ranking-games">
+          <h2>{t.games}</h2>
+          <p>{t.gamesHint}</p>
+          <div className="ranking-cards">
+            {rankings.games.map((game) => <GameCard key={game.gameId} game={game} />)}
+          </div>
+        </div>
+      )}
     </Page>
   );
 }
 
-function Card({ kind, children }: { kind: RankingKind; children: ReactNode }) {
+function KindCard({ kind, rows }: { kind: RankingKind; rows: Row[] }) {
+  const top = topThree(rows);
   return (
     <section className="ranking-card" aria-label={t.names[kind]}>
       <h2>{t.names[kind]}</h2>
       <p className="ranking-hint">{t.hints[kind]}</p>
-      {children}
+      {top.length ? <TopThree groups={top} text={(row) => valueText(kind, row)} /> : <p className="ranking-none">{t.empty[kind](MIN_PLAYS)}</p>}
     </section>
   );
 }
 
-function People({ kind, rows }: { kind: PeopleKind; rows: Row[] }) {
-  const [first, ...rest] = topThree(rows);
-  if (!first) return <Card kind={kind}><p className="ranking-none">{t.empty[kind](MIN_PLAYS)}</p></Card>;
-  const king = nameList(first.map((row) => row.name), 11);
+/** 카드 어디를 눌러도 그 게임의 기록이 열린다 */
+function GameCard({ game }: { game: GameRanking }) {
   return (
-    <Card kind={kind}>
-      <ol>
-        <li className="ranking-first">
-          <span className="ranking-rank"><img src={ART.crown} alt="" />{t.rank(1)}</span>
-          <b className={`ranking-king${sized(king, 3, 5)}`}>{king}</b>
-          <b className="ranking-value">{valueText(kind, first[0])}</b>
-        </li>
-        {rest.map((group) => {
-          const names = nameList(group.map((row) => row.name), 7);
-          return (
-            <li key={group[0].rank} className="ranking-row">
-              <span className="ranking-rank">{t.rank(group[0].rank!)}</span>
-              <span className={`ranking-name${sized(names, 7, 8)}`}>{names}</span>
-              <b className="ranking-value">{valueText(kind, group[0])}</b>
-            </li>
-          );
-        })}
-      </ol>
-    </Card>
+    <section className="ranking-card" aria-label={game.gameName}>
+      <button className="ranking-game" aria-label={t.openRecords(game.gameName)} onClick={() => go(gameHash(game.gameId, "records"))}>
+        <Thumb gameId={game.gameId} size={72} />
+        <span>
+          <b>{game.gameName}</b>
+          <small>{t.playsOf(game.plays)}</small>
+        </span>
+      </button>
+      <TopThree groups={topThree(game.rows)} text={(row) => t.winsOf(row.value)} />
+    </section>
   );
 }
 
-/** 많이 한 세 게임의 왕. 누르면 그 게임의 기록이 열린다. */
-function Games({ games }: { games: GameKing[] }) {
-  if (!games.length) return <Card kind="games"><p className="ranking-none">{t.empty.games(MIN_PLAYS)}</p></Card>;
+/** 모든 등수가 "등수 이름 값" 순서이고 1등만 크다. 같은 등수는 한 줄에 함께 적는다. */
+function TopThree({ groups: [first, ...rest], text }: { groups: Row[][]; text: (row: Row) => string }) {
+  const king = nameList(first.map((row) => row.name), 16);
   return (
-    <Card kind="games">
-      <ul>
-        {games.map((game) => {
-          const names = nameList(game.names, 7);
-          return (
-            <li key={game.gameId}>
-              <button className="ranking-game" onClick={() => go(gameHash(game.gameId, "records"))}>
-                <Thumb gameId={game.gameId} size={60} />
-                <span>
-                  <small>{game.gameName}</small>
-                  <b className={`ranking-name${sized(names, 7, 8)}`}>{names}</b>
-                </span>
-                <b className="ranking-value">{t.winsOf(game.wins)}</b>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </Card>
+    <ol>
+      <li className="ranking-first">
+        <span className="ranking-rank"><img src={ART.crown} alt="" />{t.rank(1)}</span>
+        <b className={`ranking-king${sized(king, 6, 11)}`}>{king}</b>
+        <b className="ranking-value">{text(first[0])}</b>
+      </li>
+      {rest.map((group) => {
+        const names = nameList(group.map((row) => row.name), 13);
+        return (
+          <li key={group[0].rank} className="ranking-row">
+            <span className="ranking-rank">{t.rank(group[0].rank!)}</span>
+            <span className={`ranking-name${sized(names, 13, 17)}`}>{names}</span>
+            <b className="ranking-value">{text(group[0])}</b>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

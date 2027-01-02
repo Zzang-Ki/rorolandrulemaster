@@ -57,11 +57,10 @@ it("함께 1등은 모두 1승, 모두 1등이면 아무도 1승이 아니다", 
   expect(rows.wins.map((row) => [row.name, row.wins, row.plays])).toEqual([["가영", 1, 2], ["나영", 1, 2], ["다영", 0, 1]]);
 });
 
-it("혼자 한 판, 진 사람만 적는 게임, 날짜만 적은 기록은 승패에 넣지 않고 함께한 판에는 넣는다", () => {
+it("혼자 한 판, 진 사람만 적는 게임, 날짜만 적은 기록은 승패에 넣지 않는다", () => {
   const dateOnly: PlayRecord = { ...play("scout", [], { type: "winner" }), kind: "played", log: undefined };
   const { rows, games } = rank(won("scout", ["가영"], "가영"), play("in-a-grove", ["가영", "나영", "다영"], (id) => ({ type: "loser", picked: [id("나영")] })), dateOnly);
   expect([rows.rate, rows.wins, rows.streak, games]).toEqual([[], [], [], []]);
-  expect(show(rows.plays)).toEqual(["1 가영 2", "2 나영 1", "2 다영 1"]);
 });
 
 it("연승은 날짜 순서로 가장 긴 것을 세고, 한 판 이긴 것은 연승이 아니다", () => {
@@ -86,11 +85,16 @@ it("아무도 못 이겼으면 1등도 없다", () => {
   expect(games).toEqual([]);
 });
 
-it("게임별 왕은 많이 한 게임부터, 같으면 함께 왕", () => {
-  const { games } = rank(won("scout", ["가영", "나영"], "가영"), won("scout", ["가영", "나영"], "나영"), won("red-room", ["가영", "다영"], "다영"), play("hotshots", ["가영", "나영"], { type: "coop", won: true }));
-  expect(games).toEqual([
-    { gameId: "scout", gameName: "scout", names: ["가영", "나영"], wins: 1, plays: 2 },
-    { gameId: "red-room", gameName: "red-room", names: ["다영"], wins: 1, plays: 1 },
+it("게임별 순위는 많이 한 게임부터, 이긴 판이 많은 순서. 협동전과 못 이긴 사람은 빠진다", () => {
+  const three = ["가영", "나영", "다영"];
+  const { games } = rank(
+    won("scout", three, "가영"), won("scout", three, "나영"), won("scout", three, "가영"), won("splendor", ["가영", "나영"], "가영"), won("splendor", ["가영", "나영"], "나영"),
+    won("red-room", ["가영", "다영"], "다영"), play("hotshots", ["가영", "나영"], { type: "coop", won: true }), won("bang", ["가영", "나영"]),
+  );
+  expect(games.map((game) => [game.gameId, game.plays, show(game.rows)])).toEqual([
+    ["scout", 3, ["1 가영 2", "2 나영 1", "- 다영 0"]],
+    ["splendor", 2, ["1 가영 1", "1 나영 1"]],
+    ["red-room", 1, ["1 다영 1", "- 가영 0"]],
   ]);
 });
 

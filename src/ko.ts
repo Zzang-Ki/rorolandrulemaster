@@ -221,7 +221,7 @@ export const ko = {
     rank: (n: number) => `${n}등`,
     /** 화면 제목 옆에 한 번만 적는다 */
     rule: (min: number) => `승률은 ${min}판부터 순위에 올라요`,
-    names: { rate: "승률 왕", wins: "다승 왕", solo: "개인전 왕", team: "팀전 왕", coop: "협동전 왕", streak: "연승 왕", plays: "개근 왕", games: "게임별 왕" },
+    names: { rate: "승률 왕", wins: "다승 왕", solo: "개인전 왕", team: "팀전 왕", coop: "협동전 왕", streak: "연승 왕" },
     /** 무엇을 세었는지 */
     hints: {
       rate: "개인전과 팀전 승률",
@@ -230,9 +230,10 @@ export const ko = {
       team: "팀전 승률",
       coop: "다 같이 하는 게임 승률",
       streak: "가장 길게 이어서 이긴 기록",
-      plays: "함께한 판",
-      games: "많이 한 세 게임에서 가장 많이 이긴 사람",
     },
+    games: "게임별 왕",
+    gamesHint: "많이 한 게임부터, 이긴 판이 많은 순서예요",
+    openRecords: (game: string) => `${game} 기록 보기`,
     empty: {
       rate: (min: number) => `${min}판을 채우면 나와요`,
       wins: () => "첫 승을 기다려요",
@@ -240,8 +241,6 @@ export const ko = {
       team: (min: number) => `팀전 ${min}판을 채우면 나와요`,
       coop: (min: number) => `협동전 ${min}판을 채우면 나와요`,
       streak: () => "두 판을 이어서 이기면 나와요",
-      plays: () => "아직 없어요",
-      games: () => "첫 승을 기다려요",
     } as Record<string, (min: number) => string>,
     percent: (rate: number) => `${Math.round(rate * 100)}%`,
     winsOf: (n: number) => `${n}승`,

@@ -4,7 +4,7 @@ import type { PlayRecord } from "./session";
 
 /** 개인전: 저마다 겨룬다 / 팀전: 편을 지어 겨룬다 / 협동전: 다 같이 이기거나 진다 */
 export type Mode = "solo" | "team" | "coop";
-export type RankingKind = "rate" | "wins" | Mode | "streak" | "plays" | "games";
+export type RankingKind = "rate" | "wins" | Mode | "streak";
 /** 승률로 매기는 랭킹은 이만큼은 해야 순위에 오른다. 한 판 해서 이긴 사람이 100%로 1등이 되지 않게. */
 export const MIN_PLAYS = 3;
 
@@ -47,19 +47,19 @@ export interface Row {
   wins: number;
 }
 
-/** 게임 하나에서 가장 많이 이긴 사람들 */
-export interface GameKing {
+/** 게임 하나의 순위. 이긴 판이 많은 순서이고, 한 번도 못 이긴 사람은 순위에 오르지 않는다 */
+export interface GameRanking {
   gameId: string;
   gameName: string;
-  names: string[];
-  wins: number;
   plays: number;
+  rows: Row[];
 }
 
 export interface Rankings {
   /** 순위가 있는 사람이 앞. 1등의 값이 0이면 아무도 순위에 오르지 않는다 */
-  rows: Record<Exclude<RankingKind, "games">, Row[]>;
-  games: GameKing[];
+  rows: Record<RankingKind, Row[]>;
+  /** 겨루는 게임만, 많이 한 게임부터. 아직 이긴 사람이 없는 게임은 빠진다 */
+  games: GameRanking[];
 }
 
 /** keys는 앞의 것부터 견준다. 모두 같으면 같은 등수. 값이 0뿐이면 등수를 매기지 않는다. */
@@ -95,13 +95,9 @@ export function rankingsOf(records: PlayRecord[], games: Rules[]): Rankings {
   }));
   const versus = tally(["solo", "team"]);
 
-  const wonBy = new Map<string, { gameName: string; plays: number; wins: Map<string, number> }>();
+  const byGame = new Map<string, Play[]>();
   for (const play of plays) {
-    if (!play.mode || play.mode === "coop") continue;
-    const game = wonBy.get(play.gameId) ?? { gameName: play.gameName, plays: 0, wins: new Map() };
-    game.plays++;
-    for (const name of play.winners) game.wins.set(name, (game.wins.get(name) ?? 0) + 1);
-    wonBy.set(play.gameId, game);
+    if (play.mode && play.mode !== "coop") byGame.set(play.gameId, [...(byGame.get(play.gameId) ?? []), play]);
   }
 
   return {
@@ -116,15 +112,15 @@ export function rankingsOf(records: PlayRecord[], games: Rules[]): Rankings {
         for (const won of results) best = Math.max(best, (now = won ? now + 1 : 0));
         return { ...one, value: best, keys: [best], ready: best > 1 }; // 한 판 이긴 것은 연승이 아니다
       })),
-      plays: ranked(people.map((name) => {
-        const mine = plays.filter((play) => play.names.includes(name)).length;
-        return { name, value: mine, plays: mine, wins: 0, keys: [mine], ready: true };
-      })),
     },
-    games: [...wonBy].flatMap(([gameId, game]) => {
-      const wins = Math.max(0, ...game.wins.values());
-      const names = [...game.wins].filter(([, count]) => count === wins).map(([name]) => name).sort((a, b) => a.localeCompare(b, "ko"));
-      return wins ? [{ gameId, gameName: game.gameName, plays: game.plays, wins, names }] : [];
-    }).sort((a, b) => b.plays - a.plays || a.gameName.localeCompare(b.gameName, "ko")),
+    games: [...byGame].map(([gameId, list]) => ({
+      gameId,
+      gameName: list[list.length - 1].gameName,
+      plays: list.length,
+      rows: ranked([...new Set(list.flatMap((play) => play.names))].map((name) => {
+        const wins = list.filter((play) => play.winners.includes(name)).length;
+        return { name, value: wins, plays: list.filter((play) => play.names.includes(name)).length, wins, keys: [wins], ready: wins > 0 };
+      })),
+    })).filter((game) => game.rows.some((row) => row.rank === 1)).sort((a, b) => b.plays - a.plays || a.gameName.localeCompare(b.gameName, "ko")),
   };
 }
