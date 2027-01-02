@@ -11,7 +11,7 @@ export default {
   difficulty: 4,
   weight: 2.5,
   infoSource: "https://www.boardgameoracle.com/boardgame/price/aP8HZHgFF9/acquire",
-  genres: ["경매·경제", "타일 놓기"],
+  genres: ["전략", "경매·경제", "타일 놓기"],
   description: "타일을 놓아 호텔 체인을 키우고 합병시키면서 주식으로 돈을 버는 게임이에요.",
   scoring: "tally",
   result: "high",
