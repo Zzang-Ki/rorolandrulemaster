@@ -25,10 +25,10 @@ function nameList(names: string[], room: number): string {
   while (shown > 1 && names.slice(0, shown).join(", ").length > room) shown--;
   return shown < names.length ? t.others(names.slice(0, shown).join(", "), names.length - shown) : names.join(", ");
 }
-/** 긴 이름은 글씨를 줄여 한 줄에 다 보이게 한다 */
+/** 긴 이름은 글씨를 줄인다. 그래도 길면 1등만 두 줄로 넘긴다. */
 const sized = (text: string, large: number, middle: number) => (text.length <= large ? "" : text.length <= middle ? " long" : " longer");
 
-/** 랭킹마다 카드 한 장. 1등을 크게, 3등까지만 보여 준다. 모두 저장된 기록으로 그때그때 센다. */
+/** 랭킹마다 카드 한 장. 모든 등수가 "등수 이름 값" 순서이고 1등만 크다. 3등까지만 보여 준다. 모두 저장된 기록으로 그때그때 센다. */
 export function RankingPage() {
   const { records, games } = useStore();
   const rankings = useMemo(() => rankingsOf(records, games), [records, games]);
@@ -64,15 +64,14 @@ function Card({ kind, children }: { kind: RankingKind; children: ReactNode }) {
 function People({ kind, rows }: { kind: PeopleKind; rows: Row[] }) {
   const [first, ...rest] = topThree(rows);
   if (!first) return <Card kind={kind}><p className="ranking-none">{t.empty[kind](MIN_PLAYS)}</p></Card>;
-  const king = nameList(first.map((row) => row.name), 16);
+  const king = nameList(first.map((row) => row.name), 11);
   return (
     <Card kind={kind}>
       <ol>
         <li className="ranking-first">
-          <img src={ART.crown} alt="" />
-          <b className="ranking-rank">{t.rank(1)}</b>
+          <span className="ranking-rank"><img src={ART.crown} alt="" />{t.rank(1)}</span>
+          <b className={`ranking-king${sized(king, 3, 5)}`}>{king}</b>
           <b className="ranking-value">{valueText(kind, first[0])}</b>
-          <b className={`ranking-king${sized(king, 7, 10)}`}>{king}</b>
         </li>
         {rest.map((group) => {
           const names = nameList(group.map((row) => row.name), 7);

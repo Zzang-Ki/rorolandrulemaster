@@ -410,17 +410,17 @@ tbody tr:last-child > * { border-bottom: 0; }
 .ranking-card h2 { padding: 0 6px; font-size: 38px; line-height: 1.15; }
 .ranking-hint { padding: 0 6px; font-size: 20px; color: var(--sub); white-space: nowrap; }
 .ranking-card ol, .ranking-card ul { flex: 1; margin-top: 14px; display: flex; flex-direction: column; }
-.ranking-first { height: 148px; margin-bottom: 6px; padding: 12px 18px 10px; border-radius: 24px; background: var(--soft); display: grid; grid-template-columns: auto auto 1fr; grid-template-rows: 52px 1fr; align-items: center; column-gap: 8px; }
-.ranking-first img { height: 48px; }
-.ranking-first .ranking-rank { font-size: 26px; color: var(--amber); }
+.ranking-first { height: 120px; margin-bottom: 8px; padding: 0 18px; border-radius: 24px; background: var(--soft); display: flex; align-items: center; gap: 12px; }
+.ranking-rank { flex: none; width: 42px; font-size: 24px; font-weight: 600; color: var(--sub); white-space: nowrap; }
+.ranking-first .ranking-rank { color: var(--amber); font-weight: 700; display: grid; justify-items: center; }
+.ranking-first img { height: 40px; margin: -6px -8px 0; }
 .ranking-first .ranking-value { font-size: 36px; }
-.ranking-king { grid-column: 1 / -1; font-size: 48px; line-height: 1.1; text-align: center; }
+.ranking-king { flex: 1; min-width: 0; font-size: 46px; line-height: 1.18; word-break: keep-all; overflow-wrap: anywhere; }
 .ranking-king.long { font-size: 33px; }
-.ranking-king.longer { font-size: 27px; }
+.ranking-king.longer { font-size: 26px; }
 .ranking-value { text-align: right; font-size: 28px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ranking-row { height: 58px; padding: 0 18px; display: flex; align-items: center; gap: 12px; }
+.ranking-row { height: 68px; padding: 0 18px; display: flex; align-items: center; gap: 12px; }
 .ranking-row + .ranking-row { border-top: 2px solid var(--line); }
-.ranking-row .ranking-rank { flex: none; font-size: 24px; font-weight: 600; color: var(--sub); }
 .ranking-name { flex: 1; min-width: 0; font-size: 29px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ranking-name.long { font-size: 23px; }
 .ranking-name.longer { font-size: 20px; }

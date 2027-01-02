@@ -298,9 +298,9 @@ it("랭킹: 기록이 없으면 그렇다고 알려 주고, 있으면 카드마�
   const card = (name: string) => screen.getByRole("region", { name });
   const rows = (name: string) => within(card(name)).getAllByRole("listitem").map((one) => one.textContent);
   expect(screen.getAllByRole("region")).toHaveLength(8);
-  expect(rows("승률 왕")).toEqual(["1등50%가영", "2등나영33%"]); // 한 판만 한 다영은 안 나온다
-  expect(rows("다승 왕")).toEqual(["1등2승가영", "2등나영, 다영1승"]);
-  expect(rows("연승 왕")).toEqual(["1등2연승가영"]);
+  expect(rows("승률 왕")).toEqual(["1등가영50%", "2등나영33%"]); // 한 판만 한 다영은 안 나온다
+  expect(rows("다승 왕")).toEqual(["1등가영2승", "2등나영, 다영1승"]);
+  expect(rows("연승 왕")).toEqual(["1등가영2연승"]);
   expect(card("팀전 왕").textContent).toContain("팀전 3판을 채우면 나와요");
   expect(rows("게임별 왕")).toEqual(["스카우트가영2승"]);
   await press(/^스카우트/);
