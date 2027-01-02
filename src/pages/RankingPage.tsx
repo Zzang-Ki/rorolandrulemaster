@@ -7,13 +7,12 @@ import { ko } from "../ko";
 import { ART } from "../ui/art";
 import { Empty, Page, Thumb } from "../ui/bits";
 
-const KINDS: RankingKind[] = ["rate", "wins", "solo", "team", "coop", "streak"];
+const KINDS: RankingKind[] = ["rate", "wins", "solo", "team", "coop", "strategy"];
 const t = ko.ranking;
 
-/** 순위를 정한 값: "62%", "14승", "5연승" */
+/** 순위를 정한 값: "62%", "14승" */
 function valueText(kind: RankingKind, row: Row): string {
   if (kind === "wins") return t.winsOf(row.value);
-  if (kind === "streak") return t.streakOf(row.value);
   return t.percent(row.value);
 }
 

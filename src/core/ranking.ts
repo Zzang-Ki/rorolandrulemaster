@@ -4,17 +4,19 @@ import type { PlayRecord } from "./session";
 
 /** 개인전: 저마다 겨룬다 / 팀전: 편을 지어 겨룬다 / 협동전: 다 같이 이기거나 진다 */
 export type Mode = "solo" | "team" | "coop";
-export type RankingKind = "rate" | "wins" | Mode | "streak";
+export type RankingKind = "rate" | "wins" | Mode | "strategy";
 /** 승률로 매기는 랭킹은 이만큼은 해야 순위에 오른다. 한 판 해서 이긴 사람이 100%로 1등이 되지 않게. */
 export const MIN_PLAYS = 3;
 
-type Rules = Pick<GameInfo, "id" | "result" | "teamsFrom">;
+type Rules = Pick<GameInfo, "id" | "result" | "teamsFrom" | "genres">;
 
 /** 랭킹에 쓰는 모양으로 읽은 한 판. mode가 없으면 승패를 세지 않는 판이다. */
 interface Play {
   gameId: string;
   gameName: string;
   mode: Mode | null;
+  /** 장르에 "전략"이 있는 게임 */
+  strategy: boolean;
   names: string[];
   winners: string[];
 }
@@ -31,6 +33,7 @@ function read(record: PlayRecord, game?: Rules): Play {
     gameId: record.gameId,
     gameName: record.gameName,
     mode: !counted ? null : coop ? "coop" : team ? "team" : "solo",
+    strategy: game?.genres.includes("전략") ?? false,
     names,
     // 겨루는 게임에서 모두가 1등이면 아무도 이긴 것이 아니다
     winners: !coop && won.length === names.length ? [] : won,
@@ -84,16 +87,15 @@ export function rankingsOf(records: PlayRecord[], games: Rules[]): Rankings {
   const plays = [...records].reverse().map((record) => read(record, byId.get(record.gameId)));
   const people = [...new Set(plays.flatMap((play) => play.names))];
 
-  const tally = (modes: Mode[]) => people.flatMap((name) => {
-    const mine = plays.filter((play) => play.mode && modes.includes(play.mode) && play.names.includes(name));
-    return mine.length ? [{ name, plays: mine.length, wins: mine.filter((play) => play.winners.includes(name)).length, results: mine.map((play) => play.winners.includes(name)) }] : [];
+  const tally = (modes: Mode[], only: (play: Play) => boolean = () => true) => people.flatMap((name) => {
+    const mine = plays.filter((play) => play.mode && modes.includes(play.mode) && play.names.includes(name) && only(play));
+    return mine.length ? [{ name, plays: mine.length, wins: mine.filter((play) => play.winners.includes(name)).length }] : [];
   });
   // 승률이 같으면 더 많이 이긴 사람이 앞
-  const byRate = (modes: Mode[]) => ranked(tally(modes).map(({ results: _, ...one }) => {
+  const byRate = (modes: Mode[], only?: (play: Play) => boolean) => ranked(tally(modes, only).map((one) => {
     const value = one.wins / one.plays;
     return { ...one, value, keys: [value, one.wins], ready: one.plays >= MIN_PLAYS };
   }));
-  const versus = tally(["solo", "team"]);
 
   const byGame = new Map<string, Play[]>();
   for (const play of plays) {
@@ -106,12 +108,8 @@ export function rankingsOf(records: PlayRecord[], games: Rules[]): Rankings {
       solo: byRate(["solo"]),
       team: byRate(["team"]),
       coop: byRate(["coop"]),
-      wins: ranked(versus.map(({ results: _, ...one }) => ({ ...one, value: one.wins, keys: [one.wins], ready: true }))),
-      streak: ranked(versus.map(({ results, ...one }) => {
-        let [best, now] = [0, 0];
-        for (const won of results) best = Math.max(best, (now = won ? now + 1 : 0));
-        return { ...one, value: best, keys: [best], ready: best > 1 }; // 한 판 이긴 것은 연승이 아니다
-      })),
+      wins: ranked(tally(["solo", "team"]).map((one) => ({ ...one, value: one.wins, keys: [one.wins], ready: true }))),
+      strategy: byRate(["solo", "team"], (play) => play.strategy),
     },
     games: [...byGame].map(([gameId, list]) => ({
       gameId,

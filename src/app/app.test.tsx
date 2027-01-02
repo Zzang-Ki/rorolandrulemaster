@@ -300,7 +300,7 @@ it("랭킹: 기록이 없으면 그렇다고 알려 주고, 있으면 카드마�
   expect(screen.getAllByRole("region")).toHaveLength(7); // 랭킹 여섯 장과 게임 한 장
   expect(rows("승률 왕")).toEqual(["1등가영50%", "2등나영33%"]); // 한 판만 한 다영은 안 나온다
   expect(rows("다승 왕")).toEqual(["1등가영2승", "2등나영, 다영1승"]);
-  expect(rows("연승 왕")).toEqual(["1등가영2연승"]);
+  expect(card("전략게임 왕").textContent).toContain("전략 게임 3판을 채우면 나와요"); // 스카우트는 카드 게임이다
   expect(card("팀전 왕").textContent).toContain("팀전 3판을 채우면 나와요");
   expect([screen.getByText("부문별 왕"), screen.getByText("게임별 왕")]).toHaveLength(2);
   expect(rows("스카우트")).toEqual(["1등가영2승", "2등나영, 다영1승"]);

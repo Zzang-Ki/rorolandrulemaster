@@ -60,13 +60,16 @@ it("함께 1등은 모두 1승, 모두 1등이면 아무도 1승이 아니다", 
 it("혼자 한 판, 진 사람만 적는 게임, 날짜만 적은 기록은 승패에 넣지 않는다", () => {
   const dateOnly: PlayRecord = { ...play("scout", [], { type: "winner" }), kind: "played", log: undefined };
   const { rows, games } = rank(won("scout", ["가영"], "가영"), play("in-a-grove", ["가영", "나영", "다영"], (id) => ({ type: "loser", picked: [id("나영")] })), dateOnly);
-  expect([rows.rate, rows.wins, rows.streak, games]).toEqual([[], [], [], []]);
+  expect([rows.rate, rows.wins, rows.strategy, games]).toEqual([[], [], [], []]);
 });
 
-it("연승은 날짜 순서로 가장 긴 것을 세고, 한 판 이긴 것은 연승이 아니다", () => {
+it("전략게임 왕은 장르에 전략이 있는 겨루는 게임의 승률", () => {
   const two = ["가영", "나영"];
-  const { rows } = rank(...["가영", "가영", "가영", "나영", "가영", "가영"].map((name) => won("scout", two, name)));
-  expect(rows.streak).toMatchObject([{ name: "가영", value: 3, rank: 1 }, { name: "나영", value: 1, rank: null }]);
+  const { rows } = rank(
+    won("splendor", two, "가영"), won("catan", two, "가영"), won("wingspan", two, "나영"),
+    ...times(5, () => won("skull-king", two, "나영")), ...times(3, () => play("spirit-island", two, { type: "coop", won: true })),
+  );
+  expect(rows.strategy).toMatchObject([{ name: "가영", wins: 2, plays: 3, rank: 1 }, { name: "나영", wins: 1, plays: 3, rank: 2 }]);
 });
 
 it("3등까지만 같은 등수끼리 묶는다", () => {

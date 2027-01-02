@@ -222,7 +222,7 @@ export const ko = {
     kinds: "부문별 왕",
     /** 부문별 왕 옆에 한 번만 적는다 */
     rule: (min: number) => `승률은 ${min}판부터 순위에 올라요`,
-    names: { rate: "승률 왕", wins: "다승 왕", solo: "개인전 왕", team: "팀전 왕", coop: "협동전 왕", streak: "연승 왕" },
+    names: { rate: "승률 왕", wins: "다승 왕", solo: "개인전 왕", team: "팀전 왕", coop: "협동전 왕", strategy: "전략게임 왕" },
     /** 무엇을 세었는지 */
     hints: {
       rate: "개인전과 팀전 승률",
@@ -230,7 +230,7 @@ export const ko = {
       solo: "개인전 승률",
       team: "팀전 승률",
       coop: "다 같이 하는 게임 승률",
-      streak: "가장 길게 이어서 이긴 기록",
+      strategy: "전략 장르 게임 승률",
     },
     games: "게임별 왕",
     gamesHint: "많이 한 게임부터, 이긴 판이 많은 순서예요",
@@ -241,12 +241,11 @@ export const ko = {
       solo: (min: number) => `개인전 ${min}판을 채우면 나와요`,
       team: (min: number) => `팀전 ${min}판을 채우면 나와요`,
       coop: (min: number) => `협동전 ${min}판을 채우면 나와요`,
-      streak: () => "두 판을 이어서 이기면 나와요",
+      strategy: (min: number) => `전략 게임 ${min}판을 채우면 나와요`,
     } as Record<string, (min: number) => string>,
     percent: (rate: number) => `${Math.round(rate * 100)}%`,
     winsOf: (n: number) => `${n}승`,
     playsOf: (n: number) => `${n}판`,
-    streakOf: (n: number) => `${n}연승`,
   },
   settings: {
     title: "설정",
